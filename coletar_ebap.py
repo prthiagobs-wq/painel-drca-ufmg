@@ -959,9 +959,152 @@ def collect_all(
     }
 
     save_cache(cache_file, result)
+    atualizar_revisao_gemini(out_dir, result)
     generate_markdown_reports(out_dir, result)
     generate_html_dashboard(out_dir, result)
     return result
+
+
+def _call_gemini_json(api_key: str, prompt: str) -> Any:
+    """Chama a API do Gemini (gemini-3.5-flash-lite) esperando retorno em JSON."""
+    endpoint = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"gemini-3.5-flash-lite:generateContent?key={api_key}"
+    )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.1,
+            "responseMimeType": "application/json",
+        },
+    }
+    req = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    parts = (
+        raw.get("candidates", [{}])[0]
+        .get("content", {})
+        .get("parts", [])
+    )
+    txt = "".join(p.get("text", "") for p in parts).strip()
+    return json.loads(txt)
+
+
+def atualizar_revisao_gemini(out_dir: Path, data: dict[str, Any]) -> dict[str, Any]:
+    """
+    Revisa erros de portugues e inconsistencias (datas/anos/series) via API do Gemini
+    apenas para PDFs novos ou modificados (cache por hash SHA-256).
+    Se GEMINI_API_KEY nao estiver configurada, preserva o cache existente sem erro.
+    """
+    rev_file = out_dir / "cache" / "revisao_portugues.json"
+    rev: dict[str, Any] = {
+        "atualizado_em": "",
+        "modelo": "gemini-3.5-flash-lite",
+        "erros_pagina": {"ebap": [], "graduacao": [], "sisu": []},
+        "pdfs": {},
+    }
+    if rev_file.exists():
+        try:
+            loaded = json.loads(rev_file.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                rev.update(loaded)
+        except Exception:
+            pass
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        local_key_file = out_dir / "cache" / ".env_gemini"
+        if local_key_file.exists():
+            try:
+                api_key = local_key_file.read_text(encoding="utf-8").strip()
+            except Exception:
+                api_key = ""
+    if not api_key:
+        return rev
+
+    changed = False
+    pdfs_cache = rev.setdefault("pdfs", {})
+    nova_chamada_detectada = False
+
+    for proc in data.get("processos", []):
+        pname = proc.get("nome", "")
+        cat_nome = proc.get("categoria_nome", "")
+        for ch in proc.get("chamadas", []):
+            cname = ch.get("nome", "")
+            for inst in ch.get("instrucoes", []):
+                url = inst.get("url", "")
+                texto = (inst.get("texto") or "").strip()
+                if not url or not texto:
+                    continue
+                # Regra: so chama a API do Gemini quando surgir uma NOVA chamada/instrucao ainda nao revisada
+                if url in pdfs_cache:
+                    continue
+                nova_chamada_detectada = True
+                h = hashlib.sha256(texto.encode("utf-8")).hexdigest()[:16]
+                prompt = (
+                    "Você é um revisor oficial de língua portuguesa (PT-BR) do DRCA/UFMG.\n"
+                    f"Analise o texto extraído do PDF '{inst.get('titulo_link', '')}' "
+                    f"do processo '{pname}' ({cat_nome} — {cname}).\n"
+                    "Liste SOMENTE erros reais de português (ortografia, digitação, acentuação, "
+                    "crase, concordância, regência, pontuação grave, palavras duplicadas) e "
+                    "erros evidentes de copia-e-cola em datas, anos ou séries.\n"
+                    "NÃO acuse siglas oficiais (UFMG, DRCA, EBAP, CP, Coltec, PEC-G, CEPE, SISU, "
+                    "CRNM, CPF, PDF, IES, ABI) nem quebras de linha de PDF.\n"
+                    'Retorne EXCLUSIVAMENTE um JSON no formato: '
+                    '[{"pagina":"1","trecho":"...","tipo":"...","sugestao":"..."}]. '
+                    "Se não houver erros reais, retorne [].\n\n"
+                    "TEXTO DO PDF:\n" + texto[:28000]
+                )
+                try:
+                    erros = _call_gemini_json(api_key, prompt)
+                    if isinstance(erros, list):
+                        pdfs_cache[url] = {"hash": h, "erros": erros}
+                        changed = True
+                        print(f"[Gemini] Nova chamada revisada: {pname} / {cname} ({len(erros)} apontamentos)")
+                except Exception as exc:
+                    print(f"[Gemini] Aviso ao revisar {url}: {exc}")
+
+    # Revisa titulos das paginas apenas se uma nova chamada tiver sido adicionada
+    if nova_chamada_detectada:
+        titles_by_cat: dict[str, list[str]] = {"ebap": [], "graduacao": [], "sisu": []}
+        for proc in data.get("processos", []):
+            cid = proc.get("categoria_id", "ebap")
+            titles_by_cat.setdefault(cid, []).append(proc.get("nome", ""))
+        titles_hash = hashlib.sha256(
+            json.dumps(titles_by_cat, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        ).hexdigest()[:16]
+        if rev.get("titles_hash") != titles_hash:
+            prompt_t = (
+                "Verifique erros reais de digitação ou português nos nomes dos processos seletivos "
+                "listados nas páginas do DRCA/UFMG abaixo. Retorne EXCLUSIVAMENTE um JSON no formato "
+                '{"ebap":[{"processo":"...","trecho":"...","tipo":"...","sugestao":"..."}],'
+                '"graduacao":[...],"sisu":[...]}. Se uma categoria não tiver erros, retorne lista vazia.\n\n'
+                + json.dumps(titles_by_cat, ensure_ascii=False, indent=2)
+            )
+            try:
+                res_t = _call_gemini_json(api_key, prompt_t)
+                if isinstance(res_t, dict):
+                    rev["erros_pagina"] = {
+                        "ebap": res_t.get("ebap", []) if isinstance(res_t.get("ebap"), list) else [],
+                        "graduacao": res_t.get("graduacao", []) if isinstance(res_t.get("graduacao"), list) else [],
+                        "sisu": res_t.get("sisu", []) if isinstance(res_t.get("sisu"), list) else [],
+                    }
+                    rev["titles_hash"] = titles_hash
+                    changed = True
+            except Exception as exc:
+                print(f"[Gemini] Aviso ao revisar titulos das paginas: {exc}")
+
+    if changed:
+        rev["atualizado_em"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        rev["modelo"] = "gemini-3.5-flash-lite"
+        rev_file.parent.mkdir(parents=True, exist_ok=True)
+        rev_file.write_text(json.dumps(rev, ensure_ascii=False, indent=2), encoding="utf-8")
+    return rev
 
 
 def alpha_sort_key(nome: str) -> str:
@@ -1651,14 +1794,34 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                     sub_parts.append(
                         f"""
                         <div class="card-footer">
-                          <div class="action-links">
-                            <a class="btn-link" href="{esc(inst['url'])}" target="_blank">📄 Abrir PDF: {esc(inst['titulo_link'])} ({inst.get('num_paginas', '?')} pág.)</a>
-                            <a class="btn-link btn-secondary" href="{esc(curl)}" target="_blank">🌐 Página da Chamada</a>
+                          <div class="action-links jelly-group">
+                            <a class="btn-link jelly-chip" href="{esc(inst['url'])}" target="_blank"><span class="jelly-dot" aria-hidden="true"></span><span>📄 Abrir PDF: {esc(inst['titulo_link'])} ({inst.get('num_paginas', '?')} pág.)</span></a>
+                            <a class="btn-link btn-secondary jelly-chip" href="{esc(curl)}" target="_blank"><span class="jelly-dot" aria-hidden="true"></span><span>🌐 Página da Chamada</span></a>
                           </div>
-                          <details class="full-text-details">
-                            <summary>Ver texto integral do PDF ({esc(inst['titulo_link'])})</summary>
-                            <pre class="full-text-pre">{texto_integral}</pre>
-                          </details>
+                          <div class="card-nav-pdf" data-open="false">
+                            <button type="button" class="card-nav-bar" aria-expanded="false">
+                              <span class="card-nav-hamburger" aria-hidden="true">
+                                <span class="cn-line cn-line-1"></span>
+                                <span class="cn-line cn-line-2"></span>
+                              </span>
+                              <span class="card-nav-title">Ver texto integral do PDF ({esc(inst['titulo_link'])})</span>
+                              <span class="card-nav-cta">
+                                <span class="cn-cta-open">Abrir</span>
+                                <span class="cn-cta-close">Fechar</span>
+                              </span>
+                            </button>
+                            <div class="card-nav-drawer">
+                              <div class="card-nav-drawer-inner">
+                                <div class="card-nav-content-card">
+                                  <div class="card-nav-content-head">
+                                    <span>📄 Texto extraído do PDF ({esc(inst['titulo_link'])})</span>
+                                    <span class="card-nav-pages">{inst.get('num_paginas', '?')} pág.</span>
+                                  </div>
+                                  <pre class="full-text-pre">{texto_integral}</pre>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                         """
                     )
@@ -1697,8 +1860,8 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                 sub_parts.append(
                     f"""
                     <div class="card-footer">
-                      <div class="action-links">
-                        <a class="btn-link btn-secondary" href="{esc(curl)}" target="_blank">🌐 Abrir Página</a>
+                      <div class="action-links jelly-group">
+                        <a class="btn-link btn-secondary jelly-chip" href="{esc(curl)}" target="_blank"><span class="jelly-dot" aria-hidden="true"></span><span>🌐 Abrir Página</span></a>
                       </div>
                     </div>
                     """
@@ -1796,6 +1959,69 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
             cal_data_json = json.dumps(cal_obj, ensure_ascii=False).replace("</", "<\\/")
         except Exception:
             cal_data_json = "{}"
+
+    # Carrega revisao de erros de portugues por setor (Educacao Basica, Graduacao, SISU)
+    rev_file = out_dir / "cache" / "revisao_portugues.json"
+    rev_raw: dict[str, Any] = {}
+    if rev_file.exists():
+        try:
+            rev_raw = json.loads(rev_file.read_text(encoding="utf-8"))
+        except Exception:
+            rev_raw = {}
+
+    rev_by_sector: dict[str, Any] = {}
+    sector_labels = {
+        "ebap": "Educação Básica (EBAP)",
+        "graduacao": "Graduação",
+        "sisu": "SISU",
+    }
+    pdfs_rev_map = rev_raw.get("pdfs", {}) if isinstance(rev_raw, dict) else {}
+    page_err_map = rev_raw.get("erros_pagina", {}) if isinstance(rev_raw, dict) else {}
+
+    for sec_id, sec_label in sector_labels.items():
+        sec_page_errs = page_err_map.get(sec_id, []) if isinstance(page_err_map, dict) else []
+        sec_procs_out = []
+        total_err_count = len(sec_page_errs)
+        for proc in sorted(
+            [p for p in processos if p.get("categoria_id") == sec_id],
+            key=lambda p: alpha_sort_key(p["nome"]),
+        ):
+            chamadas_out = []
+            for ch in proc.get("chamadas", []):
+                insts_out = []
+                for inst in ch.get("instrucoes", []):
+                    url = inst.get("url", "")
+                    rec = pdfs_rev_map.get(url, {})
+                    errs = rec.get("erros", []) if isinstance(rec, dict) else []
+                    total_err_count += len(errs)
+                    insts_out.append({
+                        "titulo_pdf": inst.get("titulo_link", "Instrução"),
+                        "url": url,
+                        "num_paginas": inst.get("num_paginas", "?"),
+                        "revisado": bool(url in pdfs_rev_map),
+                        "erros": errs,
+                    })
+                if insts_out:
+                    chamadas_out.append({
+                        "chamada": ch.get("nome", "Instruções / Geral"),
+                        "instrucoes": insts_out,
+                    })
+            if chamadas_out:
+                sec_procs_out.append({
+                    "processo": proc.get("nome", ""),
+                    "url": proc.get("url", ""),
+                    "chamadas": chamadas_out,
+                })
+        rev_by_sector[sec_id] = {
+            "id": sec_id,
+            "nome": sec_label,
+            "atualizado_em": rev_raw.get("atualizado_em", atualizado_em),
+            "modelo": rev_raw.get("modelo", "gemini-2.5-flash"),
+            "total_erros": total_err_count,
+            "erros_pagina": sec_page_errs,
+            "processos": sec_procs_out,
+        }
+    revisao_erros_json = json.dumps(rev_by_sector, ensure_ascii=False).replace("</", "<\\/")
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="pt-BR">
@@ -1949,10 +2175,15 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       gap: 8px;
     }}
     .cal-ticker {{
+      --cal-bg: #e11d68;
+      --cal-border: #ff2470;
+      --cal-block: #ff1e6b;
+      --cal-bar: #ff4d8d;
       width: 100%;
-      background: linear-gradient(90deg, #09090d 0%, #0d0d12 34%, #7a0f3b 72%, #e11d68 100%);
+      background-color: var(--cal-bg);
+      background-image: linear-gradient(90deg, #09090d 0%, #0d0d12 34%, rgba(13, 13, 18, 0.56) 68%, rgba(13, 13, 18, 0.04) 100%);
       color: #ffffff;
-      border: 3px solid #ff2470;
+      border: 3px solid var(--cal-border);
       border-radius: 14px;
       padding: 0;
       display: flex;
@@ -1961,15 +2192,53 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       overflow: hidden;
       min-height: 112px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      transition: background 0.3s ease, border-color 0.3s ease;
+      transition: background-color 0.95s ease, border-color 0.95s ease, box-shadow 0.95s ease;
     }}
     .cal-ticker.theme-today {{
-      background: linear-gradient(90deg, #09090d 0%, #0d0d12 34%, #8a3806 72%, #f59e0b 100%);
-      border-color: #ff6200;
+      --cal-bg: #ea580c;
+      --cal-border: #f97316;
+      --cal-block: #ff5e00;
+      --cal-bar: #fbbf24;
+    }}
+    .cal-ticker.cal-pal-0 {{
+      --cal-bg: #db1b64;
+      --cal-border: #ff2b78;
+      --cal-block: #ec1868;
+      --cal-bar: #fb7185;
+    }}
+    .cal-ticker.cal-pal-1 {{
+      --cal-bg: #4f46e5;
+      --cal-border: #818cf8;
+      --cal-block: #4338ca;
+      --cal-bar: #a5b4fc;
+    }}
+    .cal-ticker.cal-pal-2 {{
+      --cal-bg: #0f766e;
+      --cal-border: #2dd4bf;
+      --cal-block: #0d9488;
+      --cal-bar: #5eead4;
+    }}
+    .cal-ticker.cal-pal-3 {{
+      --cal-bg: #0369a1;
+      --cal-border: #38bdf8;
+      --cal-block: #0284c7;
+      --cal-bar: #7dd3fc;
+    }}
+    .cal-ticker.cal-pal-4 {{
+      --cal-bg: #7e22ce;
+      --cal-border: #c084fc;
+      --cal-block: #9333ea;
+      --cal-bar: #d8b4fe;
+    }}
+    .cal-ticker.cal-pal-5 {{
+      --cal-bg: #be123c;
+      --cal-border: #fb7185;
+      --cal-block: #e11d48;
+      --cal-bar: #fda4af;
     }}
     .cal-weekday-block {{
       flex: 0 0 112px;
-      background: #ff1e6b;
+      background-color: var(--cal-block);
       color: #ffffff;
       display: flex;
       flex-direction: column;
@@ -1978,10 +2247,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       text-align: center;
       padding: 12px 10px;
       border-right: 3px solid #09090d;
-      transition: background 0.3s ease;
-    }}
-    .cal-ticker.theme-today .cal-weekday-block {{
-      background: #ff5e00;
+      transition: background-color 0.95s ease;
     }}
     .cal-weekday-abbr {{
       font-size: 1.75rem;
@@ -2085,10 +2351,8 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     .cal-progress-bar {{
       height: 100%;
       width: 0%;
-      background: #ff2470;
-    }}
-    .cal-ticker.theme-today .cal-progress-bar {{
-      background: #fbbf24;
+      background-color: var(--cal-bar);
+      transition: background-color 0.95s ease;
     }}
     .header-meta-footer {{
       margin: 0;
@@ -2613,6 +2877,267 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       align-items: center;
       gap: 10px;
     }}
+    .top-filter-left {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }}
+    /* Botao fixo CALENDARIO com formato diferenciado (chanfrado/folha) em destaque */
+    .cal-full-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 18px 8px 10px;
+      border-radius: 18px 4px 18px 4px;
+      border: 2.5px solid #0f766e;
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #115e59, 0 6px 16px rgba(13, 148, 136, 0.28);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+      white-space: nowrap;
+      user-select: none;
+    }}
+    .cal-full-btn .cal-btn-icon {{
+      width: 26px;
+      height: 26px;
+      border-radius: 8px 2px 8px 2px;
+      background: #ffffff;
+      color: #0f766e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+    }}
+    .cal-full-btn:hover {{
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      border-color: #14b8a6;
+      box-shadow: 0 6px 0 #115e59, 0 10px 20px rgba(20, 184, 166, 0.36);
+    }}
+    .cal-full-btn.is-active {{
+      transform: translateY(1px);
+      background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+      border-color: #34d399;
+      box-shadow: 0 2px 0 #064e3b, 0 0 0 3px rgba(52, 211, 153, 0.38);
+    }}
+    body.dark-mode .cal-full-btn {{
+      border-color: #2dd4bf;
+      background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+      box-shadow: 0 4px 0 #042f2e, 0 6px 18px rgba(45, 212, 191, 0.22);
+    }}
+    body.dark-mode .cal-full-btn:hover {{
+      background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      box-shadow: 0 6px 0 #042f2e, 0 10px 22px rgba(45, 212, 191, 0.36);
+    }}
+    body.dark-mode .cal-full-btn.is-active {{
+      border-color: #5eead4;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 2px 0 #022c22, 0 0 0 3px rgba(94, 234, 212, 0.35);
+    }}
+
+    /* Visao completa do Calendario Academico (todos os meses do ano) */
+    .calendar-full-view {{
+      display: none;
+      max-width: 1180px;
+      margin: 18px auto 48px;
+      padding: 0 20px;
+      flex-direction: column;
+      gap: 18px;
+    }}
+    .calendar-full-view.is-visible {{
+      display: flex;
+    }}
+    .cal-full-hero {{
+      background: #ffffff;
+      border: 2.5px solid #0f766e;
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }}
+    .cal-full-hero-top {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }}
+    .cal-full-hero h2 {{
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }}
+    .cal-full-hero-sub {{
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: #475569;
+      font-weight: 600;
+    }}
+    .cal-full-pdf-link {{
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #0f294a;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }}
+    .cal-full-pdf-link:hover {{
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }}
+    .cal-month-pills {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }}
+    .cal-month-pill {{
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }}
+    .cal-month-pill:hover {{
+      border-color: #0d9488;
+      background: #ccfbf1;
+      color: #115e59;
+    }}
+    .cal-month-pill.active {{
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.3);
+    }}
+    .cal-months-grid {{
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }}
+    .cal-month-card {{
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }}
+    .cal-month-head {{
+      background: linear-gradient(90deg, #0f294a 0%, #0f766e 100%);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }}
+    .cal-month-head h3 {{
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }}
+    .cal-month-count {{
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }}
+    .cal-month-table {{
+      width: 100%;
+      border-collapse: collapse;
+    }}
+    .cal-month-table th {{
+      background: #f1f5f9;
+      color: #0f294a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 2.5px solid #94a3b8;
+      border-right: 2px solid #cbd5e1;
+    }}
+    .cal-month-table th:last-child {{ border-right: none; }}
+    .cal-month-table td {{
+      padding: 11px 14px;
+      vertical-align: top;
+      border-bottom: 2px solid #cbd5e1;
+      border-right: 2px solid #e2e8f0;
+      font-size: 0.88rem;
+      color: #0f172a;
+      line-height: 1.48;
+    }}
+    .cal-month-table td:last-child {{ border-right: none; }}
+    .cal-month-table tr:last-child td {{ border-bottom: none; }}
+    .cal-month-table tr.cal-row-past td {{
+      background: #f8fafc;
+      color: #64748b;
+    }}
+    .cal-month-table tr.cal-row-today td {{
+      background: #fffbeb;
+      color: #78350f;
+      font-weight: 700;
+    }}
+    .cal-date-cell {{
+      width: 195px;
+      white-space: nowrap;
+      font-weight: 800;
+      color: #0f294a;
+    }}
+    .cal-weekday-sub {{
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: capitalize;
+      margin-top: 2px;
+    }}
+    .cal-today-pill {{
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }}
+    .cal-events-list {{
+      margin: 0;
+      padding-left: 18px;
+    }}
+    .cal-events-list li {{
+      margin-bottom: 5px;
+    }}
+    .cal-events-list li:last-child {{
+      margin-bottom: 0;
+    }}
     .status-and-collapse-row {{
       display: flex;
       flex-wrap: wrap;
@@ -2620,62 +3145,200 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       align-items: center;
       gap: 10px;
     }}
+    @property --cn-glow-angle {{
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }}
+    @keyframes cnBorderSpin {{
+      0%   {{ --cn-glow-angle: 0deg; }}
+      100% {{ --cn-glow-angle: 360deg; }}
+    }}
     .collapse-pills-btn {{
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 2.5px solid #475569;
+      gap: 10px;
+      padding: 6px 10px 6px 7px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
       background: #ffffff;
-      color: var(--navy);
-      font-size: 0.84rem;
-      font-weight: 800;
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09);
-      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+      transition: border-color 0.25s ease, box-shadow 0.28s ease, background 0.25s ease, transform 0.22s ease;
       white-space: nowrap;
-    }}
-    .collapse-pills-btn:hover {{
-      background: #dbeafe;
-      border-color: #2563eb;
-      color: #1d4ed8;
-      transform: translateY(-1px);
+      user-select: none;
     }}
     .collapse-pills-btn.is-collapsed {{
-      background: linear-gradient(120deg, #0b2559, #1d4ed8);
-      border-color: #0b2559;
-      color: #ffffff;
+      border: 2.5px solid transparent;
+      background:
+        linear-gradient(#ffffff, #ffffff) padding-box,
+        conic-gradient(
+          from var(--cn-glow-angle),
+          #cbd5e1 0deg,
+          #cbd5e1 245deg,
+          #64748b 290deg,
+          #0f172a 328deg,
+          #3b82f6 346deg,
+          #cbd5e1 360deg
+        ) border-box;
+      animation: cnBorderSpin 3.2s linear infinite;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14), 0 0 12px rgba(59, 130, 246, 0.22);
     }}
+    .collapse-pills-btn:hover {{
+      border-color: #64748b;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      transform: translateY(-1px);
+    }}
+    .collapse-pills-btn .cn-toggle-icon {{
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #0f294a;
+      border: 1.5px solid #0f294a;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }}
+    .collapse-pills-btn .cn-line {{
+      background: #ffffff;
+    }}
+    .collapse-pills-btn .cn-line-1 {{
+      transform: translateY(3.5px) rotate(45deg);
+    }}
+    .collapse-pills-btn .cn-line-2 {{
+      transform: translateY(-3.5px) rotate(-45deg);
+    }}
+    .collapse-pills-btn.is-collapsed .cn-toggle-icon {{
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }}
+    .collapse-pills-btn.is-collapsed .cn-line {{
+      background: #0f172a;
+    }}
+    .collapse-pills-btn.is-collapsed .cn-line-1,
+    .collapse-pills-btn.is-collapsed .cn-line-2 {{
+      transform: none;
+    }}
+    .collapse-pills-btn .cn-toggle-pill {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #b91c1c;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      transition: background 0.25s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .collapse-pills-btn:hover .cn-toggle-pill {{
+      transform: scale(1.05);
+    }}
+    .collapse-pills-btn.is-collapsed .cn-toggle-pill {{
+      background: #0f172a;
+    }}
+    .collapse-pills-btn.is-collapsed:hover .cn-toggle-pill {{
+      background: #1d4ed8;
+    }}
+    .collapse-pills-btn .cn-pill-closed {{ display: none; }}
+    .collapse-pills-btn.is-collapsed .cn-pill-open {{ display: none; }}
+    .collapse-pills-btn.is-collapsed .cn-pill-closed {{ display: inline; }}
+
     body.dark-mode .collapse-pills-btn {{
-      background: #1e2330;
-      border-color: #60a5fa;
-      color: #e2e8f0;
+      background: #1e222b;
+      border-color: #475569;
+      color: #f8fafc;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }}
     body.dark-mode .collapse-pills-btn:hover {{
-      background: #93c5fd;
-      border-color: #bfdbfe;
-      color: #0f172a;
+      border-color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }}
     body.dark-mode .collapse-pills-btn.is-collapsed {{
-      background: linear-gradient(120deg, #0b2559, #173a7a);
-      border-color: #60a5fa;
-      color: #ffffff;
+      border: 2.5px solid transparent;
+      background:
+        linear-gradient(#1e222b, #1e222b) padding-box,
+        conic-gradient(
+          from var(--cn-glow-angle),
+          #334155 0deg,
+          #334155 245deg,
+          #94a3b8 292deg,
+          #f8fafc 334deg,
+          #ffffff 348deg,
+          #334155 360deg
+        ) border-box;
+      animation: cnBorderSpin 3.2s linear infinite;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42), 0 0 14px rgba(248, 250, 252, 0.2);
     }}
+    body.dark-mode .collapse-pills-btn .cn-toggle-icon {{
+      background: #ffffff;
+      border-color: #ffffff;
+    }}
+    body.dark-mode .collapse-pills-btn .cn-line {{
+      background: #0f172a;
+    }}
+    body.dark-mode .collapse-pills-btn.is-collapsed .cn-toggle-icon {{
+      background: #111318;
+      border-color: #64748b;
+    }}
+    body.dark-mode .collapse-pills-btn.is-collapsed .cn-line {{
+      background: #f8fafc;
+    }}
+    body.dark-mode .collapse-pills-btn.is-collapsed .cn-toggle-pill {{
+      background: #ffffff;
+      color: #0f172a;
+    }}
+    body.dark-mode .collapse-pills-btn.is-collapsed:hover .cn-toggle-pill {{
+      background: #e2e8f0;
+    }}
+
+    /* Card Nav spring drawer transition for the 3 button sections */
     .cat-pills-rows {{
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.48s cubic-bezier(0.22, 1.15, 0.36, 1), margin-top 0.36s ease;
+    }}
+    .cat-pills-rows-inner {{
+      min-height: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      overflow: hidden;
-      max-height: 2400px;
-      opacity: 1;
-      transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.25s ease;
+      padding: 2px 0;
+      transition: padding 0.36s ease;
     }}
+    .cat-pills-rows .cat-pills-row {{
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      transition: opacity 0.32s ease, transform 0.44s cubic-bezier(0.22, 1.18, 0.36, 1), filter 0.32s ease;
+    }}
+    .cat-pills-rows .cat-pills-row:nth-child(1) {{ transition-delay: 0.03s; }}
+    .cat-pills-rows .cat-pills-row:nth-child(2) {{ transition-delay: 0.07s; }}
+    .cat-pills-rows .cat-pills-row:nth-child(3) {{ transition-delay: 0.11s; }}
     .cat-pills-rows.collapsed {{
-      max-height: 0 !important;
-      opacity: 0;
-      margin: 0;
+      grid-template-rows: 0fr;
+      margin-top: -12px;
+      margin-bottom: 0;
       pointer-events: none;
+    }}
+    .cat-pills-rows.collapsed .cat-pills-rows-inner {{
+      padding: 0;
+    }}
+    .cat-pills-rows.collapsed .cat-pills-row {{
+      opacity: 0;
+      transform: translateY(-14px) scale(0.985);
+      filter: blur(4px);
+      transition-delay: 0s;
     }}
     .sisu-empty-note {{
       font-size: 0.86rem;
@@ -2802,11 +3465,6 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       border-color: var(--navy-light);
       box-shadow: 0 0 0 3px rgba(28, 68, 133, 0.12);
     }}
-    .cat-pills-rows {{
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }}
     .cat-pills-row {{
       display: flex;
       align-items: flex-start;
@@ -2880,6 +3538,242 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       border-color: #f87171;
       color: #450a0a;
     }}
+    /* Botao Erros logo abaixo de Limpar em cada secao */
+    .errors-section-btn {{
+      width: 100%;
+      border: 2px solid #d97706;
+      background: #fffbeb;
+      color: #92400e;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }}
+    .errors-section-btn:hover {{
+      background: #fef3c7;
+      border-color: #b45309;
+      color: #78350f;
+      transform: translateY(-1px);
+    }}
+    .errors-section-btn.is-active {{
+      background: linear-gradient(120deg, #b91c1c, #dc2626);
+      border-color: #991b1b;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+    }}
+    body.dark-mode .errors-section-btn {{
+      background: #261f16;
+      border-color: #f59e0b;
+      color: #fde68a;
+    }}
+    body.dark-mode .errors-section-btn:hover {{
+      background: #f59e0b;
+      border-color: #fbbf24;
+      color: #1c1917;
+    }}
+    body.dark-mode .errors-section-btn.is-active {{
+      background: linear-gradient(120deg, #dc2626, #ef4444);
+      border-color: #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 3px 12px rgba(239, 68, 68, 0.42);
+    }}
+
+    /* Painel de Revisao de Erros do Setor */
+    .errors-full-view {{
+      display: none;
+      max-width: 1180px;
+      margin: 18px auto 48px;
+      padding: 0 20px;
+      flex-direction: column;
+      gap: 16px;
+    }}
+    .errors-full-view.is-visible {{
+      display: flex;
+    }}
+    .errors-hero-card {{
+      background: #ffffff;
+      border: 2.5px solid #b91c1c;
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }}
+    .errors-hero-card h2 {{
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: #991b1b;
+    }}
+    .errors-hero-sub {{
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: #475569;
+      font-weight: 600;
+    }}
+    .errors-hero-actions {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }}
+    .errors-action-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 2px solid #0f294a;
+      background: #0f294a;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }}
+    .errors-action-btn:hover {{
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-1px);
+    }}
+    .errors-action-btn.btn-sec {{
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }}
+    .errors-action-btn.btn-sec:hover {{
+      background: #e2e8f0;
+      border-color: #475569;
+    }}
+    .errors-action-btn.btn-close {{
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #f87171;
+    }}
+    .errors-action-btn.btn-close:hover {{
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #b91c1c;
+    }}
+    .errors-block-card {{
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }}
+    .errors-block-head {{
+      background: linear-gradient(90deg, #0f294a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }}
+    .errors-block-head.page-errs-head {{
+      background: linear-gradient(90deg, #991b1b 0%, #dc2626 100%);
+    }}
+    .errors-block-head h3 {{
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }}
+    .errors-block-body {{
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }}
+    .errors-chamada-title {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border-left: 4px solid #dc2626;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+    }}
+    .errors-chamada-title a {{
+      font-size: 0.78rem;
+      color: #1d4ed8;
+      text-decoration: none;
+    }}
+    .errors-chamada-title a:hover {{
+      text-decoration: underline;
+    }}
+    .errors-table {{
+      width: 100%;
+      border-collapse: collapse;
+    }}
+    .errors-table th {{
+      background: #f8fafc;
+      color: #0f294a;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 9px 12px;
+      border: 2px solid #94a3b8;
+    }}
+    .errors-table td {{
+      padding: 9px 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 0.85rem;
+      color: #0f172a;
+      vertical-align: top;
+      line-height: 1.45;
+    }}
+    .err-type-badge {{
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }}
+    .errors-txt-box {{
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px 18px;
+    }}
+    .errors-txt-box summary {{
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #0f294a;
+    }}
+    .errors-txt-pre {{
+      margin: 12px 0 0;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.8rem;
+      max-height: 440px;
+      overflow-y: auto;
+      color: #1e293b;
+    }}
     .master-cat-btn.active-green {{
       background: linear-gradient(120deg, #16a34a, #059669);
       border-color: #15803d;
@@ -2891,14 +3785,88 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       box-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
     }}
     .pills {{
+      position: relative;
       flex: 1;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
       gap: 9px;
       align-items: stretch;
     }}
+    /* Gooey Nav effect layer for process buttons */
+    .gooey-fx-layer {{
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+      filter: url(#gooey-nav-filter);
+    }}
+    .gooey-trail-pill {{
+      position: absolute;
+      border-radius: 999px;
+      background: #2563eb;
+      opacity: 0.92;
+      pointer-events: none;
+      transition: left 0.42s cubic-bezier(0.22, 1.12, 0.36, 1),
+                  top 0.42s cubic-bezier(0.22, 1.12, 0.36, 1),
+                  width 0.42s cubic-bezier(0.22, 1.12, 0.36, 1),
+                  height 0.42s cubic-bezier(0.22, 1.12, 0.36, 1),
+                  opacity 0.36s ease 0.16s,
+                  transform 0.38s cubic-bezier(0.22, 1.12, 0.36, 1);
+    }}
+    body.dark-mode .gooey-trail-pill {{
+      background: #ffffff;
+    }}
+    .gooey-particle {{
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      margin-top: -7px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: gooeyParticleFly var(--g-time, 680ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }}
+    .gooey-point {{
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--g-color, #2563eb);
+      animation: gooeyPointScale var(--g-time, 680ms) ease forwards;
+    }}
+    @keyframes gooeyParticleFly {{
+      0% {{
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 1;
+      }}
+      70% {{
+        transform: translate(var(--g-end-x), var(--g-end-y)) rotate(var(--g-rot, 40deg));
+        opacity: 1;
+      }}
+      100% {{
+        transform: translate(calc(var(--g-end-x) * 1.15), calc(var(--g-end-y) * 1.15)) rotate(var(--g-rot, 40deg));
+        opacity: 0;
+      }}
+    }}
+    @keyframes gooeyPointScale {{
+      0% {{
+        transform: scale(0.2);
+      }}
+      28% {{
+        transform: scale(var(--g-scale, 1.15));
+      }}
+      68% {{
+        transform: scale(calc(var(--g-scale, 1.15) * 0.72));
+      }}
+      100% {{
+        transform: scale(0);
+      }}
+    }}
     /* Pills de processos: formato capsula arredondada (Transitions.dev) em todos os modos */
     .pill {{
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -3235,8 +4203,10 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     .reg-text {{
       margin: 0;
       font-size: 0.96rem;
-      font-weight: 600;
+      font-weight: 700;
       color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.015em;
     }}
     .section-box p {{ margin: 0; }}
     .data-table {{
@@ -3289,43 +4259,233 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     .doc-list li {{ margin-bottom: 5px; }}
     .card-footer {{
       border-top: 1px solid var(--border);
-      padding-top: 12px;
+      padding-top: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }}
-    .action-links {{
-      display: flex;
+    /* Jelly Radio inspired action buttons */
+    .action-links.jelly-group {{
+      display: inline-flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
+      padding: 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      width: fit-content;
+      max-width: 100%;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.05);
     }}
-    .btn-link {{
-      display: inline-block;
-      padding: 7px 14px;
-      border-radius: 8px;
-      background: var(--navy);
-      color: #fff;
+    .btn-link.jelly-chip {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #1b3a6b 0%, #0f294a 100%);
+      color: #ffffff;
+      border: 2px solid #0c223f;
       text-decoration: none;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }}
-    .btn-link:hover {{ background: var(--navy-light); }}
-    .btn-secondary {{
-      background: #eef2f7;
-      color: var(--navy);
-    }}
-    .btn-secondary:hover {{ background: #e2e8f0; }}
-    .full-text-details summary {{
-      cursor: pointer;
       font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 10px rgba(15, 41, 74, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transform-origin: center center;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      will-change: transform;
       user-select: none;
     }}
-    .full-text-details summary:hover {{ color: var(--navy); }}
+    .btn-link.jelly-chip .jelly-dot {{
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.28);
+      flex-shrink: 0;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+    }}
+    .btn-link.jelly-chip:hover {{
+      background: linear-gradient(180deg, #224a87 0%, #143662 100%);
+      transform: scale(1.045, 1.03);
+      box-shadow: 0 7px 16px rgba(15, 41, 74, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }}
+    .btn-link.jelly-chip:hover .jelly-dot {{
+      transform: scale(1.28);
+      background: #93c5fd;
+      box-shadow: 0 0 0 5px rgba(147, 197, 253, 0.32);
+    }}
+    .btn-link.btn-secondary.jelly-chip {{
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+      color: var(--navy);
+      border-color: #94a3b8;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+    }}
+    .btn-link.btn-secondary.jelly-chip .jelly-dot {{
+      background: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }}
+    .btn-link.btn-secondary.jelly-chip:hover {{
+      background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%);
+      border-color: #4f46e5;
+      color: #1e1b4b;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.16);
+    }}
+
+    /* Card Nav inspired dropdown for Ver texto integral do PDF */
+    .card-nav-pdf {{
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      transition: border-color 0.28s ease, box-shadow 0.32s ease, background 0.28s ease;
+    }}
+    .card-nav-pdf:hover {{
+      border-color: #64748b;
+      box-shadow: 0 7px 20px rgba(15, 23, 42, 0.1);
+    }}
+    .card-nav-pdf.is-open {{
+      border-color: #0f294a;
+      background: #f8fafc;
+      box-shadow: 0 12px 28px rgba(15, 41, 74, 0.13);
+    }}
+    .card-nav-bar {{
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      color: #0f172a;
+      user-select: none;
+    }}
+    .card-nav-hamburger {{
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }}
+    .card-nav-pdf.is-open .card-nav-hamburger {{
+      background: #0f294a;
+      border-color: #0f294a;
+    }}
+    .cn-line {{
+      display: block;
+      width: 15px;
+      height: 2px;
+      border-radius: 999px;
+      background: #0f172a;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+    }}
+    .card-nav-pdf.is-open .cn-line {{
+      background: #ffffff;
+    }}
+    .card-nav-pdf.is-open .cn-line-1 {{
+      transform: translateY(3.5px) rotate(45deg);
+    }}
+    .card-nav-pdf.is-open .cn-line-2 {{
+      transform: translateY(-3.5px) rotate(-45deg);
+    }}
+    .card-nav-title {{
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }}
+    .card-nav-cta {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      transition: background 0.25s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .card-nav-bar:hover .card-nav-cta {{
+      transform: scale(1.05);
+      background: #1d4ed8;
+    }}
+    .card-nav-pdf.is-open .card-nav-cta {{
+      background: #b91c1c;
+    }}
+    .cn-cta-close {{ display: none; }}
+    .card-nav-pdf.is-open .cn-cta-open {{ display: none; }}
+    .card-nav-pdf.is-open .cn-cta-close {{ display: inline; }}
+
+    .card-nav-drawer {{
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.46s cubic-bezier(0.22, 1.15, 0.36, 1);
+    }}
+    .card-nav-pdf.is-open .card-nav-drawer {{
+      grid-template-rows: 1fr;
+    }}
+    .card-nav-drawer-inner {{
+      overflow: hidden;
+    }}
+    .card-nav-content-card {{
+      margin: 0 12px 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      opacity: 0;
+      transform: translateY(-14px) scale(0.98);
+      filter: blur(4px);
+      transition: opacity 0.32s ease, transform 0.44s cubic-bezier(0.22, 1.18, 0.36, 1), filter 0.32s ease;
+    }}
+    .card-nav-pdf.is-open .card-nav-content-card {{
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      transition-delay: 0.06s;
+    }}
+    .card-nav-content-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+    }}
+    .card-nav-pages {{
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }}
     .full-text-pre {{
-      margin-top: 10px;
-      padding: 14px;
+      margin: 0;
+      padding: 12px 14px;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -3346,6 +4506,15 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
   </style>
 </head>
 <body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;pointer-events:none;">
+    <defs>
+      <filter id="gooey-nav-filter">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
   <header>
     <div class="header-inner">
       <div class="cal-ticker" id="calTicker" style="display:none;" aria-live="polite">
@@ -3470,16 +4639,32 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
 
   <section class="controls">
     <div class="top-filter-row">
-      <div class="cat-tabs" id="catTabs">
-        <button class="cat-tab cat-tab-limpar active" data-cat="all" type="button" title="Limpar todas as seleções e voltar para a visão geral">
-          <span class="limpar-icon" aria-hidden="true">↺</span>
-          <span>LIMPAR</span>
+      <div class="top-filter-left">
+        <div class="cat-tabs" id="catTabs">
+          <button class="cat-tab cat-tab-limpar active" data-cat="all" type="button" title="Limpar todas as seleções e voltar para a visão geral">
+            <span class="limpar-icon" aria-hidden="true">↺</span>
+            <span>LIMPAR</span>
+          </button>
+          <button class="cat-tab" data-cat="ebap" type="button">🏫 Educação Básica (EBAP)</button>
+          <button class="cat-tab" data-cat="graduacao" type="button">🎓 Graduação</button>
+          <button class="cat-tab" data-cat="sisu" type="button">🎯 SISU</button>
+        </div>
+        <button id="calendarViewBtn" class="cal-full-btn" type="button" aria-pressed="false" title="Ver todas as datas e informações do Calendário Acadêmico UFMG (todos os meses)">
+          <span class="cal-btn-icon" aria-hidden="true">📅</span>
+          <span>CALENDÁRIO</span>
         </button>
-        <button class="cat-tab" data-cat="ebap" type="button">🏫 Educação Básica (EBAP)</button>
-        <button class="cat-tab" data-cat="graduacao" type="button">🎓 Graduação</button>
-        <button class="cat-tab" data-cat="sisu" type="button">🎯 SISU</button>
       </div>
-      <button id="collapsePillsBtn" class="collapse-pills-btn" type="button" title="Recolher ou expandir as seções de botões de processos seletivos">▲ Recolher botões</button>
+      <button id="collapsePillsBtn" class="collapse-pills-btn" type="button" aria-expanded="true" title="Recolher ou expandir as seções de botões de processos seletivos">
+        <span class="cn-toggle-icon" aria-hidden="true">
+          <span class="cn-line cn-line-1"></span>
+          <span class="cn-line cn-line-2"></span>
+        </span>
+        <span class="cn-toggle-label">Recolher botões</span>
+        <span class="cn-toggle-pill">
+          <span class="cn-pill-open">Fechar</span>
+          <span class="cn-pill-closed">Abrir</span>
+        </span>
+      </button>
     </div>
     <div class="status-and-collapse-row">
       <div class="status-tabs" id="statusTabs">
@@ -3491,28 +4676,66 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       </div>
     </div>
     <div class="cat-pills-rows" id="filterPills">
-      <div class="cat-pills-row" data-row-cat="ebap">
-        <div class="master-cat-col">
-          <button class="master-cat-btn" data-master-cat="ebap" type="button">🏫 Educação Básica</button>
-          <button class="clear-section-btn" data-clear-cat="ebap" type="button" title="Limpar seleção de processo e permanecer em Educação Básica">✕ Limpar</button>
+      <div class="cat-pills-rows-inner">
+        <div class="cat-pills-row" data-row-cat="ebap">
+          <div class="master-cat-col">
+            <button class="master-cat-btn" data-master-cat="ebap" type="button">🏫 Educação Básica</button>
+            <button class="clear-section-btn" data-clear-cat="ebap" type="button" title="Limpar seleção de processo e permanecer em Educação Básica">✕ Limpar</button>
+            <button class="errors-section-btn" data-errors-cat="ebap" type="button" title="Ver documento completo de erros de português e digitação da Educação Básica">⚠ Erros</button>
+          </div>
+          <div class="pills">{"".join(ebap_pills)}</div>
         </div>
-        <div class="pills">{"".join(ebap_pills)}</div>
-      </div>
-      <div class="cat-pills-row" data-row-cat="graduacao">
-        <div class="master-cat-col">
-          <button class="master-cat-btn" data-master-cat="graduacao" type="button">🎓 Graduação</button>
-          <button class="clear-section-btn" data-clear-cat="graduacao" type="button" title="Limpar seleção de processo e permanecer em Graduação">✕ Limpar</button>
+        <div class="cat-pills-row" data-row-cat="graduacao">
+          <div class="master-cat-col">
+            <button class="master-cat-btn" data-master-cat="graduacao" type="button">🎓 Graduação</button>
+            <button class="clear-section-btn" data-clear-cat="graduacao" type="button" title="Limpar seleção de processo e permanecer em Graduação">✕ Limpar</button>
+            <button class="errors-section-btn" data-errors-cat="graduacao" type="button" title="Ver documento completo de erros de português e digitação da Graduação">⚠ Erros</button>
+          </div>
+          <div class="pills">{"".join(grad_pills)}</div>
         </div>
-        <div class="pills">{"".join(grad_pills)}</div>
-      </div>
-      <div class="cat-pills-row" data-row-cat="sisu">
-        <div class="master-cat-col">
-          <button class="master-cat-btn" data-master-cat="sisu" type="button">🎯 SISU</button>
-          <button class="clear-section-btn" data-clear-cat="sisu" type="button" title="Limpar seleção de processo e permanecer no SISU">✕ Limpar</button>
+        <div class="cat-pills-row" data-row-cat="sisu">
+          <div class="master-cat-col">
+            <button class="master-cat-btn" data-master-cat="sisu" type="button">🎯 SISU</button>
+            <button class="clear-section-btn" data-clear-cat="sisu" type="button" title="Limpar seleção de processo e permanecer no SISU">✕ Limpar</button>
+            <button class="errors-section-btn" data-errors-cat="sisu" type="button" title="Ver documento completo de erros de português e digitação do SISU">⚠ Erros</button>
+          </div>
+          <div class="pills">{sisu_pills_html}</div>
         </div>
-        <div class="pills">{sisu_pills_html}</div>
       </div>
     </div>
+  </section>
+
+  <section id="calendarFullView" class="calendar-full-view" aria-label="Calendário Acadêmico Completo">
+    <div class="cal-full-hero">
+      <div class="cal-full-hero-top">
+        <div>
+          <h2>📅 Calendário Acadêmico Completo — UFMG</h2>
+          <p class="cal-full-hero-sub" id="calFullSummary">Carregando datas e eventos de todos os meses...</p>
+        </div>
+        <a id="calFullPdfLink" class="cal-full-pdf-link" href="https://www.ufmg.br/app/uploads/2026/12/06rescepe2026-Calendario-Escolar-2027-Assinada-1_compressed-1.pdf" target="_blank">📄 Abrir PDF Oficial (Calendário 2027)</a>
+      </div>
+      <div class="cal-month-pills" id="calMonthPills"></div>
+    </div>
+    <div class="cal-months-grid" id="calMonthsGrid"></div>
+  </section>
+
+  <section id="errorsFullView" class="errors-full-view" aria-label="Relatório de Erros de Português do Setor">
+    <div class="errors-hero-card">
+      <div>
+        <h2 id="errorsHeroTitle">⚠ Revisão de Erros de Português</h2>
+        <p class="errors-hero-sub" id="errorsHeroSub">—</p>
+      </div>
+      <div class="errors-hero-actions">
+        <button id="errorsDownloadBtn" class="errors-action-btn" type="button">⬇ Baixar documento (.txt)</button>
+        <button id="errorsCopyBtn" class="errors-action-btn btn-sec" type="button">📋 Copiar texto</button>
+        <button id="errorsCloseBtn" class="errors-action-btn btn-close" type="button">✕ Fechar</button>
+      </div>
+    </div>
+    <div id="errorsBlocksContainer" style="display:flex;flex-direction:column;gap:16px;"></div>
+    <details class="errors-txt-box">
+      <summary>📄 Ver documento em texto puro (.txt)</summary>
+      <pre class="errors-txt-pre" id="errorsTxtPre"></pre>
+    </details>
   </section>
 
   <main id="cardsContainer">
@@ -3894,9 +5117,87 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       }});
     }});
 
+    function triggerGooeyNav(container, prevBtn, nextBtn) {{
+      if (!container || !nextBtn) return;
+      let layer = container.querySelector('.gooey-fx-layer');
+      if (!layer) {{
+        layer = document.createElement('div');
+        layer.className = 'gooey-fx-layer';
+        container.appendChild(layer);
+      }}
+      const cRect = container.getBoundingClientRect();
+      const nRect = nextBtn.getBoundingClientRect();
+      const toLeft = nRect.left - cRect.left;
+      const toTop = nRect.top - cRect.top;
+
+      // Liquid blob gliding from previous active button in the same section
+      if (prevBtn && prevBtn !== nextBtn && container.contains(prevBtn)) {{
+        const pRect = prevBtn.getBoundingClientRect();
+        const blob = document.createElement('div');
+        blob.className = 'gooey-trail-pill';
+        blob.style.left = (pRect.left - cRect.left) + 'px';
+        blob.style.top = (pRect.top - cRect.top) + 'px';
+        blob.style.width = pRect.width + 'px';
+        blob.style.height = pRect.height + 'px';
+        layer.appendChild(blob);
+        requestAnimationFrame(() => {{
+          blob.style.left = toLeft + 'px';
+          blob.style.top = toTop + 'px';
+          blob.style.width = nRect.width + 'px';
+          blob.style.height = nRect.height + 'px';
+          blob.style.opacity = '0';
+          blob.style.transform = 'scale(0.96)';
+        }});
+        setTimeout(() => blob.remove(), 620);
+      }}
+
+      // Radial gooey particles around the newly selected pill
+      const isDark = document.body.classList.contains('dark-mode');
+      const palette = isDark
+        ? ['#ffffff', '#e2e8f0', '#93c5fd', '#cbd5e1']
+        : ['#2563eb', '#7c3aed', '#3b82f6', '#0ea5e9'];
+      const count = 16;
+      const cx = toLeft + nRect.width / 2;
+      const cy = toTop + nRect.height / 2;
+      const rx = nRect.width * 0.44;
+      const ry = nRect.height * 0.46;
+
+      for (let i = 0; i < count; i++) {{
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const startX = cx + Math.cos(angle) * rx;
+        const startY = cy + Math.sin(angle) * ry;
+        const dist = 26 + Math.random() * 28;
+        const endX = Math.cos(angle) * dist;
+        const endY = Math.sin(angle) * dist;
+        const time = 520 + Math.round(Math.random() * 260);
+        const scale = (0.75 + Math.random() * 0.65).toFixed(2);
+        const rot = Math.round((Math.random() - 0.5) * 140) + 'deg';
+        const color = palette[i % palette.length];
+
+        const p = document.createElement('span');
+        p.className = 'gooey-particle';
+        p.style.left = startX + 'px';
+        p.style.top = startY + 'px';
+        p.style.setProperty('--g-end-x', endX.toFixed(1) + 'px');
+        p.style.setProperty('--g-end-y', endY.toFixed(1) + 'px');
+        p.style.setProperty('--g-time', time + 'ms');
+        p.style.setProperty('--g-scale', scale);
+        p.style.setProperty('--g-rot', rot);
+        p.style.setProperty('--g-color', color);
+
+        const pt = document.createElement('span');
+        pt.className = 'gooey-point';
+        p.appendChild(pt);
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), time + 60);
+      }}
+    }}
+
     pills.forEach(btn => {{
       btn.addEventListener('click', () => {{
         submittedQuery = '';
+        const pillsBox = btn.closest('.pills');
+        const prevActiveInSection = pillsBox ? pillsBox.querySelector('.pill.active') : null;
         const alreadyActive = btn.classList.contains('active');
         pills.forEach(b => b.classList.remove('active'));
         if (alreadyActive) {{
@@ -3913,6 +5214,9 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         }}
         syncPillsVisibility();
         applyFilters();
+        if (!alreadyActive && pillsBox) {{
+          triggerGooeyNav(pillsBox, prevActiveInSection, btn);
+        }}
       }});
     }});
 
@@ -3953,15 +5257,17 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     syncPillsVisibility();
     updateTopStats();
 
-    // Botao Recolher / Expandir as 3 secoes de botoes (sempre expandido por padrao ao abrir a pagina)
+    // Botao Recolher / Expandir as 3 secoes de botoes com efeito Card Nav (sempre expandido por padrao)
     (function initCollapsePills() {{
       const btn = document.getElementById('collapsePillsBtn');
       const box = document.getElementById('filterPills');
       if (!btn || !box) return;
+      const lbl = btn.querySelector('.cn-toggle-label');
       btn.addEventListener('click', () => {{
         const nowCollapsed = box.classList.toggle('collapsed');
         btn.classList.toggle('is-collapsed', nowCollapsed);
-        btn.textContent = nowCollapsed ? '▼ Mostrar botões' : '▲ Recolher botões';
+        btn.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
+        if (lbl) lbl.textContent = nowCollapsed ? 'Mostrar botões' : 'Recolher botões';
       }});
     }})();
 
@@ -3997,28 +5303,30 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       const now = new Date();
       const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
 
-      // Seleciona o dia atual (se tiver informacao) + os proximos 3 dias com informacao (pulando dias sem evento)
-      function selectWindowDays(allDays, refIso) {{
+      // Seleciona o dia atual (se tiver informacao) + todos os dias com informacao nos proximos 30 dias
+      function selectWindowDays(allDays, refDate) {{
+        const fmtIso = (dt) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        const refIso = fmtIso(refDate);
+        const endDate = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() + 30);
+        const endIso = fmtIso(endDate);
+
         const isTodayEntry = (d) => d.data === refIso || (d.data_fim && d.data <= refIso && refIso <= d.data_fim);
         const todayEntries = allDays.filter(isTodayEntry);
-        const futureEntries = allDays.filter(d => d.data > refIso && !isTodayEntry(d));
+        const futureEntries = allDays.filter(d => d.data > refIso && d.data <= endIso && !isTodayEntry(d));
+
         const selected = [];
         todayEntries.forEach(d => selected.push({{ ...d, _isToday: true }}));
-        // Pega os proximos 3 dias distintos com informacao
-        const seenFutureDates = new Set();
-        for (const d of futureEntries) {{
-          if (!seenFutureDates.has(d.data) && seenFutureDates.size >= 3) break;
-          seenFutureDates.add(d.data);
-          selected.push({{ ...d, _isToday: false }});
-        }}
+        futureEntries.forEach(d => selected.push({{ ...d, _isToday: false }}));
+
+        // Fallback se nao houver nenhum evento dentro dos 30 dias: pega o proximo evento futuro disponivel
         if (selected.length === 0) {{
-          const last = allDays[allDays.length - 1];
-          selected.push({{ ...last, _isToday: false }});
+          const nextAny = allDays.find(d => d.data >= refIso) || allDays[allDays.length - 1];
+          selected.push({{ ...nextAny, _isToday: isTodayEntry(nextAny) }});
         }}
         return selected;
       }}
 
-      const windowDays = selectWindowDays(dias, todayIso);
+      const windowDays = selectWindowDays(dias, now);
       const dayTagEl = document.getElementById('calDayTag');
       const dateNumEl = document.getElementById('calDateNum');
       const monthSubEl = document.getElementById('calMonthSub');
@@ -4087,7 +5395,12 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         const totalItems = curDay.itens.length;
 
         // A data permanece estatica enquanto rodam os itens do mesmo dia
-        ticker.classList.toggle('theme-today', Boolean(curDay._isToday));
+        ticker.classList.remove('theme-today', 'cal-pal-0', 'cal-pal-1', 'cal-pal-2', 'cal-pal-3', 'cal-pal-4', 'cal-pal-5');
+        if (curDay._isToday) {{
+          ticker.classList.add('theme-today');
+        }} else {{
+          ticker.classList.add('cal-pal-' + (dayIdx % 6));
+        }}
         dayTagEl.textContent = curDay._isToday ? 'HOJE' : 'PRÓXIMO';
         const dStr = shortDayNum(curDay);
         dateNumEl.textContent = dStr;
@@ -4165,6 +5478,374 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       ticker.style.display = 'flex';
       renderCurrent(false);
       scheduleTick();
+    }})();
+
+    // Botao fixo CALENDARIO: exibe todos os meses e datas do Calendario Academico logo abaixo
+    (function initFullCalendarView() {{
+      const calBtn = document.getElementById('calendarViewBtn');
+      const calView = document.getElementById('calendarFullView');
+      const calSummary = document.getElementById('calFullSummary');
+      const calMonthPills = document.getElementById('calMonthPills');
+      const calMonthsGrid = document.getElementById('calMonthsGrid');
+      const calPdfLink = document.getElementById('calFullPdfLink');
+      const statusRow = document.querySelector('.status-and-collapse-row');
+      const filterPillsBox = document.getElementById('filterPills');
+      const cardsMain = document.getElementById('cardsContainer');
+      const collapseBtn = document.getElementById('collapsePillsBtn');
+      if (!calBtn || !calView || !calMonthsGrid) return;
+
+      let calOpen = false;
+      let built = false;
+      let activeMonthKey = 'ALL';
+
+      const MONTH_FULL_NAMES = {{
+        '01': 'Janeiro', '02': 'Fevereiro', '03': 'Março', '04': 'Abril',
+        '05': 'Maio', '06': 'Junho', '07': 'Julho', '08': 'Agosto',
+        '09': 'Setembro', '10': 'Outubro', '11': 'Novembro', '12': 'Dezembro'
+      }};
+
+      function escapeHtml(s) {{
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }}
+
+      function buildCalendarDom() {{
+        if (built) return;
+        built = true;
+        const dias = (CALENDAR_DATA && Array.isArray(CALENDAR_DATA.dias))
+          ? CALENDAR_DATA.dias.filter(d => Array.isArray(d.itens) && d.itens.length > 0)
+          : [];
+        if (CALENDAR_DATA && CALENDAR_DATA.url_pdf_2027 && calPdfLink) {{
+          calPdfLink.href = CALENDAR_DATA.url_pdf_2027;
+        }}
+        const now = new Date();
+        const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+        const totalEvents = dias.reduce((acc, d) => acc + d.itens.length, 0);
+        if (calSummary) {{
+          calSummary.textContent = dias.length + ' datas mapeadas • ' + totalEvents + ' informações distribuídas ao longo de todos os meses';
+        }}
+
+        // Agrupa por mes YYYY-MM
+        const monthsMap = new Map();
+        dias.forEach(d => {{
+          const mk = (d.data || '').slice(0, 7) || 'OUTROS';
+          if (!monthsMap.has(mk)) monthsMap.set(mk, []);
+          monthsMap.get(mk).push(d);
+        }});
+
+        // Monta pills de filtro por mes
+        const pillsHtml = ['<button type="button" class="cal-month-pill active" data-cal-month="ALL">Todos os meses (' + monthsMap.size + ')</button>'];
+        const cardsHtml = [];
+
+        monthsMap.forEach((monthDays, mk) => {{
+          const [yr, mo] = mk.split('-');
+          const fullTitle = (MONTH_FULL_NAMES[mo] || mk) + (yr ? (' ' + yr) : '');
+          const shortLbl = (monthDays[0] && monthDays[0].mes_label) ? monthDays[0].mes_label : fullTitle;
+          pillsHtml.push('<button type="button" class="cal-month-pill" data-cal-month="' + escapeHtml(mk) + '">' + escapeHtml(shortLbl) + '</button>');
+
+          const rowsHtml = monthDays.map(d => {{
+            const isToday = d.data === todayIso || (d.data_fim && d.data <= todayIso && todayIso <= d.data_fim);
+            const isPast = !isToday && (d.data_fim ? d.data_fim < todayIso : d.data < todayIso);
+            const trCls = isToday ? 'cal-row-today' : (isPast ? 'cal-row-past' : '');
+            const todayBadge = isToday ? '<span class="cal-today-pill">HOJE</span>' : '';
+            const evHtml = d.itens.length === 1
+              ? escapeHtml(d.itens[0])
+              : '<ul class="cal-events-list">' + d.itens.map(it => '<li>' + escapeHtml(it) + '</li>').join('') + '</ul>';
+            return '<tr class="' + trCls + '">'
+              + '<td class="cal-date-cell">' + escapeHtml(d.data_exibicao || d.data)
+              + '<span class="cal-weekday-sub">' + escapeHtml(d.dia_semana || '') + '</span>'
+              + todayBadge + '</td>'
+              + '<td>' + evHtml + '</td>'
+              + '</tr>';
+          }}).join('');
+
+          cardsHtml.push(
+            '<article class="cal-month-card" data-cal-month-card="' + escapeHtml(mk) + '">'
+            + '<div class="cal-month-head"><h3>' + escapeHtml(fullTitle) + '</h3>'
+            + '<span class="cal-month-count">' + monthDays.length + (monthDays.length === 1 ? ' data' : ' datas') + '</span></div>'
+            + '<table class="cal-month-table"><thead><tr><th>Data</th><th>Informações do Calendário Acadêmico</th></tr></thead>'
+            + '<tbody>' + rowsHtml + '</tbody></table>'
+            + '</article>'
+          );
+        }});
+
+        calMonthPills.innerHTML = pillsHtml.join('');
+        calMonthsGrid.innerHTML = cardsHtml.join('');
+
+        calMonthPills.addEventListener('click', (e) => {{
+          const btn = e.target.closest('.cal-month-pill');
+          if (!btn) return;
+          activeMonthKey = btn.dataset.calMonth || 'ALL';
+          calMonthPills.querySelectorAll('.cal-month-pill').forEach(b => b.classList.toggle('active', b === btn));
+          calMonthsGrid.querySelectorAll('.cal-month-card').forEach(c => {{
+            c.style.display = (activeMonthKey === 'ALL' || c.dataset.calMonthCard === activeMonthKey) ? '' : 'none';
+          }});
+        }});
+      }}
+
+      function setCalendarOpen(open) {{
+        calOpen = open;
+        calBtn.classList.toggle('is-active', calOpen);
+        calBtn.setAttribute('aria-pressed', calOpen ? 'true' : 'false');
+        if (calOpen) {{
+          buildCalendarDom();
+          calView.classList.add('is-visible');
+          if (statusRow) statusRow.style.display = 'none';
+          if (filterPillsBox) filterPillsBox.style.display = 'none';
+          if (cardsMain) cardsMain.style.display = 'none';
+          if (spBanner) spBanner.style.display = 'none';
+          if (collapseBtn) collapseBtn.style.visibility = 'hidden';
+          catTabs.forEach(b => b.classList.remove('active'));
+        }} else {{
+          calView.classList.remove('is-visible');
+          if (statusRow) statusRow.style.display = '';
+          if (filterPillsBox) filterPillsBox.style.display = '';
+          if (cardsMain) cardsMain.style.display = '';
+          if (collapseBtn) collapseBtn.style.visibility = '';
+          applyFilters();
+        }}
+      }}
+
+      calBtn.addEventListener('click', () => {{
+        setCalendarOpen(!calOpen);
+      }});
+
+      // Fecha a visao de calendario automaticamente se o usuario clicar em qualquer aba de categoria ou buscar processo
+      catTabs.forEach(b => b.addEventListener('click', () => {{
+        if (calOpen) setCalendarOpen(false);
+      }}, true));
+      if (searchBtn) searchBtn.addEventListener('click', () => {{ if (calOpen) setCalendarOpen(false); }}, true);
+      if (searchInput) searchInput.addEventListener('keydown', (e) => {{ if (e.key === 'Enter' && calOpen) setCalendarOpen(false); }}, true);
+    }})();
+
+    // Card Nav dropdown (Ver texto integral do PDF)
+    document.addEventListener('click', (e) => {{
+      const bar = e.target.closest('.card-nav-bar');
+      if (bar) {{
+        const wrap = bar.closest('.card-nav-pdf');
+        if (!wrap) return;
+        const isOpen = wrap.classList.toggle('is-open');
+        wrap.dataset.open = isOpen ? 'true' : 'false';
+        bar.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }}
+    }});
+
+    // Botao "Erros" abaixo de "Limpar" em cada secao (Educacao Basica, Graduacao, SISU)
+    const REVISAO_ERROS_DATA = {revisao_erros_json};
+    (function initSectionErrorsView() {{
+      const errBtns = document.querySelectorAll('.errors-section-btn');
+      const errView = document.getElementById('errorsFullView');
+      const errTitle = document.getElementById('errorsHeroTitle');
+      const errSub = document.getElementById('errorsHeroSub');
+      const errContainer = document.getElementById('errorsBlocksContainer');
+      const errTxtPre = document.getElementById('errorsTxtPre');
+      const errDownloadBtn = document.getElementById('errorsDownloadBtn');
+      const errCopyBtn = document.getElementById('errorsCopyBtn');
+      const errCloseBtn = document.getElementById('errorsCloseBtn');
+      const cardsMain = document.getElementById('cardsContainer');
+      const calView = document.getElementById('calendarFullView');
+      const calBtn = document.getElementById('calendarViewBtn');
+      if (!errView || !errContainer) return;
+
+      let activeErrorSector = null;
+      let currentPlainText = '';
+
+      function escH(s) {{
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }}
+
+      function buildPlainTextDoc(sec) {{
+        const lines = [];
+        lines.push('================================================================================');
+        lines.push('REVISAO DE ERROS DE PORTUGUES E CONSISTENCIA — ' + (sec.nome || '').toUpperCase());
+        lines.push('Atualizado em: ' + (sec.atualizado_em || '—') + ' | Total de apontamentos: ' + (sec.total_erros || 0));
+        lines.push('================================================================================');
+        lines.push('');
+        lines.push('1. ERROS NA PAGINA DO SETOR (TITULOS DOS PROCESSOS NO SITE DA UFMG)');
+        lines.push('--------------------------------------------------------------------------------');
+        if (!sec.erros_pagina || sec.erros_pagina.length === 0) {{
+          lines.push('Nenhum erro identificado nos títulos da página deste setor.');
+        }} else {{
+          sec.erros_pagina.forEach((e, idx) => {{
+            lines.push((idx + 1) + ') [' + (e.tipo || 'Erro') + '] ' + (e.trecho || e.processo || ''));
+            lines.push('   Sugestao: ' + (e.sugestao || ''));
+          }});
+        }}
+        lines.push('');
+        lines.push('2. ERROS NAS INSTRUCOES (POR PROCESSO SELETIVO E CHAMADA)');
+        lines.push('--------------------------------------------------------------------------------');
+        if (!sec.processos || sec.processos.length === 0) {{
+          lines.push('Nenhuma instrução publicada para revisão neste setor até o momento.');
+        }} else {{
+          sec.processos.forEach(p => {{
+            lines.push('');
+            lines.push('PROCESSO: ' + p.processo);
+            (p.chamadas || []).forEach(c => {{
+              lines.push('  CHAMADA: ' + c.chamada);
+              (c.instrucoes || []).forEach(inst => {{
+                lines.push('    PDF: ' + inst.titulo_pdf + ' (' + inst.url + ')');
+                if (!inst.erros || inst.erros.length === 0) {{
+                  lines.push('      - Nenhum erro encontrado.');
+                }} else {{
+                  inst.erros.forEach((e, idx) => {{
+                    lines.push('      ' + (idx + 1) + ') [Pag. ' + (e.pagina || '-') + ' | ' + (e.tipo || 'Erro') + '] ' + (e.trecho || ''));
+                    lines.push('         Sugestao: ' + (e.sugestao || ''));
+                  }});
+                }}
+              }});
+            }});
+          }});
+        }}
+        return lines.join('\\n');
+      }}
+
+      function closeErrorsView() {{
+        activeErrorSector = null;
+        errView.classList.remove('is-visible');
+        errBtns.forEach(b => b.classList.remove('is-active'));
+        if (cardsMain && (!calView || !calView.classList.contains('is-visible'))) {{
+          cardsMain.style.display = '';
+        }}
+      }}
+
+      function openErrorsSector(secId) {{
+        const sec = REVISAO_ERROS_DATA && REVISAO_ERROS_DATA[secId];
+        if (!sec) return;
+        activeErrorSector = secId;
+
+        // Se calendario estava aberto, fecha calendario
+        if (calView && calView.classList.contains('is-visible') && calBtn) {{
+          calBtn.click();
+        }}
+
+        errBtns.forEach(b => b.classList.toggle('is-active', b.dataset.errorsCat === secId));
+        errTitle.textContent = '⚠ Revisão de Erros — ' + sec.nome;
+        errSub.textContent = sec.total_erros + (sec.total_erros === 1 ? ' apontamento encontrado' : ' apontamentos encontrados')
+          + ' (página do setor + instruções por processo e chamada) • Atualizado em ' + (sec.atualizado_em || '—');
+
+        const blocks = [];
+        // Bloco 1: Erros na pagina do setor
+        let pageBodyHtml = '';
+        if (!sec.erros_pagina || sec.erros_pagina.length === 0) {{
+          pageBodyHtml = '<p class="muted" style="margin:0;">Nenhum erro identificado nos títulos da página de ' + escH(sec.nome) + '.</p>';
+        }} else {{
+          const prows = sec.erros_pagina.map(e =>
+            '<tr><td><strong>' + escH(e.trecho || e.processo) + '</strong></td>'
+            + '<td><span class="err-type-badge">' + escH(e.tipo || 'Erro') + '</span></td>'
+            + '<td>' + escH(e.sugestao) + '</td></tr>'
+          ).join('');
+          pageBodyHtml = '<table class="errors-table"><thead><tr><th>Trecho na página</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + prows + '</tbody></table>';
+        }}
+        blocks.push(
+          '<div class="errors-block-card">'
+          + '<div class="errors-block-head page-errs-head"><h3>🌐 Erros na Página do Setor (' + escH(sec.nome) + ')</h3><span>' + (sec.erros_pagina ? sec.erros_pagina.length : 0) + ' item(ns)</span></div>'
+          + '<div class="errors-block-body">' + pageBodyHtml + '</div></div>'
+        );
+
+        // Bloco 2: Erros por Processo Seletivo -> Chamada -> PDF
+        if (!sec.processos || sec.processos.length === 0) {{
+          blocks.push(
+            '<div class="errors-block-card"><div class="errors-block-head"><h3>📄 Instruções Publicadas</h3></div>'
+            + '<div class="errors-block-body"><p class="muted" style="margin:0;">Nenhuma instrução em PDF publicada neste setor até o momento.</p></div></div>'
+          );
+        }} else {{
+          sec.processos.forEach(p => {{
+            let procErrTotal = 0;
+            const chHtml = (p.chamadas || []).map(c => {{
+              return (c.instrucoes || []).map(inst => {{
+                const errs = inst.erros || [];
+                procErrTotal += errs.length;
+                let innerTbl = '<p class="muted" style="margin:0;">Nenhum erro de português identificado neste PDF.</p>';
+                if (errs.length > 0) {{
+                  const rows = errs.map(e =>
+                    '<tr><td style="width:66px;text-align:center;font-weight:800;">' + escH(e.pagina || '-') + '</td>'
+                    + '<td><code>' + escH(e.trecho) + '</code></td>'
+                    + '<td><span class="err-type-badge">' + escH(e.tipo || 'Erro') + '</span></td>'
+                    + '<td>' + escH(e.sugestao) + '</td></tr>'
+                  ).join('');
+                  innerTbl = '<table class="errors-table"><thead><tr><th>Pág.</th><th>Trecho original</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + rows + '</tbody></table>';
+                }}
+                return '<div style="display:flex;flex-direction:column;gap:8px;">'
+                  + '<div class="errors-chamada-title"><span>📌 ' + escH(c.chamada) + ' — ' + escH(inst.titulo_pdf) + ' (' + errs.length + ' erro(s))</span>'
+                  + '<a href="' + escH(inst.url) + '" target="_blank">📄 Abrir PDF original</a></div>'
+                  + innerTbl + '</div>';
+              }}).join('');
+            }}).join('');
+            blocks.push(
+              '<div class="errors-block-card">'
+              + '<div class="errors-block-head"><h3>' + escH(p.processo) + '</h3><span>' + procErrTotal + ' apontamento(s)</span></div>'
+              + '<div class="errors-block-body">' + chHtml + '</div></div>'
+            );
+          }});
+        }}
+
+        errContainer.innerHTML = blocks.join('');
+        currentPlainText = buildPlainTextDoc(sec);
+        if (errTxtPre) errTxtPre.textContent = currentPlainText;
+
+        if (cardsMain) cardsMain.style.display = 'none';
+        if (spBanner) spBanner.style.display = 'none';
+        errView.classList.add('is-visible');
+        errView.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+      }}
+
+      errBtns.forEach(btn => {{
+        btn.addEventListener('click', () => {{
+          const secId = btn.dataset.errorsCat;
+          if (activeErrorSector === secId) {{
+            closeErrorsView();
+            applyFilters();
+          }} else {{
+            openErrorsSector(secId);
+          }}
+        }});
+      }});
+
+      if (errCloseBtn) {{
+        errCloseBtn.addEventListener('click', () => {{
+          closeErrorsView();
+          applyFilters();
+        }});
+      }}
+      if (errDownloadBtn) {{
+        errDownloadBtn.addEventListener('click', () => {{
+          if (!currentPlainText) return;
+          const blob = new Blob([currentPlainText], {{ type: 'text/plain;charset=utf-8' }});
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'ERROS_PORTUGUES_' + (activeErrorSector || 'SETOR').toUpperCase() + '.txt';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {{ URL.revokeObjectURL(a.href); a.remove(); }}, 200);
+        }});
+      }}
+      if (errCopyBtn) {{
+        errCopyBtn.addEventListener('click', async () => {{
+          if (!currentPlainText) return;
+          try {{
+            await navigator.clipboard.writeText(currentPlainText);
+            const orig = errCopyBtn.textContent;
+            errCopyBtn.textContent = '✅ Copiado!';
+            setTimeout(() => {{ errCopyBtn.textContent = orig; }}, 1800);
+          }} catch (e) {{}}
+        }});
+      }}
+
+      // Fecha a visao de erros automaticamente ao clicar em qualquer aba, processo, limpar ou busca
+      [...catTabs, ...masterCatBtns, ...clearSectionBtns, ...pills, ...statusTabs].forEach(el => {{
+        el.addEventListener('click', () => {{ if (activeErrorSector) closeErrorsView(); }}, true);
+      }});
+      if (calBtn) calBtn.addEventListener('click', () => {{ if (activeErrorSector) closeErrorsView(); }}, true);
+      if (searchBtn) searchBtn.addEventListener('click', () => {{ if (activeErrorSector) closeErrorsView(); }}, true);
+      if (searchInput) searchInput.addEventListener('keydown', (e) => {{ if (e.key === 'Enter' && activeErrorSector) closeErrorsView(); }}, true);
     }})();
   </script>
 </body>
