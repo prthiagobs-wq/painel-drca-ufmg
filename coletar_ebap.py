@@ -964,6 +964,13 @@ def collect_all(
     return result
 
 
+def alpha_sort_key(nome: str) -> str:
+    """Chave alfabetica limpa (corrigindo typos do site da UFMG como 'pedagaogico' e 'vestibuar')."""
+    norm = normalize_text(nome)
+    norm = norm.replace("pedagaogico", "pedagogico").replace("vestibuar", "vestibular")
+    return norm
+
+
 def process_sort_key(proc: dict[str, Any]) -> tuple[int, str]:
     """
     Ordena processos seletivos dentro de cada categoria:
@@ -984,7 +991,7 @@ def process_sort_key(proc: dict[str, Any]) -> tuple[int, str]:
         rank = 1
     else:
         rank = 2
-    return (rank, normalize_text(proc.get("nome", "")))
+    return (rank, alpha_sort_key(proc.get("nome", "")))
 
 
 def generate_markdown_reports(out_dir: Path, data: dict[str, Any]) -> None:
@@ -1435,18 +1442,41 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         </div>
         """
 
-    # Botoes de filtro separados em duas linhas (Educacao Basica e Graduacao), sem botao "Todos os Processos" repetido
-    ebap_pills = []
-    grad_pills = []
-    for proc in processos:
-        cat_id = proc.get("categoria_id", "ebap")
-        btn_html = f'<button class="pill" data-filter="{esc(proc["slug"])}" data-cat="{esc(cat_id)}">{esc(proc["nome"])}</button>'
-        if cat_id == "ebap":
-            ebap_pills.append(btn_html)
-        else:
-            grad_pills.append(btn_html)
+    # Botoes de filtro em ordem alfabetica real com numeracao (1 - ..., 2 - ...) dentro de cada categoria
+    ebap_procs_alpha = sorted(
+        [p for p in processos if p.get("categoria_id", "ebap") == "ebap"],
+        key=lambda p: alpha_sort_key(p["nome"]),
+    )
+    grad_procs_alpha = sorted(
+        [p for p in processos if p.get("categoria_id") == "graduacao"],
+        key=lambda p: alpha_sort_key(p["nome"]),
+    )
+    sisu_procs_alpha = sorted(
+        [p for p in processos if p.get("categoria_id") == "sisu"],
+        key=lambda p: alpha_sort_key(p["nome"]),
+    )
+    ebap_pills = [
+        f'<button class="pill" data-filter="{esc(proc["slug"])}" data-cat="ebap">'
+        f'<span class="pill-num">{idx}</span><span class="pill-label">{esc(proc["nome"])}</span></button>'
+        for idx, proc in enumerate(ebap_procs_alpha, start=1)
+    ]
+    grad_pills = [
+        f'<button class="pill" data-filter="{esc(proc["slug"])}" data-cat="graduacao">'
+        f'<span class="pill-num">{idx}</span><span class="pill-label">{esc(proc["nome"])}</span></button>'
+        for idx, proc in enumerate(grad_procs_alpha, start=1)
+    ]
+    sisu_pills = [
+        f'<button class="pill" data-filter="{esc(proc["slug"])}" data-cat="sisu">'
+        f'<span class="pill-num">{idx}</span><span class="pill-label">{esc(proc["nome"])}</span></button>'
+        for idx, proc in enumerate(sisu_procs_alpha, start=1)
+    ]
+    sisu_pills_html = (
+        "".join(sisu_pills)
+        if sisu_pills
+        else '<span class="sisu-empty-note">Processos seletivos do SISU serão adicionados em breve.</span>'
+    )
 
-    cards_by_cat: dict[str, list[str]] = {"ebap": [], "graduacao": []}
+    cards_by_cat: dict[str, list[str]] = {"ebap": [], "graduacao": [], "sisu": []}
     for proc in processos:
         cat_id = proc.get("categoria_id", "ebap")
         cat_nome = proc.get("categoria_nome", "Educação Básica (EBAP)")
@@ -1726,6 +1756,12 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
 
     ebap_count = sum(1 for p in processos if p.get("categoria_id", "ebap") == "ebap")
     grad_count = sum(1 for p in processos if p.get("categoria_id") == "graduacao")
+    sisu_count = sum(1 for p in processos if p.get("categoria_id") == "sisu")
+    sisu_cards_content = (
+        "".join(cards_by_cat.get("sisu", []))
+        if cards_by_cat.get("sisu")
+        else '<div class="sisu-placeholder-card" style="background:#fff;border:1.5px dashed #cbd5e1;border-radius:12px;padding:20px;"><p class="muted" style="margin:0;">Nenhum processo seletivo do <strong>SISU</strong> cadastrado ainda. Eles serão adicionados em breve nesta seção.</p></div>'
+    )
     sections_html = f"""
     <section class="cat-section" data-section-cat="ebap">
       <div class="cat-section-header">
@@ -1740,6 +1776,13 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         <span class="cat-section-count">{grad_count} processos seletivos</span>
       </div>
       <div class="cards-stack">{"".join(cards_by_cat.get("graduacao", []))}</div>
+    </section>
+    <section class="cat-section" data-section-cat="sisu" style="display:none;">
+      <div class="cat-section-header">
+        <h2>🎯 SISU</h2>
+        <span class="cat-section-count">{sisu_count} processos seletivos</span>
+      </div>
+      <div class="cards-stack">{sisu_cards_content}</div>
     </section>
     """
 
@@ -1760,6 +1803,9 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel DRCA / UFMG — EBAP & Graduação</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {{
       --navy: #0f2b5b;
@@ -1785,9 +1831,105 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     body {{
       margin: 0;
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(15, 43, 91, 0.13) 1px, transparent 1px);
+      background-size: 20px 20px;
       color: var(--text);
       line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }}
+    /* Modo Escuro estilo Stitch: fundo grafite com grade de pontinhos, mantendo tabelas e caixas sempre brancas */
+    body.dark-mode {{
+      background-color: #16171a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #f1f5f9;
+    }}
+    body.dark-mode .sticky-search-bar {{
+      background: rgba(22, 23, 26, 0.94);
+      border-bottom-color: #2c2f38;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }}
+    body.dark-mode .search-capsule {{
+      background: linear-gradient(180deg, #222633 0%, #181b24 100%);
+      border-color: #60a5fa;
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }}
+    body.dark-mode .search-capsule:focus-within {{
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.25), 0 8px 24px rgba(56, 189, 248, 0.28);
+    }}
+    body.dark-mode .search-input {{
+      background: transparent;
+      color: #f8fafc;
+    }}
+    body.dark-mode .search-input::placeholder {{
+      color: #94a3b8;
+    }}
+    body.dark-mode .search-btn {{
+      border-left-color: #3b4559;
+      color: #e2e8f0;
+      background: transparent;
+    }}
+    body.dark-mode .search-btn:hover {{
+      background: #93c5fd;
+      color: #0f172a;
+    }}
+    body.dark-mode .search-clear-btn {{
+      background: linear-gradient(120deg, #262936, #1e212b);
+      color: #fca5a5;
+      border-color: #f87171;
+    }}
+    body.dark-mode .search-clear-btn:hover {{
+      background: linear-gradient(120deg, #b91c1c, #dc2626);
+      color: #ffffff;
+      border-color: #fca5a5;
+    }}
+    body.dark-mode .cat-pills-row {{
+      background: #1e2027;
+      border: 2px solid #343844;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }}
+    body.dark-mode .cat-section-header {{
+      border-bottom-color: #475569;
+    }}
+    body.dark-mode .cat-section-header h2 {{
+      color: #f8fafc;
+    }}
+    body.dark-mode .cat-section-count {{
+      color: #cbd5e1;
+    }}
+    body.dark-mode .empty-state {{
+      color: #cbd5e1;
+    }}
+    /* Garante que caixas de informacoes e tabelas permanecam sempre brancas no modo escuro */
+    body.dark-mode .chamada-card,
+    body.dark-mode .stat-card {{
+      color: var(--text);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }}
+    .header-footer-row {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }}
+    .theme-toggle-btn {{
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }}
+    .theme-toggle-btn:hover {{
+      background: linear-gradient(120deg, #4f46e5, #06b6d4);
+      border-color: #67e8f9;
+      transform: translateY(-1px);
     }}
     header {{
       background-color: #09090d;
@@ -1975,76 +2117,314 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     }}
     .header-sub a {{ color: #bfdbfe; text-decoration: none; }}
     .header-sub a:hover {{ text-decoration: underline; }}
+    /* Painel numerico compacto com tipografia geometrica moderna (estilo Awwwards) e cores por status */
     .stats-bar {{
       max-width: 1180px;
-      margin: 20px auto 0;
+      margin: 14px auto 0;
       padding: 0 20px;
+    }}
+    .stats-panel {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(6, 1fr);
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 6px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      font-family: "Plus Jakarta Sans", "Montserrat", "Segoe UI", sans-serif;
+    }}
+    @media (max-width: 960px) {{
+      .stats-panel {{ grid-template-columns: repeat(3, 1fr); row-gap: 10px; }}
+    }}
+    @media (max-width: 560px) {{
+      .stats-panel {{ grid-template-columns: repeat(2, 1fr); row-gap: 10px; }}
+    }}
+    body.dark-mode .stats-panel {{
+      background: #12141b;
+      border: 2px solid #2e3444;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
     }}
     .stat-card {{
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
+      position: relative;
+      padding: 2px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-right: 1.5px solid #e2e8f0;
+    }}
+    .stat-card:last-child {{ border-right: none; }}
+    body.dark-mode .stat-card {{ border-right-color: #2a2f3d; color: #f1f5f9; box-shadow: none; }}
+    .stat-card::before {{
+      content: "";
+      width: 4px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--stat-accent, #1d4ed8);
+      flex-shrink: 0;
     }}
     .stat-num {{
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--navy);
-      line-height: 1.1;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--stat-accent, #1d4ed8);
+      font-variant-numeric: tabular-nums;
+    }}
+    .stat-text-col {{
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }}
     .stat-label {{
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--stat-accent, #1d4ed8);
+      line-height: 1.15;
     }}
+    .stat-desc {{
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: #64748b;
+      line-height: 1.15;
+      margin-top: 1px;
+    }}
+    body.dark-mode .stat-desc {{ color: #94a3b8; }}
+
+    /* Paleta harmonica dos 6 indicadores (Claro e Escuro) */
+    .stat-c1 {{ --stat-accent: #1d4ed8; }}
+    .stat-c2 {{ --stat-accent: #0284c7; }}
+    .stat-c3 {{ --stat-accent: #15803d; }}
+    .stat-c4 {{ --stat-accent: #b91c1c; }}
+    .stat-c5 {{ --stat-accent: #b45309; }}
+    .stat-c6 {{ --stat-accent: #be185d; }}
+
+    body.dark-mode .stat-c1 {{ --stat-accent: #60a5fa; }}
+    body.dark-mode .stat-c2 {{ --stat-accent: #38bdf8; }}
+    body.dark-mode .stat-c3 {{ --stat-accent: #4ade80; }}
+    body.dark-mode .stat-c4 {{ --stat-accent: #f87171; }}
+    body.dark-mode .stat-c5 {{ --stat-accent: #fbbf24; }}
+    body.dark-mode .stat-c6 {{ --stat-accent: #f472b6; }}
     .selected-proc-banner {{
       max-width: 1180px;
-      margin: 12px auto 0;
+      margin: 16px auto 0;
       padding: 0 20px;
       display: none;
     }}
+    /* Banner infografico capsula arredondada com tons opacos e 2 tracos no canto direito */
+    .sp-outer-shell {{
+      --sp-accent: #2f6b5d;
+      --sp-accent-dark: #235247;
+      border-radius: 999px;
+      padding: 7px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-right: 6px solid var(--sp-accent);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+      position: relative;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }}
+    .sp-outer-shell.sp-state-vigente {{ --sp-accent: #2f6b5d; --sp-accent-dark: #1f4d42; --sp-dot: #2f855a; }}
+    .sp-outer-shell.sp-state-encerrado {{ --sp-accent: #913726; --sp-accent-dark: #6b2518; --sp-dot: #c53030; }}
+    .sp-outer-shell.sp-state-previsao {{ --sp-accent: #b57336; --sp-accent-dark: #8a5320; --sp-dot: #d9822b; }}
+    .sp-outer-shell.sp-state-naopub {{ --sp-accent: #525866; --sp-accent-dark: #3b404c; --sp-dot: #64748b; }}
+    body.dark-mode .sp-outer-shell {{
+      background: #1b1e26;
+      border-color: #343946;
+      border-right-color: var(--sp-accent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }}
     .selected-proc-inner {{
-      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
-      border: 2px solid #16a34a;
-      border-radius: 12px;
-      padding: 14px 18px;
-      display: grid;
-      grid-template-columns: 2fr 1fr 1.3fr 1.2fr;
-      gap: 14px;
+      display: flex;
+      align-items: stretch;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 5px solid var(--sp-accent);
+      overflow: hidden;
+      min-height: 92px;
+      color: #0f172a;
+      position: relative;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }}
+    body.dark-mode .selected-proc-inner {{
+      background: #242629;
+      color: #ffffff;
+    }}
+    .selected-proc-inner.sp-state-vigente {{
+      --sp-accent: #2f6b5d;
+      --sp-accent-dark: #235247;
+    }}
+    .selected-proc-inner.sp-state-encerrado {{
+      --sp-accent: #913726;
+      --sp-accent-dark: #73291b;
+    }}
+    .selected-proc-inner.sp-state-previsao {{
+      --sp-accent: #b57336;
+      --sp-accent-dark: #945b26;
+    }}
+    .selected-proc-inner.sp-state-naopub {{
+      --sp-accent: #525866;
+      --sp-accent-dark: #3f4450;
+    }}
+    .sp-left-medal {{
+      flex: 0 0 112px;
+      background: transparent;
+      display: flex;
       align-items: center;
-      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.1);
+      justify-content: center;
+      padding: 8px 6px 8px 10px;
     }}
-    @media (max-width: 820px) {{
-      .selected-proc-inner {{
-        grid-template-columns: 1fr 1fr;
-      }}
+    .sp-medal-circle {{
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, var(--sp-dot), var(--sp-accent));
+      border: 3px solid var(--sp-accent-dark);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 2px 5px rgba(255, 255, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      color: #ffffff;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }}
-    .sp-label {{
-      font-size: 0.74rem;
-      font-weight: 700;
+    .sp-medal-date {{
+      font-size: 1.18rem;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }}
+    .sp-medal-status {{
+      font-size: 0.64rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 3px;
+      margin-top: 3px;
+      opacity: 0.96;
+    }}
+    .sp-center-info {{
+      flex: 1;
+      min-width: 0;
+      padding: 14px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }}
+    .sp-label {{
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #475569;
+    }}
+    body.dark-mode .sp-label {{
+      color: #cbd5e1;
     }}
     .sp-value {{
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--navy);
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #09090b;
+      line-height: 1.25;
     }}
-    .sp-value-green {{
-      color: #15803d;
+    body.dark-mode .sp-value {{
+      color: #ffffff;
     }}
-    .sp-value-red {{
-      color: #b91c1c;
+    .sp-meta-strip {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: #334155;
     }}
-    .sp-sub {{
+    .sp-meta-strip strong {{
+      color: #09090b;
+    }}
+    body.dark-mode .sp-meta-strip {{
+      color: #e2e8f0;
+    }}
+    body.dark-mode .sp-meta-strip strong {{
+      color: #ffffff;
+    }}
+    .sp-right-date {{
+      flex: 0 0 240px;
+      background: #f8fafc;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 12px 26px 12px 34px;
+      clip-path: polygon(12% 0%, 100% 0%, 100% 100%, 0% 100%);
+      transition: background-color 0.25s ease;
+    }}
+    body.dark-mode .sp-right-date {{
+      background: #1b1d20;
+    }}
+    .sp-right-date::before {{
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 30px;
+      background: var(--sp-accent);
+      clip-path: polygon(92% 0%, 100% 0%, 8% 100%, 0% 100%);
+    }}
+    .sp-date-caption {{
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #475569;
+      margin-bottom: 2px;
+    }}
+    body.dark-mode .sp-date-caption {{
+      color: #cbd5e1;
+    }}
+    .sp-date-big {{
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #09090b;
+      letter-spacing: -0.02em;
+    }}
+    body.dark-mode .sp-date-big {{
+      color: #ffffff;
+    }}
+    .sp-date-year {{
       font-size: 0.78rem;
-      color: var(--muted);
+      font-weight: 700;
+      color: #334155;
       margin-top: 2px;
+    }}
+    body.dark-mode .sp-date-year {{
+      color: #e2e8f0;
+    }}
+    /* Destaque exclusivo para prazo finalizado: maior, vermelho, negrito e sublinhado */
+    .selected-proc-inner.sp-state-encerrado .sp-date-year {{
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #dc2626;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 2px;
+      margin-top: 4px;
+    }}
+    body.dark-mode .selected-proc-inner.sp-state-encerrado .sp-date-year {{
+      color: #f87171;
+    }}
+    @media (max-width: 780px) {{
+      .sp-outer-shell, .selected-proc-inner {{ border-radius: 22px; }}
+      .selected-proc-inner {{ flex-direction: column; }}
+      .sp-left-medal {{ flex: none; border-radius: 0; padding: 10px; }}
+      .sp-right-date {{ flex: none; clip-path: none; padding: 14px; border-left: none; border-top: 3px solid var(--sp-accent); }}
+      .sp-right-date::before {{ display: none; }}
     }}
     .controls {{
       max-width: 1180px;
@@ -2058,45 +2438,167 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       position: sticky;
       top: 0;
       z-index: 200;
-      background: rgba(244, 246, 250, 0.97);
+      background: rgba(244, 246, 250, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-      padding: 10px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      padding: 12px 20px;
       margin-top: 14px;
     }}
     .sticky-search-inner {{
       max-width: 1140px;
       margin: 0 auto;
       display: flex;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
     }}
-    .search-btn {{
-      padding: 11px 18px;
-      border-radius: 10px;
+    /* Barra de pesquisa capsula moderna (estilo Searchralism) com borda grossa e lupa integrada */
+    .search-capsule {{
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      border-radius: 999px;
+      border: 3px solid #3b82f6;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.22), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
+    }}
+    .search-capsule:focus-within {{
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22), 0 8px 24px rgba(37, 99, 235, 0.28);
+    }}
+    .search-input {{
+      flex: 1;
       border: none;
-      background: var(--navy);
-      color: #fff;
-      font-size: 0.9rem;
-      font-weight: 600;
+      background: transparent;
+      padding: 13px 20px;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+      min-width: 0;
+    }}
+    .search-btn {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 24px;
+      border: none;
+      border-left: 2.5px solid #cbd5e1;
+      background: transparent;
+      color: var(--navy);
+      font-size: 0.94rem;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
     }}
-    .search-btn:hover {{ background: var(--navy-light); }}
+    .search-btn:hover {{
+      background: #dbeafe;
+      color: #1d4ed8;
+    }}
+    .search-btn svg {{
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      fill: none;
+      transition: transform 0.2s ease;
+    }}
+    .search-btn:hover svg {{
+      transform: scale(1.12);
+    }}
     .search-clear-btn {{
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      font-size: 0.88rem;
-      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 3px solid #dc2626;
+      background: linear-gradient(120deg, #fff5f5, #fee2e2);
+      color: #991b1b;
+      font-size: 0.9rem;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      display: none;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.18);
+      transition: all 0.2s ease;
     }}
-    .search-clear-btn:hover {{ color: var(--navy); border-color: var(--navy-light); }}
+    .search-clear-btn:hover {{
+      background: linear-gradient(120deg, #b91c1c, #dc2626);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32);
+    }}
+    /* Botao especial LIMPAR (substitui o antigo Todos) com formato capsula, cor propria, borda grossa e icone animado */
+    .cat-tab-limpar {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px !important;
+      border: 3px solid #ea580c !important;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
+      color: #9a3412 !important;
+      padding: 8px 18px 8px 10px !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 #c2410c, 0 6px 14px rgba(234, 88, 12, 0.24) !important;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.25s ease, color 0.2s ease !important;
+    }}
+    .cat-tab-limpar .limpar-icon {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 900;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }}
+    .cat-tab-limpar:hover {{
+      background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+      color: #ffffff !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #9a3412, 0 10px 20px rgba(234, 88, 12, 0.35) !important;
+    }}
+    .cat-tab-limpar:hover .limpar-icon {{
+      transform: rotate(-360deg) scale(1.08);
+      background: #9a3412;
+    }}
+    .cat-tab-limpar:active {{
+      transform: translateY(2px) !important;
+      box-shadow: 0 2px 0 #9a3412 !important;
+    }}
+    .cat-tab-limpar.active {{
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+      border-color: #fb923c !important;
+      color: #ffffff !important;
+    }}
+    .cat-tab-limpar.active .limpar-icon {{
+      background: #ffffff;
+      color: #c2410c;
+    }}
+    body.dark-mode .cat-tab-limpar {{
+      background: linear-gradient(135deg, #2b1a12 0%, #431407 100%) !important;
+      border-color: #fb923c !important;
+      color: #fed7aa !important;
+      box-shadow: 0 4px 0 #9a3412, 0 0 14px rgba(251, 146, 60, 0.25) !important;
+    }}
+    body.dark-mode .cat-tab-limpar:hover {{
+      background: linear-gradient(135deg, #fdba74 0%, #fb923c 100%) !important;
+      color: #431407 !important;
+    }}
+    body.dark-mode .cat-tab-limpar.active {{
+      background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%) !important;
+      border-color: #fdba74 !important;
+      color: #ffffff !important;
+    }}
     .chamada-body.chamada-first .chamadas-list {{
       order: 1;
     }}
@@ -2111,42 +2613,182 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       align-items: center;
       gap: 10px;
     }}
+    .status-and-collapse-row {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }}
+    .collapse-pills-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2.5px solid #475569;
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }}
+    .collapse-pills-btn:hover {{
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1d4ed8;
+      transform: translateY(-1px);
+    }}
+    .collapse-pills-btn.is-collapsed {{
+      background: linear-gradient(120deg, #0b2559, #1d4ed8);
+      border-color: #0b2559;
+      color: #ffffff;
+    }}
+    body.dark-mode .collapse-pills-btn {{
+      background: #1e2330;
+      border-color: #60a5fa;
+      color: #e2e8f0;
+    }}
+    body.dark-mode .collapse-pills-btn:hover {{
+      background: #93c5fd;
+      border-color: #bfdbfe;
+      color: #0f172a;
+    }}
+    body.dark-mode .collapse-pills-btn.is-collapsed {{
+      background: linear-gradient(120deg, #0b2559, #173a7a);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }}
+    .cat-pills-rows {{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      max-height: 2400px;
+      opacity: 1;
+      transition: max-height 0.35s ease, opacity 0.25s ease, margin 0.25s ease;
+    }}
+    .cat-pills-rows.collapsed {{
+      max-height: 0 !important;
+      opacity: 0;
+      margin: 0;
+      pointer-events: none;
+    }}
+    .sisu-empty-note {{
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-style: italic;
+      padding: 6px 4px;
+    }}
+    body.dark-mode .sisu-empty-note {{
+      color: #94a3b8;
+    }}
     .cat-tabs, .status-tabs {{
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }}
     .cat-tab {{
-      border: 1px solid var(--border);
-      background: var(--card);
+      border: 2.5px solid #94a3b8;
+      background: linear-gradient(120deg, #ffffff 0%, #ffffff 50%, #dbeafe 78%, #e0e7ff 100%);
+      background-size: 240% 100%;
+      background-position: 0% 50%;
       color: var(--navy);
-      padding: 9px 16px;
-      border-radius: 10px;
+      padding: 9px 17px;
+      border-radius: 11px;
       font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+      transition: background-position 0.35s ease, border-color 0.25s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }}
+    .cat-tab:hover {{
+      background-position: 100% 50%;
+      border-color: #2563eb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
     }}
     .cat-tab.active {{
-      background: var(--navy);
-      border-color: var(--navy);
+      background: linear-gradient(120deg, #0f2b5b, #1d4ed8);
+      border-color: #0f2b5b;
       color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 43, 91, 0.28);
     }}
+    body.dark-mode .cat-tab {{
+      background: #1a1a1e;
+      border-color: #3a3a42;
+      color: #f4f4f5;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }}
+    body.dark-mode .cat-tab:hover {{
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #09090b;
+      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.22);
+    }}
+    body.dark-mode .cat-tab.active {{
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #09090b;
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.28);
+    }}
+
+    /* Botoes de Status: bordas grossas, destaque forte ao selecionar e hover colorido por status */
     .status-tab {{
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      border: 2.5px solid #94a3b8;
+      background: linear-gradient(120deg, #ffffff 0%, #ffffff 48%, #e2e8f0 100%);
+      background-size: 240% 100%;
+      background-position: 0% 50%;
+      color: #1e293b;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+      transition: background-position 0.35s ease, border-color 0.25s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     }}
+    .status-tab:hover {{
+      background-position: 100% 50%;
+      transform: translateY(-1px);
+    }}
+    .status-tab[data-status="all"]:hover {{ border-color: #2563eb; background-image: linear-gradient(120deg, #fff 0%, #fff 45%, #bfdbfe 100%); color: #0f172a; }}
+    .status-tab[data-status="disponivel"]:hover {{ border-color: #16a34a; background-image: linear-gradient(120deg, #fff 0%, #fff 45%, #bbf7d0 100%); color: #14532d; }}
+    .status-tab[data-status="encerrado"]:hover {{ border-color: #dc2626; background-image: linear-gradient(120deg, #fff 0%, #fff 45%, #fecaca 100%); color: #7f1d1d; }}
+    .status-tab[data-status="previsao"]:hover {{ border-color: #d97706; background-image: linear-gradient(120deg, #fff 0%, #fff 45%, #fde68a 100%); color: #78350f; }}
+    .status-tab[data-status="nao_publicado"]:hover {{ border-color: #dc2626; background-image: linear-gradient(120deg, #fff 0%, #fff 45%, #fecaca 100%); color: #7f1d1d; }}
+
     .status-tab.active {{
-      background: #e2e8f0;
-      color: var(--text);
-      border-color: #cbd5e1;
+      color: #ffffff !important;
+      transform: translateY(-1px);
     }}
+    .status-tab.active[data-status="all"] {{ background: linear-gradient(120deg, #0b2559, #173a7a); border-color: #0b2559; box-shadow: 0 3px 10px rgba(11, 37, 89, 0.35); }}
+    .status-tab.active[data-status="disponivel"] {{ background: linear-gradient(120deg, #15803d, #059669); border-color: #14532d; box-shadow: 0 3px 10px rgba(21, 128, 61, 0.35); }}
+    .status-tab.active[data-status="encerrado"] {{ background: linear-gradient(120deg, #b91c1c, #dc2626); border-color: #7f1d1d; box-shadow: 0 3px 10px rgba(185, 28, 28, 0.35); }}
+    .status-tab.active[data-status="previsao"] {{ background: linear-gradient(120deg, #b45309, #d97706); border-color: #78350f; box-shadow: 0 3px 10px rgba(180, 83, 9, 0.35); }}
+    .status-tab.active[data-status="nao_publicado"] {{ background: linear-gradient(120deg, #b91c1c, #dc2626); border-color: #7f1d1d; box-shadow: 0 3px 10px rgba(185, 28, 28, 0.35); }}
+
+    body.dark-mode .status-tab {{
+      background: linear-gradient(120deg, #1e2330 0%, #1e2330 48%, #93c5fd 100%);
+      background-size: 250% 100%;
+      background-position: 0% 50%;
+      border-color: #475569;
+      color: #f1f5f9;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }}
+    body.dark-mode .status-tab[data-status="all"]:hover {{ border-color: #bfdbfe; background-image: linear-gradient(120deg, #1e2330 0%, #1e2330 45%, #93c5fd 100%); color: #0f172a; }}
+    body.dark-mode .status-tab[data-status="disponivel"]:hover {{ border-color: #86efac; background-image: linear-gradient(120deg, #1e2330 0%, #1e2330 45%, #86efac 100%); color: #052e16; }}
+    body.dark-mode .status-tab[data-status="encerrado"]:hover {{ border-color: #fca5a5; background-image: linear-gradient(120deg, #1e2330 0%, #1e2330 45%, #fca5a5 100%); color: #450a0a; }}
+    body.dark-mode .status-tab[data-status="previsao"]:hover {{ border-color: #fde68a; background-image: linear-gradient(120deg, #1e2330 0%, #1e2330 45%, #fde68a 100%); color: #451a03; }}
+    body.dark-mode .status-tab[data-status="nao_publicado"]:hover {{ border-color: #fca5a5; background-image: linear-gradient(120deg, #1e2330 0%, #1e2330 45%, #fca5a5 100%); color: #450a0a; }}
+    body.dark-mode .status-tab.active[data-status="all"] {{ background: linear-gradient(120deg, #0b2559, #173a7a); border-color: #60a5fa; }}
+    body.dark-mode .status-tab.active[data-status="disponivel"] {{ border-color: #4ade80; }}
+    body.dark-mode .status-tab.active[data-status="encerrado"] {{ border-color: #f87171; }}
+    body.dark-mode .status-tab.active[data-status="previsao"] {{ border-color: #fbbf24; }}
+    body.dark-mode .status-tab.active[data-status="nao_publicado"] {{ background: linear-gradient(120deg, #991b1b, #b91c1c); border-color: #f87171; }}
     .search-input {{
       width: 100%;
       padding: 11px 16px;
@@ -2169,57 +2811,182 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }}
+    .master-cat-col {{
+      flex: 0 0 185px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }}
     .master-cat-btn {{
-      flex: 0 0 180px;
-      border: 1.5px solid var(--navy);
+      width: 100%;
+      border: 2.5px solid var(--navy);
       background: #eef2f7;
       color: var(--navy);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       text-align: left;
-      transition: all 0.15s;
+      transition: all 0.2s ease;
       white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
     }}
     .master-cat-btn:hover {{
-      background: #dbeafe;
+      background: #bfdbfe;
+      transform: translateY(-1px);
+    }}
+    body.dark-mode .master-cat-btn {{
+      background: #1a1a1e;
+      border-color: #3a3a42;
+      color: #f4f4f5;
+    }}
+    body.dark-mode .master-cat-btn:hover {{
+      border-color: #ffffff;
+      background: #ffffff;
+      color: #09090b;
+    }}
+    .clear-section-btn {{
+      width: 100%;
+      border: 2px solid #94a3b8;
+      background: #f8fafc;
+      color: #475569;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }}
+    .clear-section-btn:hover {{
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }}
+    body.dark-mode .clear-section-btn {{
+      background: #1e2330;
+      border-color: #475569;
+      color: #cbd5e1;
+    }}
+    body.dark-mode .clear-section-btn:hover {{
+      background: #fca5a5;
+      border-color: #f87171;
+      color: #450a0a;
     }}
     .master-cat-btn.active-green {{
-      background: #16a34a;
+      background: linear-gradient(120deg, #16a34a, #059669);
       border-color: #15803d;
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.35);
+    }}
+    body.dark-mode .master-cat-btn.active-green {{
+      border-color: #4ade80;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.35);
     }}
     .pills {{
       flex: 1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 9px;
+      align-items: stretch;
     }}
+    /* Pills de processos: formato capsula arredondada (Transitions.dev) em todos os modos */
     .pill {{
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      border: 2px solid #94a3b8;
+      background-color: #ffffff;
+      background-image: linear-gradient(120deg, #ffffff 0%, #ffffff 45%, #f3e8ff 76%, #fce7f3 100%);
+      background-size: 250% 100%;
+      background-position: 0% 50%;
+      color: #0f172a;
+      padding: 9px 18px 9px 11px;
       border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-size: 0.83rem;
+      font-weight: 600;
+      line-height: 1.25;
       cursor: pointer;
-      transition: all 0.15s;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.07);
+      transition: background-position 0.35s ease, background-color 0.2s ease, border-color 0.25s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     }}
-    .pill:hover {{ border-color: var(--navy-light); color: var(--navy); }}
+    .pill:hover {{
+      background-position: 100% 50%;
+      border-color: #7c3aed;
+      color: #5b21b6;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.2);
+    }}
+    .pill-num {{
+      flex: 0 0 auto;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }}
+    .pill-label {{
+      flex: 1;
+      min-width: 0;
+    }}
+    .pill.active .pill-num {{
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }}
     .pill.active {{
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #fff;
+      background: linear-gradient(120deg, #0f2b5b, #1d4ed8) !important;
+      border-color: #0f2b5b !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(15, 43, 91, 0.3);
+    }}
+    /* Modo Escuro: esquema monocromatico Preto <-> Branco (estilo Notify/Clear e Transitions.dev) */
+    body.dark-mode .pill {{
+      border: 2px solid #383840;
+      background-color: #1a1a1e;
+      background-image: none;
+      color: #f4f4f5;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }}
+    body.dark-mode .pill:hover {{
+      background-color: #ffffff;
+      background-image: none;
+      border-color: #ffffff;
+      color: #09090b;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.22);
+    }}
+    body.dark-mode .pill-num {{
+      background: #2b2b33;
+      color: #e4e4e7;
+    }}
+    body.dark-mode .pill:hover .pill-num {{
+      background: #09090b;
+      color: #ffffff;
+    }}
+    body.dark-mode .pill.active {{
+      background: #ffffff !important;
+      border-color: #ffffff !important;
+      color: #09090b !important;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.28) !important;
+    }}
+    body.dark-mode .pill.active .pill-num {{
+      background: #09090b !important;
+      color: #ffffff !important;
     }}
     main {{
       max-width: 1180px;
@@ -2603,60 +3370,118 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         </div>
         <div class="cal-progress-track"><div class="cal-progress-bar" id="calProgressBar"></div></div>
       </div>
-      <p class="header-meta-footer">
-        Última atualização: {esc(atualizado_em)} &bull;
-        <a href="https://www.ufmg.br/drca/educacao-basica-ebap/" target="_blank">EBAP</a> &bull;
-        <a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Graduação</a>
-      </p>
+      <div class="header-footer-row">
+        <p class="header-meta-footer">
+          Última atualização: {esc(atualizado_em)} &bull;
+          <a href="https://www.ufmg.br/drca/educacao-basica-ebap/" target="_blank">EBAP</a> &bull;
+          <a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Graduação</a>
+        </p>
+        <button id="themeToggleBtn" class="theme-toggle-btn" type="button" title="Alternar entre Modo Escuro e Modo Claro">🌙 Modo Escuro</button>
+      </div>
     </div>
   </header>
 
   <section class="stats-bar">
-    <div class="stat-card"><div class="stat-num" id="statProcs">{total_proc}</div><div class="stat-label" id="statProcsLabel">Processos Exibidos</div></div>
-    <div class="stat-card"><div class="stat-num" id="statChamadas">{total_disp + total_encerrado + total_prev}</div><div class="stat-label">Chamadas</div></div>
-    <div class="stat-card"><div class="stat-num" id="statVigentes" style="color:#15803d;">{total_disp}</div><div class="stat-label">Vigentes</div></div>
-    <div class="stat-card"><div class="stat-num" id="statEncerrados" style="color:#b91c1c;">{total_encerrado}</div><div class="stat-label">Prazo Encerrado</div></div>
-    <div class="stat-card"><div class="stat-num" id="statPrevisao" style="color:#b45309;">{total_prev}</div><div class="stat-label">Com Previsão</div></div>
-    <div class="stat-card"><div class="stat-num" id="statNaoPub" style="color:#475569;">{total_nao_pub}</div><div class="stat-label">Não Publicados</div></div>
+    <div class="stats-panel">
+      <div class="stat-card stat-c1">
+        <div class="stat-num" id="statProcs">{total_proc:02d}</div>
+        <div class="stat-text-col">
+          <div class="stat-label" id="statProcsLabel">Processos</div>
+          <div class="stat-desc">Exibidos</div>
+        </div>
+      </div>
+      <div class="stat-card stat-c2">
+        <div class="stat-num" id="statChamadas">{total_disp + total_encerrado + total_prev:02d}</div>
+        <div class="stat-text-col">
+          <div class="stat-label">Chamadas</div>
+          <div class="stat-desc">Mapeadas</div>
+        </div>
+      </div>
+      <div class="stat-card stat-c3">
+        <div class="stat-num" id="statVigentes">{total_disp:02d}</div>
+        <div class="stat-text-col">
+          <div class="stat-label">Vigentes</div>
+          <div class="stat-desc">Em aberto</div>
+        </div>
+      </div>
+      <div class="stat-card stat-c4">
+        <div class="stat-num" id="statEncerrados">{total_encerrado:02d}</div>
+        <div class="stat-text-col">
+          <div class="stat-label">Encerrados</div>
+          <div class="stat-desc">Finalizados</div>
+        </div>
+      </div>
+      <div class="stat-card stat-c5">
+        <div class="stat-num" id="statPrevisao">{total_prev:02d}</div>
+        <div class="stat-text-col">
+          <div class="stat-label">Previsão</div>
+          <div class="stat-desc">Com data</div>
+        </div>
+      </div>
+      <div class="stat-card stat-c6">
+        <div class="stat-num" id="statNaoPub">{total_nao_pub:02d}</div>
+        <div class="stat-text-col">
+          <div class="stat-label">Não Pub.</div>
+          <div class="stat-desc">Sem link</div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="selected-proc-banner" id="selectedProcBanner">
-    <div class="selected-proc-inner">
-      <div>
-        <div class="sp-label">Processo Seletivo Selecionado</div>
-        <div class="sp-value" id="spNome">—</div>
-      </div>
-      <div>
-        <div class="sp-label">Quantidade de Chamadas</div>
-        <div class="sp-value" id="spQtd">—</div>
-        <div class="sp-sub" id="spBreakdown"></div>
-      </div>
-      <div>
-        <div class="sp-label">Chamada Vigente</div>
-        <div class="sp-value sp-value-green" id="spVigente">—</div>
-      </div>
-      <div>
-        <div class="sp-label">Data Final (Registro Acadêmico)</div>
-        <div class="sp-value sp-value-green" id="spDataFinal">—</div>
+    <div class="sp-outer-shell sp-state-vigente" id="spOuterShell">
+      <div class="selected-proc-inner sp-state-vigente" id="spInner">
+        <div class="sp-left-medal">
+          <div class="sp-medal-circle" id="spIcon">
+            <span class="sp-medal-date" id="spMedalDate">--/--</span>
+            <span class="sp-medal-status" id="spMedalStatus">Status</span>
+          </div>
+        </div>
+        <div class="sp-center-info">
+          <div class="sp-label">Processo Seletivo Selecionado</div>
+          <div class="sp-value" id="spNome">—</div>
+          <div class="sp-meta-strip">
+            <span>Chamadas: <strong id="spQtd">0</strong> <span id="spBreakdown"></span></span>
+            <span>&bull;</span>
+            <span>Chamada Vigente: <strong id="spVigente">—</strong></span>
+          </div>
+        </div>
+        <div class="sp-right-date">
+          <div class="sp-date-caption" id="spDateCaption">DATA FINAL</div>
+          <div class="sp-date-big" id="spDataFinal">--/--</div>
+          <div class="sp-date-year" id="spDateSub">Registro Acadêmico</div>
+        </div>
       </div>
     </div>
   </section>
 
   <div class="sticky-search-bar">
     <div class="sticky-search-inner">
-      <input id="searchInput" class="search-input" type="search" placeholder="🔍 Buscar processo ou chamada (ex.: centro pedagogico 2 chamada, 1 chamada, pec-g, transferencia)..." />
-      <button id="searchBtn" class="search-btn" type="button">Buscar</button>
-      <button id="clearSearchBtn" class="search-clear-btn" type="button">Limpar</button>
+      <div class="search-capsule">
+        <input id="searchInput" class="search-input" type="search" placeholder="Buscar processo ou chamada (ex.: centro pedagogico 2 chamada, 1 chamada, pec-g, transferencia)..." />
+        <button id="searchBtn" class="search-btn" type="button" title="Pesquisar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.65" y2="16.65"></line></svg>
+          <span>Buscar</span>
+        </button>
+      </div>
+      <button id="clearSearchBtn" class="search-clear-btn" type="button">✕ Limpar</button>
     </div>
   </div>
 
   <section class="controls">
     <div class="top-filter-row">
       <div class="cat-tabs" id="catTabs">
-        <button class="cat-tab active" data-cat="all">Todos</button>
-        <button class="cat-tab" data-cat="ebap">🏫 Educação Básica (EBAP)</button>
-        <button class="cat-tab" data-cat="graduacao">🎓 Graduação</button>
+        <button class="cat-tab cat-tab-limpar active" data-cat="all" type="button" title="Limpar todas as seleções e voltar para a visão geral">
+          <span class="limpar-icon" aria-hidden="true">↺</span>
+          <span>LIMPAR</span>
+        </button>
+        <button class="cat-tab" data-cat="ebap" type="button">🏫 Educação Básica (EBAP)</button>
+        <button class="cat-tab" data-cat="graduacao" type="button">🎓 Graduação</button>
+        <button class="cat-tab" data-cat="sisu" type="button">🎯 SISU</button>
       </div>
+      <button id="collapsePillsBtn" class="collapse-pills-btn" type="button" title="Recolher ou expandir as seções de botões de processos seletivos">▲ Recolher botões</button>
+    </div>
+    <div class="status-and-collapse-row">
       <div class="status-tabs" id="statusTabs">
         <button class="status-tab active" data-status="all">Todos os status</button>
         <button class="status-tab" data-status="disponivel">Vigentes</button>
@@ -2667,12 +3492,25 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     </div>
     <div class="cat-pills-rows" id="filterPills">
       <div class="cat-pills-row" data-row-cat="ebap">
-        <button class="master-cat-btn" data-master-cat="ebap" type="button">🏫 Educação Básica</button>
+        <div class="master-cat-col">
+          <button class="master-cat-btn" data-master-cat="ebap" type="button">🏫 Educação Básica</button>
+          <button class="clear-section-btn" data-clear-cat="ebap" type="button" title="Limpar seleção de processo e permanecer em Educação Básica">✕ Limpar</button>
+        </div>
         <div class="pills">{"".join(ebap_pills)}</div>
       </div>
       <div class="cat-pills-row" data-row-cat="graduacao">
-        <button class="master-cat-btn" data-master-cat="graduacao" type="button">🎓 Graduação</button>
+        <div class="master-cat-col">
+          <button class="master-cat-btn" data-master-cat="graduacao" type="button">🎓 Graduação</button>
+          <button class="clear-section-btn" data-clear-cat="graduacao" type="button" title="Limpar seleção de processo e permanecer em Graduação">✕ Limpar</button>
+        </div>
         <div class="pills">{"".join(grad_pills)}</div>
+      </div>
+      <div class="cat-pills-row" data-row-cat="sisu">
+        <div class="master-cat-col">
+          <button class="master-cat-btn" data-master-cat="sisu" type="button">🎯 SISU</button>
+          <button class="clear-section-btn" data-clear-cat="sisu" type="button" title="Limpar seleção de processo e permanecer no SISU">✕ Limpar</button>
+        </div>
+        <div class="pills">{sisu_pills_html}</div>
       </div>
     </div>
   </section>
@@ -2686,6 +3524,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     const catTabs = document.querySelectorAll('.cat-tab');
     const statusTabs = document.querySelectorAll('.status-tab');
     const masterCatBtns = document.querySelectorAll('.master-cat-btn');
+    const clearSectionBtns = document.querySelectorAll('.clear-section-btn');
     const catPillRows = document.querySelectorAll('.cat-pills-row');
     const pills = document.querySelectorAll('.pill');
     const searchInput = document.getElementById('searchInput');
@@ -2703,11 +3542,18 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     const statNaoPub = document.getElementById('statNaoPub');
 
     const spBanner = document.getElementById('selectedProcBanner');
+    const spOuterShell = document.getElementById('spOuterShell');
+    const spInner = document.getElementById('spInner');
+    const spMedalDate = document.getElementById('spMedalDate');
+    const spMedalStatus = document.getElementById('spMedalStatus');
+    const spIcon = document.getElementById('spIcon');
     const spNome = document.getElementById('spNome');
     const spQtd = document.getElementById('spQtd');
     const spBreakdown = document.getElementById('spBreakdown');
     const spVigente = document.getElementById('spVigente');
+    const spDateCaption = document.getElementById('spDateCaption');
     const spDataFinal = document.getElementById('spDataFinal');
+    const spDateSub = document.getElementById('spDateSub');
 
     let activeCat = 'all';
     let activeStatus = 'all';
@@ -2771,7 +3617,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       const normQ = normSearch(submittedQuery);
       const tokens = normQ ? normQ.split(' ').filter(Boolean) : [];
       const chamadaNum = extractChamadaQuery(normQ);
-      clearSearchBtn.style.display = (searchInput.value.trim() || submittedQuery) ? 'inline-block' : 'none';
+      clearSearchBtn.style.display = (searchInput.value.trim() || submittedQuery) ? 'inline-flex' : 'none';
 
       let visible = 0;
       let firstVisibleTarget = null;
@@ -2830,10 +3676,13 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       }});
 
       catSections.forEach(sec => {{
+        const sCat = sec.dataset.sectionCat;
         const hasVisibleCard = Array.from(sec.querySelectorAll('.chamada-card')).some(c => c.style.display !== 'none');
-        sec.style.display = hasVisibleCard ? '' : 'none';
+        const isSisuSelectedEmpty = (sCat === 'sisu' && activeCat === 'sisu' && !submittedQuery);
+        sec.style.display = (hasVisibleCard || isSisuSelectedEmpty) ? '' : 'none';
       }});
-      emptyState.style.display = visible === 0 ? 'block' : 'none';
+      const sisuEmptyVisible = (activeCat === 'sisu' && !submittedQuery);
+      emptyState.style.display = (visible === 0 && !sisuEmptyVisible) ? 'block' : 'none';
 
       // Atualiza os contadores numericos do topo e o resumo do processo selecionado
       updateTopStats();
@@ -2867,28 +3716,52 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         }});
       }});
 
-      statProcs.textContent = visibleCards.length;
-      statChamadas.textContent = cChamadas;
-      statVigentes.textContent = cVigentes;
-      statEncerrados.textContent = cEncerrados;
-      statPrevisao.textContent = cPrevisao;
-      statNaoPub.textContent = cNaoPub;
+      const fmt2 = (n) => String(n).padStart(2, '0');
+      statProcs.textContent = fmt2(visibleCards.length);
+      statChamadas.textContent = fmt2(cChamadas);
+      statVigentes.textContent = fmt2(cVigentes);
+      statEncerrados.textContent = fmt2(cEncerrados);
+      statPrevisao.textContent = fmt2(cPrevisao);
+      statNaoPub.textContent = fmt2(cNaoPub);
 
-      // Quando 1 processo especifico esta visivel (selecionado nos botoes ou unico resultado da busca), mostra o banner resumo dele
+      // Quando 1 processo especifico esta visivel (selecionado nos botoes ou unico resultado da busca), mostra o banner capsula
       if (visibleCards.length === 1) {{
         const card = visibleCards[0];
         const procName = card.dataset.procName || card.querySelector('.chamada-header h3')?.textContent || '—';
         spNome.textContent = procName;
 
+        function setDateDisplay(caption, bigText, subText, medalStatusText) {{
+          spDateCaption.textContent = caption;
+          spDataFinal.textContent = bigText;
+          spDataFinal.style.fontSize = bigText.length > 7 ? '1.3rem' : '2rem';
+          spDateSub.textContent = subText;
+          if (spMedalDate) {{
+            spMedalDate.textContent = bigText;
+            spMedalDate.style.fontSize = bigText.length > 5 ? '0.92rem' : '1.18rem';
+          }}
+          if (spMedalStatus) {{
+            spMedalStatus.textContent = medalStatusText || caption;
+          }}
+        }}
+
+        function splitDateBr(str) {{
+          const m = (str || '').match(/(\\d{{2}}\\/\\d{{2}})\\/(\\d{{4}})/);
+          if (m) return {{ dm: m[1], y: m[2] }};
+          return null;
+        }}
+
+        function setBannerState(stateCls) {{
+          if (spOuterShell) spOuterShell.className = 'sp-outer-shell ' + stateCls;
+          spInner.className = 'selected-proc-inner ' + stateCls;
+        }}
+
         if (card.dataset.status === 'nao_publicado') {{
+          setBannerState('sp-state-naopub');
           spQtd.textContent = '0';
-          spBreakdown.textContent = 'Ainda não publicado';
+          spBreakdown.textContent = '(não publicado)';
           spVigente.textContent = 'Nenhuma';
-          spVigente.className = 'sp-value';
-          spDataFinal.textContent = 'Sem previsão';
-          spDataFinal.className = 'sp-value';
+          setDateDisplay('STATUS', 'S/ DATA', 'Sem previsão', 'Não pub.');
         }} else {{
-          // Considera todas as chamadas do processo selecionado para o resumo completo dele
           const allSubs = Array.from(card.querySelectorAll('.chamada-subcard'));
           const vigSubs = allSubs.filter(s => s.dataset.substatus === 'disponivel');
           const encSubs = allSubs.filter(s => s.dataset.substatus === 'encerrado');
@@ -2899,26 +3772,38 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           if (vigSubs.length) parts.push(vigSubs.length + (vigSubs.length === 1 ? ' vigente' : ' vigentes'));
           if (encSubs.length) parts.push(encSubs.length + (encSubs.length === 1 ? ' encerrada' : ' encerradas'));
           if (prevSubs.length) parts.push(prevSubs.length + ' com previsão');
-          spBreakdown.textContent = parts.join(' • ');
+          spBreakdown.textContent = parts.length ? ('(' + parts.join(' • ') + ')') : '';
 
           if (vigSubs.length > 0) {{
+            setBannerState('sp-state-vigente');
             const atual = vigSubs[vigSubs.length - 1];
             spVigente.textContent = atual.dataset.chamadaName || 'Vigente';
-            spVigente.className = 'sp-value sp-value-green';
-            spDataFinal.textContent = atual.dataset.deadlineBr || 'Sem data final definida';
-            spDataFinal.className = 'sp-value sp-value-green';
+            const parsed = splitDateBr(atual.dataset.deadlineBr);
+            if (parsed) {{
+              setDateDisplay('DATA FINAL', parsed.dm, parsed.y + ' • Vigente', 'Vigente');
+            }} else {{
+              setDateDisplay('DATA FINAL', 'VIGENTE', 'Sem data final fixa', 'Vigente');
+            }}
           }} else if (prevSubs.length > 0) {{
+            setBannerState('sp-state-previsao');
             const pSub = prevSubs[0];
             spVigente.textContent = 'Aguardando (' + (pSub.dataset.chamadaName || 'Chamada') + ')';
-            spVigente.className = 'sp-value';
-            spDataFinal.textContent = pSub.dataset.aviso || 'Com previsão';
-            spDataFinal.className = 'sp-value';
+            const parsed = splitDateBr(pSub.dataset.aviso);
+            if (parsed) {{
+              setDateDisplay('PREVISÃO', parsed.dm, parsed.y + ' • A partir de', 'Previsto');
+            }} else {{
+              setDateDisplay('PREVISÃO', 'BREVE', pSub.dataset.aviso || 'Aguardando', 'Previsto');
+            }}
           }} else {{
+            setBannerState('sp-state-encerrado');
             spVigente.textContent = 'Nenhuma vigente';
-            spVigente.className = 'sp-value sp-value-red';
             const lastEnc = encSubs[encSubs.length - 1];
-            spDataFinal.textContent = lastEnc?.dataset.deadlineBr ? ('Encerrada em ' + lastEnc.dataset.deadlineBr) : 'Encerrada';
-            spDataFinal.className = 'sp-value sp-value-red';
+            const parsed = splitDateBr(lastEnc?.dataset.deadlineBr);
+            if (parsed) {{
+              setDateDisplay('ENCERRADA EM', parsed.dm, parsed.y + ' • Prazo finalizado', 'Encerrado');
+            }} else {{
+              setDateDisplay('PRAZO', 'FIM', 'Prazo finalizado', 'Encerrado');
+            }}
           }}
         }}
         spBanner.style.display = 'block';
@@ -2928,7 +3813,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     }}
 
     searchInput.addEventListener('input', () => {{
-      clearSearchBtn.style.display = (searchInput.value.trim() || submittedQuery) ? 'inline-block' : 'none';
+      clearSearchBtn.style.display = (searchInput.value.trim() || submittedQuery) ? 'inline-flex' : 'none';
       // Se o usuario apagou todo o campo apos uma busca, limpa a busca ativa
       if (!searchInput.value.trim() && submittedQuery) {{
         submittedQuery = '';
@@ -2951,12 +3836,36 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
 
     catTabs.forEach(btn => {{
       btn.addEventListener('click', () => {{
+        const targetCat = btn.dataset.cat;
+        if (targetCat === 'all') {{
+          // Ao clicar em Todos, limpa toda a selecao de todos os botoes de todas as secoes e busca
+          searchInput.value = '';
+          submittedQuery = '';
+          resetButtonsToDefault();
+          applyFilters();
+          return;
+        }}
         submittedQuery = '';
         catTabs.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        activeCat = btn.dataset.cat;
+        activeCat = targetCat;
         activeProc = 'all';
         pills.forEach(p => p.classList.remove('active'));
+        syncPillsVisibility();
+        applyFilters();
+      }});
+    }});
+
+    clearSectionBtns.forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        // Limpa a selecao de processo seletivo mas permanece na secao atual (ou na secao do botao clicado)
+        submittedQuery = '';
+        activeProc = 'all';
+        pills.forEach(p => p.classList.remove('active'));
+        if (activeCat === 'all') {{
+          activeStatus = 'all';
+          statusTabs.forEach(b => b.classList.toggle('active', b.dataset.status === 'all'));
+        }}
         syncPillsVisibility();
         applyFilters();
       }});
@@ -3043,6 +3952,38 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
 
     syncPillsVisibility();
     updateTopStats();
+
+    // Botao Recolher / Expandir as 3 secoes de botoes (sempre expandido por padrao ao abrir a pagina)
+    (function initCollapsePills() {{
+      const btn = document.getElementById('collapsePillsBtn');
+      const box = document.getElementById('filterPills');
+      if (!btn || !box) return;
+      btn.addEventListener('click', () => {{
+        const nowCollapsed = box.classList.toggle('collapsed');
+        btn.classList.toggle('is-collapsed', nowCollapsed);
+        btn.textContent = nowCollapsed ? '▼ Mostrar botões' : '▲ Recolher botões';
+      }});
+    }})();
+
+    // Alternador de Modo Escuro (estilo Stitch) / Modo Claro com persistencia local
+    (function initThemeToggle() {{
+      const btn = document.getElementById('themeToggleBtn');
+      if (!btn) return;
+      function applyTheme(isDark) {{
+        document.body.classList.toggle('dark-mode', isDark);
+        btn.textContent = isDark ? '☀️ Modo Claro' : '🌙 Modo Escuro';
+      }}
+      let saved = null;
+      try {{ saved = localStorage.getItem('drca_painel_theme'); }} catch (e) {{}}
+      // Padrao: modo escuro estilo Stitch se o usuario ainda nao escolheu
+      const startDark = saved ? (saved === 'dark') : true;
+      applyTheme(startDark);
+      btn.addEventListener('click', () => {{
+        const nowDark = !document.body.classList.contains('dark-mode');
+        applyTheme(nowDark);
+        try {{ localStorage.setItem('drca_painel_theme', nowDark ? 'dark' : 'light'); }} catch (e) {{}}
+      }});
+    }})();
 
     // Painel rotativo do Calendario Academico (2026-2027+) no topo
     const CALENDAR_DATA = {cal_data_json};
