@@ -2,7 +2,8 @@ name: Atualizar Painel DRCA UFMG
 
 on:
   schedule:
-    - cron: '0 11 * * *'
+    # Dias uteis (segunda a sexta): 08:00, 11:00 e 20:00 no horario de Brasilia (UTC-3 -> 11:00, 14:00 e 23:00 UTC)
+    - cron: '0 11,14,23 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -27,6 +28,8 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Coletar dados da UFMG (EBAP e Graduacao) e gerar painel
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python coletar_ebap.py --out-dir docs atualizar
           cp docs/painel_ebap.html docs/index.html
