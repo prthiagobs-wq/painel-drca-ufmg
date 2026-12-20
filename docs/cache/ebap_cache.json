@@ -1,0 +1,1099 @@
+{
+  "fonte": "https://www.ufmg.br/drca/educacao-basica-ebap/",
+  "fontes": [
+    {
+      "id": "ebap",
+      "nome": "Educação Básica (EBAP)",
+      "url": "https://www.ufmg.br/drca/educacao-basica-ebap/"
+    },
+    {
+      "id": "graduacao",
+      "nome": "Graduação",
+      "url": "https://www.ufmg.br/drca/graduacao/"
+    }
+  ],
+  "atualizado_em": "2026-12-20 19:41:46",
+  "processos": [
+    {
+      "categoria_id": "ebap",
+      "categoria_nome": "Educação Básica (EBAP)",
+      "nome": "Centro Pedagógico (CP) 1º ANO",
+      "slug": "ebap-centro-pedagogico-cp-1o-ano",
+      "url": "https://www.ufmg.br/drca/chamadas-14/",
+      "publicado": true,
+      "chamadas": [
+        {
+          "nome": "1ª Chamada",
+          "slug": "1a-chamada",
+          "url": "https://www.ufmg.br/drca/1a-chamada-14/",
+          "status": "disponivel",
+          "instrucoes": [
+            {
+              "titulo_link": "Instrução para Registro (Disponível)",
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO.pdf",
+              "arquivo_local": "docs/cache/pdfs/ebap-centro-pedagogico-cp-1o-ano__1a-chamada__instrucao-para-registro-disponivel_47f05efdf228.pdf",
+              "sha256": "47f05efdf228",
+              "num_paginas": 4,
+              "estruturado": {
+                "registro_online": {
+                  "resumo": "do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026",
+                  "inicio": "02 de dezembro de 2026",
+                  "fim": "04 de dezembro de 2026",
+                  "horario_limite": "23 horas e 59 minutos"
+                },
+                "agenda": [
+                  {
+                    "mes": "Dezembro",
+                    "datas": "02 A 04",
+                    "atividade": "Registro Acadêmico, via internet, pelos sorteados na 1ª chamada do CP/UFMG 2027."
+                  },
+                  {
+                    "mes": "Dezembro",
+                    "datas": "02 A 04",
+                    "atividade": "Procedimento de apresentação, por e-mail, dos documentos do Registro Acadêmico dos sorteados na 1ª Chamada do CP/UFMG 2026."
+                  },
+                  {
+                    "mes": "Dezembro",
+                    "datas": "10",
+                    "atividade": "Procedimento presencial de verificação e validação da condição de deficiência, de acordo com a escala de atendimento."
+                  },
+                  {
+                    "mes": "Dezembro",
+                    "datas": "10",
+                    "atividade": "Entrega do comprovante de registro para os candidatos que tiveram o seu registro acadêmico confirmado."
+                  }
+                ],
+                "documentos_obrigatorios": [
+                  {
+                    "grupo": "Documentação geral",
+                    "itens": [
+                      "Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;",
+                      "Certidão de Nascimento ou Documento de Identidade do candidato comprovando o nascimento entre 1º de abril de 2020 e 31 de março de 2021;",
+                      "CPF do candidato;",
+                      "Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal.",
+                      "Uma fotografias 3x4(digitalizada) recente, tiradas há menos de um ano."
+                    ]
+                  }
+                ],
+                "proxima_chamada": "A eventual convocação em 2ª chamada será publicada no endereço www.ufmg.br/drca, a partir do dia 07 de dezembro de 2026.",
+                "emails": [
+                  "documentosebap@drca.ufmg.br",
+                  "duvidaregistro@drca.ufmg.br"
+                ]
+              },
+              "texto": "<!-- Pagina 1 -->\nINSTRUÇÕES PARA OS CANDIDATOS SORTEADOS COM INGRESSO NO PRIMEIRO ANO \nDO ENSINO FUNDAMENTAL DO CENTRO PEDAGÓGICO EM 2027 \n \nConforme previsto no Edital do Processo Seletivo 2027 do Centro Pedagógico da Universidade \nFederal de Minas Gerais, TODOS(AS) os(as) candidatos(as) classificados(a) para a 1ª Chamada \npara ingressar na quarta e sétima série do Ensino Fundamental deverão efetuar obrigatoriamente \nas etapas 1 e 2. A etapa 3 são para os candidatos(as) que irão submeter Banca de Verificação e \nValidação para comprovação da condição de deficiência. \nEtapa 1: Registro Acadêmico, via internet e encaminhamento da documentação por email \n Efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página \nwww.ufmg.br/drca do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário \noficial de Brasília) do dia 04 de dezembro de 2026. Lembrando que após a efetivação do \nregistro online o(a) responsável ou candidato(a) deverá gerar o comprovante em PDF. \n Em complementação ao Registro Acadêmico online é preciso encaminhar para o \nemail documentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas e \n59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026 toda documentação \nobrigatória descrita no item 1.2 relacionada a série. Instrução para encaminhar email. No \nassunto do email é preciso colocar CP/UFMG 1º ANO (1ª CHAMADA) – 2027 seguido do \nnome completo. \n \nEtapa 2: Matrícula \nApós a realização do registro acadêmico, o estudante deverá realizar o procedimento de Matrícula \njunto a seção de ensino do CP/UFMG no dia 11 de dezembro de 2026. As instruções para \nrealização da matrícula serão encaminhadas por e-mail junto ao comprovante de registro \nacadêmico. \nObs: É necessário receber a resposta de confirmação da matrícula pela Seção de Ensino do \nCP/UFMG para que o procedimento de matrícula seja considerado FINALIZADO. \n \nEtapa 3: Banca de Verificação e Validação para comprovação da condição de deficiência \n(Somente para os candidatos PCD) conforme escala divulgado no site www.ufmg.br/drca. \n \n \nATENÇÃO: \n \n O candidato que optou por concorrer a vaga reservada à pessoa com deficiência, deverá \napresentar relatório original do seu médico conforme descrito no item 5 do ANEXO III do\n\n<!-- Pagina 2 -->\nEdital do processo seletivo 2027 do Centro Pedagógico da Universidade Federal de Minas \nGerais (CP/UFMG) e submeter-se à análise e entrevista por Banca de Verificação e \nValidação para comprovação da condição de deficiência, de acordo com a escala de \natendimento, acompanhado de um dos pais ou do representante legal. \n \n \nPerderá o direito à vaga o candidato no qual seu representante legal ou um dos pais incorrer em \nquaisquer das seguintes situações: \n \n Não efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página \nwww.ufmg.br/drca do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário \noficial de Brasília) do dia 04 de dezembro de 2026. \n Não enviar toda a documentação para registro para o e-mail \ndocumentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas e 59 \nminutos (horário oficial de Brasília) do dia 04 de dezembro de 2026. Qualquer e-mail \nenviado após essa data será desconsiderado. \n \n Não realizar a matrícula na data estabelecida. \n \n Deixar de apresentar a documentação completa exigida, na forma estabelecida pela UFMG. \nPor isso, recomenda-se que todos os documentos sejam providenciados com antecedência. \n \n \nAGENDA \nMês Datas Atividade \n \n \n \nDEZEMBRO \n \n \n \n02 A 04 \nRegistro Acadêmico, via internet, pelos \nsorteados na 1ª chamada do CP/UFMG \n2027. \n02 A 04 \nProcedimento de apresentação, por e-\nmail, dos documentos do Registro \nAcadêmico dos sorteados na 1ª Chamada \ndo CP/UFMG 2026.\n\n<!-- Pagina 3 -->\nMês Datas Atividade \n \n \n \nDEZEMBRO \n10 \nProcedimento presencial de verificação e \nvalidação da condição de deficiência, de \nacordo com a escala de atendimento. \n \n10 \nEntrega do comprovante de registro para \nos candidatos que tiveram o seu registro \nacadêmico confirmado. \n \nOs procedimentos para o Registro Acadêmico e a Matrícula obedecerão às seguintes normas: \n \n \n1. REGISTRO ACADÊMICO \n \nO Registro Acadêmico é um ato acadêmico obrigatório a ser realizado pelo representante legal \nou por um dos pais dos candidatos sorteados para ocupação da vaga obtida no processo \nseletivo CP/UFMG 2027. Por meio do Registro Acadêmico, serão fornecidos à UFMG, para \ncadastro, os dados pessoais do candidato. \n \nPara realizá-lo, o representante legal ou um dos pais do candidato deverá seguir os seguintes \nprocedimentos: \n \n1.1 Efetuar obrigatoriamente o Registro Acadêmico, via internet, exclusivamente na página \nwww.ufmg.br/drca, do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário \noficial de Brasília) do dia 04 de dezembro de 2026. Para acessar o Registro Acadêmico, \nvia internet, deve-se utilizar o número de inscrição e a senha usados no Processo seletivo \nCP/UFMG 2024. \n \n1.2 Encaminhar a documentação listada abaixo para o e-mail \ndocumentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas e 59 \nminutos (horário oficial de Brasília) do dia 04 de dezembro de 2026: \n \na) Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;\n\n<!-- Pagina 4 -->\nb) Certidão de Nascimento ou Documento de Identidade do candidato comprovando o \nnascimento entre 1º de abril de 2020 e 31 de março de 2021; \nc) CPF do candidato; \nd) Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal. \ne) Uma fotografias 3x4(digitalizada) recente, tiradas há menos de um ano. \n \n2. MATRÍCULA EM ATIVIDADES ACADÊMICAS \n \n2.1 A efetivação da Matrícula é o segundo ato acadêmico obrigatório a ser realizado pelos \ningressantes para a ocupação definitiva da vaga. \n \n2.2 A matrícula será realizada na SEÇÃO DE ENSINO do Centro Pedagógico no dia \n11/12/2026 às 08:00 para os candidatos de Ampla concorrência e Reserva de vagas. \nAs instruções para realização da matrícula serão encaminhadas por e-mail junto ao \ncomprovante de registro acadêmico. \n \n3. O preenchimento das vagas não ocupadas será feita mediante convocação de candidatos \nexcedentes no processo seletivo, observando-se a ordem de classificação, portanto, os \ncandidatos deverão acompanhar as publicações das convocações por meio do endereço \neletrônico www.ufmg.br/drca. \n \n4. A eventual convocação em 2ª chamada será publicada no endereço www.ufmg.br/drca, a \npartir do dia 07 de de dezembro de 2026. \n \n5. Os pais ou representante legal dos estudantes são responsáveis pela atualização de seus \ndados pessoais no DRCA. O contato poderá ser feito pelo endereço eletrônico \nduvidaregistro@drca.ufmg.br. \n \n6. Para todos os efeitos, ficam as presentes instruções incorporadas ao Edital do processo \nseletivo."
+            }
+          ],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [
+            {
+              "nome": "Instrução para Registro (Disponível)",
+              "texto_completo": "Instrução para Registro (Disponível)",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO.pdf"
+            },
+            {
+              "nome": "Convocação",
+              "texto_completo": "Convocação",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/CONVOCADOS.pdf"
+            },
+            {
+              "nome": "Escala de Atendimento Presencial – PCD (Retificação)",
+              "texto_completo": "Escala de Atendimento Presencial – PCD (Retificação)",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/ESCALA-DE-ATENDIMENTO-BVV-Alteracao.pdf"
+            },
+            {
+              "nome": "Registro online (Clique aqui)",
+              "texto_completo": "Registro online (Clique aqui)",
+              "previsao": null,
+              "url": "https://sistemas.ufmg.br/registroebap/"
+            },
+            {
+              "nome": "Registros Confirmados da Ampla",
+              "texto_completo": "Registros Confirmados da Ampla",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/CP-1o-ANO-1a-CHAMADA-AMPLA-CONCORRENCIA-CONFIRMADOS.pdf"
+            },
+            {
+              "nome": "Registros Indferidos da Ampla",
+              "texto_completo": "Registros Indferidos da Ampla",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/CP-1o-ANO-1a-CHAMADA-AMPLA-CONCORRENCIA-INDEFERIDOS-1.pdf"
+            },
+            {
+              "nome": "Registros Confirmados da Reserva de Vagas",
+              "texto_completo": "Registros Confirmados da Reserva de Vagas",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/CP-1o-ANO-1a-CHAMADA-RESULTADO-RESERVA-DE-VAGAS-CONFIRMADOS.pdf"
+            },
+            {
+              "nome": "Registros Indeferidos da Reserva de Vagas",
+              "texto_completo": "Registros Indeferidos da Reserva de Vagas",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/CP-1o-ANO-1a-CHAMADA-RESULTADO-RESERVA-DE-VAGAS-INDEFERIDOS.pdf"
+            }
+          ],
+          "aviso_pagina": null,
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "ebap",
+      "categoria_nome": "Educação Básica (EBAP)",
+      "nome": "Centro pedagáogico (CP) 4º E 7º ANO",
+      "slug": "ebap-centro-pedagaogico-cp-4o-e-7o-ano",
+      "url": "https://www.ufmg.br/drca/chamadas-15/",
+      "publicado": true,
+      "chamadas": [
+        {
+          "nome": "1ª Chamada",
+          "slug": "1a-chamada",
+          "url": "https://www.ufmg.br/drca/1a-chamada-15/",
+          "status": "disponivel",
+          "instrucoes": [
+            {
+              "titulo_link": "Instrução para Registro",
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS.pdf",
+              "arquivo_local": "docs/cache/pdfs/ebap-centro-pedagaogico-cp-4o-e-7o-ano__1a-chamada__instrucao-para-registro_e85ea68cad21.pdf",
+              "sha256": "e85ea68cad21",
+              "num_paginas": 5,
+              "estruturado": {
+                "registro_online": {
+                  "resumo": "do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026",
+                  "inicio": "02 de dezembro de 2026",
+                  "fim": "04 de dezembro de 2026",
+                  "horario_limite": "23 horas e 59 minutos"
+                },
+                "agenda": [
+                  {
+                    "mes": "Dezembro",
+                    "datas": "02 a 04",
+                    "atividade": "Registro Acadêmico, via internet, pelos sorteados na 1ª chamada do CP/UFMG 2027 4º e 7º Anos."
+                  },
+                  {
+                    "mes": "Dezembro",
+                    "datas": "02 a 04",
+                    "atividade": "Procedimento de apresentação, por e-mail, dos documentos do Registro Acadêmico dos sorteados na 1ª Chamada do CP/UFMG 2027 4º e 7º Anos."
+                  },
+                  {
+                    "mes": "Dezembro",
+                    "datas": "02 a 04",
+                    "atividade": "Entrega do comprovante de registro para os candidatos que tiveram o seu registro acadêmico confirmado."
+                  },
+                  {
+                    "mes": "Dezembro",
+                    "datas": "09",
+                    "atividade": "Procedimento de Matrícula dos sorteados na 1ª Chamada do CP/UFMG 2027 4º e 7º Anos."
+                  }
+                ],
+                "documentos_obrigatorios": [
+                  {
+                    "grupo": "Documentação geral",
+                    "itens": [
+                      "Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;",
+                      "Uma fotografias 3x4 recentes (digitalizada), tiradas há menos de um ano;",
+                      "CPF do candidato;",
+                      "Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal."
+                    ]
+                  },
+                  {
+                    "grupo": "Para os candidatos do QUARTO ano",
+                    "itens": [
+                      "Certidão de Nascimento ou Documento de Identidade do candidato.",
+                      "Histórico Escolar que comprove ter o(a) candidato(a) concluído o terceiro ano do Ensino Fundamental em 2026. Excepcionalmente, caso o Histórico Escolar ainda não esteja disponível, poderá ser apresentada, em caráter temporário, a declaração oficial emitida pela instituição de ensino de origem, na qual conste a situação escolar do(a) candidato(a), seja em curso ou concluído o terceiro ano do Ensino Fundamental.",
+                      "OBSERVAÇÃO: Perderá automaticamente a vaga o(a) candidato(a) que já tenha cursado ou esteja cursando a série para a qual foi contemplado(a), ou seja, o 4º (quarto ano), conforme previsto no item 1.5. do Edital."
+                    ]
+                  },
+                  {
+                    "grupo": "Para os candidatos do SÉTIMO ano",
+                    "itens": [
+                      "Certidão de Nascimento ou Documento de Identidade do candidato.",
+                      "Histórico Escolar que comprove ter o(a) candidato(a) concluído o sexto ano do Ensino Fundamental em 2026. Excepcionalmente, caso o Histórico Escolar ainda não esteja disponível, poderá ser apresentada, em caráter temporário, a declaração oficial emitida pela instituição de ensino de origem, na qual conste a situação escolar do(a) candidato(a), seja em curso ou concluído o sexto ano do Ensino Fundamental.",
+                      "OBSERVAÇÃO: Perderá automaticamente a vaga o(a) candidato(a) que já tenha cursado ou esteja cursando a série para a qual foi contemplado(a), ou seja, o 7º (sétimo ano), conforme previsto no item 1.5. do Edital."
+                    ]
+                  }
+                ],
+                "proxima_chamada": "A eventual convocação em 2ª chamada será publicada no endereço www.ufmg.br/drca, a partir do dia 07 de dezembro de 2027.",
+                "emails": [
+                  "documentosebap@drca.ufmg.br",
+                  "duvidaregistro@drca.ufmg.br"
+                ]
+              },
+              "texto": "<!-- Pagina 1 -->\nINSTRUÇÕES PARA OS CANDIDATOS SORTEADOS QUE INGRESSARÃO NO QUARTO \nE SÉTIMO ANOS DO ENSINO FUNDAMENTAL DO CENTRO PEDAGÓGICO da \nUniversidade Federal de Minas Gerais EM 2027 \nConforme previsto no Edital do Processo Seletivo 2027 do Centro Pedagógico da \nUniversidade Federal de Minas Gerais, TODOS(AS) os(as) candidatos(as) classificados(a) \npara a 1ª Chamada para ingressar na quarta e sétima série do Ensino Fundamental \ndeverão efetuar obrigatoriamente duas etapas: \nEtapa 1: Registro Acadêmico, via internet e encaminhamento da documentação por email \n Efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página \nwww.ufmg.br/drca do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos \n(horário oficial de Brasília) do dia 04 de dezembro de 2026. Lembrando que após a \nefetivação do registro online o(a) responsável ou candidato(a) deverá gerar o \ncomprovante em PDF. \n Em complementação ao Registro Acadêmico online é preciso encaminhar para \no email documentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 \nhoras e 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026 toda \ndocumentação obrigatória descrita no item 1.2 relacionada a série. Instrução para \nencaminhar email. No assunto do email é preciso colocar CP/UFMG 4º/7º ANO (1ª \nCHAMADA) – 2027 seguido do nome completo. \nEtapa 2: Matrícula \nApós a realização do registro acadêmico, o estudante deverá realizar o procedimento de \nMatrícula junto a seção de ensino do CP/UFMG no dia 09 DE DEZEMBRO DE 2026 às \n08:00hs. As instruções para realização da matrícula serão encaminhadas por e-mail junto ao \ncomprovante de registro acadêmico. \nObs: É necessário receber a resposta de confirmação da matrícula pela Seção de Ensino do \nCP/UFMG para que o procedimento de matrícula seja considerado FINALIZADO. \n \nATENÇÃO \n \nPerderá o direito à vaga o candidato no qual seu representante legal ou um dos pais incorrer \nem quaisquer das seguintes situações: \n \n Não efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na \npágina www.ufmg.br/drca do dia 02 de dezembro de 2026 até às 23 horas e 59 \nminutos (horário oficial de Brasília) do dia 04 de dezembro de 2026. \n O Registro Acadêmico é um ato acadêmico obrigatório a ser realizado pelo \nrepresentante legal ou por um dos pais dos candidatos sorteados para ocupação da\n\n<!-- Pagina 2 -->\nvaga obtida no processo seletivo CP/UFMG 2027 4º e 7º Anos. Por meio do Registro \nAcadêmico, serão fornecidos à UFMG, para cadastro, os dados pessoais do candidato. \n Perderá automaticamente a vaga o(a) candidato(a) que já tenha cursado ou esteja \ncursando a série para a qual foi contemplado(a), ou seja, o 4º (quarto) ano ou o 7º \n(sétimo) ano, conforme previsto no item 1.5. do Edital. \n \n Não enviar toda a documentação para registro para o e-mail \ndocumentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas \ne 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026. Qualquer e-\nmail enviado após essa data será desconsiderado. \n \n Não realizar a matrícula no dia 09/12/2026. \n \n Deixar de apresentar a documentação completa exigida, na forma estabelecida pela \nUFMG. Por isso, recomenda-se que todos os documentos sejam providenciados com \nantecedência. \nAGENDA \nMês Datas Atividade \nDEZEMBRO \n02 a 04 \nRegistro Acadêmico, via internet, pelos \nsorteados na 1ª chamada do CP/UFMG 2027 4º \ne 7º Anos. \nProcedimento de apresentação, por e-mail, \ndos documentos do Registro Acadêmico dos \nsorteados na 1ª Chamada do CP/UFMG 2027 \n4º e 7º Anos. \n02 a 04 \nEntrega do comprovante de registro para os \ncandidatos que tiveram o seu registro \nacadêmico confirmado. \n09 \nProcedimento de Matrícula dos sorteados na \n1ª Chamada do CP/UFMG 2027 4º e 7º Anos.\n\n<!-- Pagina 3 -->\nOs procedimentos para o Registro Acadêmico e a Matrícula obedecerão às seguintes normas: \n \n \n1. REGISTRO ACADÊMICO \n \n \nPara realiza-lo, o representante legal ou um dos pais do candidato deverá seguir os \nseguintes procedimentos: \n \n1.1 Efetuar obrigatoriamente o Registro Acadêmico, via internet, exclusivamente na \npágina www.ufmg.br/drca, do dia 02 de dezembro de 2026 até às 23 horas e 59 \nminutos (horário oficial de Brasília) do dia 04 de dezembro de 2026. Para acessar o \nRegistro Acadêmico, via internet, deve-se utilizar o número de inscrição e a senha \nusados no Processo seletivo CP/UFMG 2027 4º e 7º Anos. \n \n1.2 Encaminhar a documentação listada abaixo para o e-mail \ndocumentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas \ne 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026: \n \n Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG; \n Uma fotografias 3x4 recentes (digitalizada), tiradas há menos de um ano; \n CPF do candidato; \n Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal. \n \n Documentação específica: \n Para os candidatos do QUARTO ano: \n \n Certidão de Nascimento ou Documento de Identidade do candidato. \n Histórico Escolar que comprove ter o(a) candidato(a) concluído o terceiro ano do \nEnsino Fundamental em 2026. Excepcionalmente, caso o Histórico Escolar ainda \nnão esteja disponível, poderá ser apresentada, em caráter temporário, a \ndeclaração oficial emitida pela instituição de ensino de origem, na qual conste a \nsituação escolar do(a) candidato(a), seja em curso ou concluído o terceiro ano do \nEnsino Fundamental.\n\n<!-- Pagina 4 -->\n OBSERVAÇÃO: Perderá automaticamente a vaga o(a) candidato(a) que já tenha \ncursado ou esteja cursando a série para a qual foi contemplado(a), ou seja, o 4º \n(quarto ano), conforme previsto no item 1.5. do Edital. \n \n Para os candidatos do SÉTIMO ano: \n \n Certidão de Nascimento ou Documento de Identidade do candidato. \n Histórico Escolar que comprove ter o(a) candidato(a) concluído o sexto ano do Ensino \nFundamental em 2026. Excepcionalmente, caso o Histórico Escolar ainda não \nesteja disponível, poderá ser apresentada, em caráter temporário, a declaração \noficial emitida pela instituição de ensino de origem, na qual conste a situação \nescolar do(a) candidato(a), seja em curso ou concluído o sexto ano do Ensino \nFundamental. \n OBSERVAÇÃO: Perderá automaticamente a vaga o(a) candidato(a) que já tenha \ncursado ou esteja cursando a série para a qual foi contemplado(a), ou seja, o 7º \n(sétimo ano), conforme previsto no item 1.5. do Edital. \n \n \n2. MATRÍCULA EM ATIVIDADES ACADÊMICAS \n \n2.1 A efetivação da Matrícula é o segundo ato acadêmico obrigatório a ser realizado \npelos ingressantes para a ocupação definitiva da vaga. \n \n2.2 A Matrícula será realizada no dia 09 DE DEZEMBRO DE 2026. As instruções para \nrealização da matrícula serão encaminhadas por e-mail junto ao comprovante de \nregistro acadêmico. \n \n3. O preenchimento das vagas não ocupadas será feita mediante convocação de candidatos \nexcedentes no processo seletivo, observando-se a ordem de classificação, portanto, os \ncandidatos deverão acompanhar as publicações das convocações por meio do endereço \neletrônico www.ufmg.br/drca. \n \n4. A eventual convocação em 2ª chamada será publicada no endereço www.ufmg.br/drca, \na partir do dia 07 de dezembro de 2027.\n\n<!-- Pagina 5 -->\n5. Os pais ou representante legal dos estudantes são responsáveis pela atualização de seus \ndados pessoais no DRCA. O contato poderá ser feito pelo endereço eletrônico \nduvidaregistro@drca.ufmg.br. \n \n6. Para todos os efeitos, ficam as presentes instruções incorporadas ao Edital do processo \nseletivo."
+            }
+          ],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [
+            {
+              "nome": "Instrução para Registro (Atualizada em 02/12/2026)",
+              "texto_completo": "Instrução para Registro (Atualizada em 02/12/2026)",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS.pdf"
+            },
+            {
+              "nome": "Convocação",
+              "texto_completo": "Convocação",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/Lista-de-convocados-1a-Chamada-1.pdf"
+            },
+            {
+              "nome": "Registro online (Clique aqui)",
+              "texto_completo": "Registro online (Clique aqui)",
+              "previsao": null,
+              "url": "https://sistemas.ufmg.br/registroebap/"
+            },
+            {
+              "nome": "Registros Confirmados",
+              "texto_completo": "Registros Confirmados",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/CP-1o-ANO-4o-E-7o-ANOS-1a-CHAMADA-CONFIRMADOS.pdf"
+            },
+            {
+              "nome": "Registros Indeferidos",
+              "texto_completo": "Registros Indeferidos",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/CP-1o-ANO-4o-E-7o-ANOS-1a-CHAMADA-INDEFERIDOS.pdf"
+            }
+          ],
+          "aviso_pagina": null,
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "ebap",
+      "categoria_nome": "Educação Básica (EBAP)",
+      "nome": "Colégio Técnico (Coltec) – Integral",
+      "slug": "ebap-colegio-tecnico-coltec-integral",
+      "url": "https://www.ufmg.br/drca/chamadas-16/",
+      "publicado": true,
+      "chamadas": [
+        {
+          "nome": "1ª Chamada",
+          "slug": "1a-chamada",
+          "url": "https://www.ufmg.br/drca/1a-chamada-16/",
+          "status": "instrucao_nao_disponivel",
+          "instrucoes": [],
+          "previsoes_publicacao": [
+            {
+              "nome": "Instrução para Registro",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "texto_completo": "Instrução para Registro – A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Relação dos(a) Convocados/Classificados(as",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "texto_completo": "Relação dos(a) Convocados/Classificados(as) – A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (Heteroidentificação",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Escala de Atendimento Presencial (Heteroidentificação) – A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (PCD",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Escala de Atendimento Presencial (PCD) – A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Registro online (Clique aqui",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Registro online (Clique aqui) – A PARTIR DO DIA 14/01/2027",
+              "url": "https://sistemas.ufmg.br/registroebap/"
+            }
+          ],
+          "topicos_pagina": [
+            {
+              "nome": "Instrução para Registro",
+              "texto_completo": "Instrução para Registro – A PARTIR DO DIA 08/01/2027",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Relação dos(a) Convocados/Classificados(as",
+              "texto_completo": "Relação dos(a) Convocados/Classificados(as) – A PARTIR DO DIA 08/01/2027",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (Heteroidentificação",
+              "texto_completo": "Escala de Atendimento Presencial (Heteroidentificação) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (PCD",
+              "texto_completo": "Escala de Atendimento Presencial (PCD) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Registro online (Clique aqui",
+              "texto_completo": "Registro online (Clique aqui) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": "https://sistemas.ufmg.br/registroebap/"
+            }
+          ],
+          "aviso_pagina": "A PARTIR DO DIA 08/01/2027",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "ebap",
+      "categoria_nome": "Educação Básica (EBAP)",
+      "nome": "Colégio Técnico (Coltec) – Subsequente",
+      "slug": "ebap-colegio-tecnico-coltec-subsequente",
+      "url": "https://www.ufmg.br/drca/chamadas-17/",
+      "publicado": true,
+      "chamadas": [
+        {
+          "nome": "1ª Chamada",
+          "slug": "1a-chamada",
+          "url": "https://www.ufmg.br/drca/1a-chamada-17/",
+          "status": "instrucao_nao_disponivel",
+          "instrucoes": [],
+          "previsoes_publicacao": [
+            {
+              "nome": "Instrução para Registro",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "texto_completo": "Instrução para Registro – A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Relação dos(a) Convocados/Classificados(as",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "texto_completo": "Relação dos(a) Convocados/Classificados(as) – A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (Heteroidentificação",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Escala de Atendimento Presencial (Heteroidentificação) – A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (PCD",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Escala de Atendimento Presencial (PCD) – A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Registro online (Clique aqui",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Registro online (Clique aqui) – A PARTIR DO DIA 14/01/2027",
+              "url": "https://sistemas.ufmg.br/registroebap/"
+            }
+          ],
+          "topicos_pagina": [
+            {
+              "nome": "Instrução para Registro",
+              "texto_completo": "Instrução para Registro – A PARTIR DO DIA 08/01/2027",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Relação dos(a) Convocados/Classificados(as",
+              "texto_completo": "Relação dos(a) Convocados/Classificados(as) – A PARTIR DO DIA 08/01/2027",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (Heteroidentificação",
+              "texto_completo": "Escala de Atendimento Presencial (Heteroidentificação) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (PCD",
+              "texto_completo": "Escala de Atendimento Presencial (PCD) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Registro online (Clique aqui",
+              "texto_completo": "Registro online (Clique aqui) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": "https://sistemas.ufmg.br/registroebap/"
+            }
+          ],
+          "aviso_pagina": "A PARTIR DO DIA 08/01/2027",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "ebap",
+      "categoria_nome": "Educação Básica (EBAP)",
+      "nome": "Teatro Universitário (TU)",
+      "slug": "ebap-teatro-universitario-tu",
+      "url": "https://www.ufmg.br/drca/chamadas-18/",
+      "publicado": true,
+      "chamadas": [
+        {
+          "nome": "1ª Chamada",
+          "slug": "1a-chamada",
+          "url": "https://www.ufmg.br/drca/1a-chamada-18/",
+          "status": "instrucao_nao_disponivel",
+          "instrucoes": [],
+          "previsoes_publicacao": [
+            {
+              "nome": "Instrução para Registro",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "texto_completo": "Instrução para Registro – A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Relação dos(a) Convocados/Classificados(as",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "texto_completo": "Relação dos(a) Convocados/Classificados(as) – A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (Heteroidentificação",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Escala de Atendimento Presencial (Heteroidentificação) – A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (PCD",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Escala de Atendimento Presencial (PCD) – A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Registro online (Clique aqui",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "texto_completo": "Registro online (Clique aqui) – A PARTIR DO DIA 14/01/2027",
+              "url": "https://sistemas.ufmg.br/registroebap/"
+            }
+          ],
+          "topicos_pagina": [
+            {
+              "nome": "Instrução para Registro",
+              "texto_completo": "Instrução para Registro – A PARTIR DO DIA 08/01/2027",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Relação dos(a) Convocados/Classificados(as",
+              "texto_completo": "Relação dos(a) Convocados/Classificados(as) – A PARTIR DO DIA 08/01/2027",
+              "previsao": "A PARTIR DO DIA 08/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (Heteroidentificação",
+              "texto_completo": "Escala de Atendimento Presencial (Heteroidentificação) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Escala de Atendimento Presencial (PCD",
+              "texto_completo": "Escala de Atendimento Presencial (PCD) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": null
+            },
+            {
+              "nome": "Registro online (Clique aqui",
+              "texto_completo": "Registro online (Clique aqui) – A PARTIR DO DIA 14/01/2027",
+              "previsao": "A PARTIR DO DIA 14/01/2027",
+              "url": "https://sistemas.ufmg.br/registroebap/"
+            }
+          ],
+          "aviso_pagina": "A PARTIR DO DIA 08/01/2027",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Acolhida Humanitária/Refugiados – 2027",
+      "slug": "graduacao-acolhida-humanitaria-refugiados-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Concurso Vestibuar Habilidades – 2027",
+      "slug": "graduacao-concurso-vestibuar-habilidades-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Continuidade de estudos e Mudança de Turno – 2027",
+      "slug": "graduacao-continuidade-de-estudos-e-mudanca-de-turno-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Disciplina Isolada",
+      "slug": "graduacao-disciplina-isolada",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Formação Intercultural de Educadores Indígenas (FIEI) 2027",
+      "slug": "graduacao-formacao-intercultural-de-educadores-indigenas-fiei-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Letras/Libras – 2027",
+      "slug": "graduacao-letras-libras-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Licenciatura em Educação do Campo (LECAMPO) – 2027",
+      "slug": "graduacao-licenciatura-em-educacao-do-campo-lecampo-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Programa de Estudantes-Convênio de Graduação (PEC-G)/REGULAR – 2027",
+      "slug": "graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-regular-2027",
+      "url": "https://www.ufmg.br/drca/regulamentos-2/",
+      "publicado": true,
+      "chamadas": [
+        {
+          "nome": "Instruções / Geral",
+          "slug": "geral",
+          "url": "https://www.ufmg.br/drca/regulamentos-2/",
+          "status": "disponivel",
+          "instrucoes": [
+            {
+              "titulo_link": "Instruções para Registro e Matrícula/Edital de 2026",
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCAO2.pdf",
+              "arquivo_local": "docs/cache/pdfs/graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-regular-2027__geral__instrucoes-para-registro-e-matricula-edital-de-2026_b0613b77eceb.pdf",
+              "sha256": "b0613b77eceb",
+              "num_paginas": 4,
+              "estruturado": {
+                "registro_online": {
+                  "resumo": null,
+                  "inicio": null,
+                  "fim": null,
+                  "horario_limite": null
+                },
+                "agenda": [
+                  {
+                    "mes": "",
+                    "datas": "05/01/2026 a 23/02/2026",
+                    "atividade": "Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2026/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "05/01/2026 a 23/02/2026",
+                    "atividade": "Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2026/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "27/02/2026",
+                    "atividade": "Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2026/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "06/07/2026 a 29/07/2026",
+                    "atividade": "Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2026/2"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "06/07/2026 a 29/07/2026",
+                    "atividade": "Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2026/2"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "31/07/2026",
+                    "atividade": "Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2026/2"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "05/01/2027 a 23/02/2027",
+                    "atividade": "Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2027/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "05/01/2027 a 23/02/2027",
+                    "atividade": "Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2027/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "25/02/2027",
+                    "atividade": "Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2027/1"
+                  }
+                ],
+                "documentos_obrigatorios": [
+                  {
+                    "grupo": "Documentação geral",
+                    "itens": [
+                      "Carta(s) de Apresentação para graduação (PEC-G) emitida(s) pela embaixada ou consulado do Brasil (Acesse aqui o modelo).",
+                      "Certidão de Nascimento ou de Casamento, devidamente apostilados (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizados (em caso de país não signatário da Convenção da Apostila).",
+                      "Histórico escolar e certificado de conclusão do ensino médio ou equivalente, devidamente apostilados (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizados (em caso de país não signatário da Convenção da Apostila).",
+                      "Termo de Compromisso para Matrícula, com data de emissão inferior a três meses da data da matrícula na IES (Acesse aqui o modelo).",
+                      "Termo(s) de Responsabilidade Financeira (TRF), com data de emissão inferior a três meses da data da matrícula na IES, devidamente apostiladas (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizadas (em caso de país não signatário da Convenção da Apostila). Acesse aqui os modelos: TRF Pessoa Física (familiar, amigo, tutor etc.) ou TRF Pessoa J urídica (órgão governamental, organização internacional, empresa etc.)",
+                      "Cópia de documento de identificação oficial, com foto e assinatura, do(s) signatário(s) do(s) Termo(s) de Responsabilidade Financeira;",
+                      "Comprovante(s) de renda líquida mensal atualizado(s) do(s) responsável(is) financeiro(s) do(a) estudante, exceto no caso de estudante financiado(a) por pessoa jurídica de direito público.",
+                      "Atestado de saúde física e mental, com data de emissão inferior a três meses da data da matrícula na IES.",
+                      "Inscrição no Cadastro de Pessoas Físicas (CPF). Acesse aqui para informações de como se inscrever no Cadastro de Pessoas Físicas: https://www.gov.br/receitafederal/pt-br/assuntos/meu-cpf",
+                      "Passaporte com visto temporário apropriado, quando necessário, ou, em caso de estudante que tenha cursado o PEC-PLE, CRNM (Carteira de Registro Nacional Migratório) temporária válida",
+                      "1 foto tamanho 3x4 cm.",
+                      "Para selecionados somente para o PEC-G que não tenham cursado, ao longo de todo o ensino médio, disciplina de língua portuguesa como idioma oficial: certificado do Celpe-Bras ou certificado de nível Intermediário em curso de português do Instituto Guimarães Rosa (IGR). O candidato que tenha cursado, ao longo de todo o nível equivalente ao ensino médio, disciplina de língua portuguesa como idioma oficial, que não possua o certificado do Celpe-Bras ou de nível intermediário em curso de português ministrado por unidade local da rede do Instituto Guimarães Rosa (IGR) deverá possuir média global na disciplina de língua portuguesa do ensino secundário igual ou superior a 65% (sessenta e cinco por cento)"
+                    ]
+                  }
+                ],
+                "proxima_chamada": null,
+                "emails": [
+                  "dra@drca.ufmg.br",
+                  "info@drca.ufmg.br"
+                ]
+              },
+              "texto": "<!-- Pagina 1 -->\nInstruções para Registro Acadêmico de Candidatos(as) do PROGRAMA DE \nESTUDANTES-CONVÊNIO – (PEC-G) EDITAL 2026 \n \n1. REGISTRO ACADÊMICO \nO Registro Acadêmico é um ato acadêmico obrigatório a ser realizado pelos \ncandidatos classificados para a ocupação da vaga que envolvem duas etapas \npara os(as) classificados do PEC-G. Estas etapas se dividem na Apresentação \nobrigatória de documentos e Realização de Registro Online conforme itens 1.1. \ne 1.2. desta instrução. Por meio do Registro Acadêmico, o candidato classificado \nfornece à UFMG, para cadastro, seus dados pessoais e acadêmicos, entre \noutros. \n 1.1. APRESENTAÇÃO OBRIGATÓRIA DE DOCUMENTOS \n \nO candidato classificado deverá apresentar obrigatoriamente o \noriginal digitalizado integralmente, legível, sem rasuras ou cortes, dos \nseguintes documentos, que deverão ser encaminhados para o \nemail dra@drca.ufmg.br conforme datas da agenda dispostas no item 2. \n Carta(s) de Apresentação para graduação (PEC-G) emitida(s) pela \nembaixada ou consulado do Brasil (Acesse aqui o modelo). \n Certidão de Nascimento ou de Casamento, devidamente apostilados (em \ncaso de país signatário da Convenção da Convenção da Apostila de Haia) ou \nlegalizados (em caso de país não signatário da Convenção da Apostila). \n Histórico escolar e certificado de conclusão do ensino médio ou \nequivalente, devidamente apostilados (em caso de país signatário da \nConvenção da Convenção da Apostila de Haia) ou legalizados (em caso de \npaís não signatário da Convenção da Apostila). \n Termo de Compromisso para Matrícula, com data de emissão inferior a \ntrês meses da data da matrícula na IES (Acesse aqui o modelo). \n Termo(s) de Responsabilidade Financeira (TRF), com data de emissão \ninferior a três meses da data da matrícula na IES, devidamente apostiladas \n(em caso de país signatário da Convenção da Convenção da Apostila de \nHaia) ou legalizadas (em caso de país não signatário da Convenção da \nApostila). Acesse aqui os modelos: TRF Pessoa Física (familiar, amigo, tutor \netc.) ou TRF Pessoa J urídica (órgão governamental, organização \ninternacional, empresa etc.) \n Cópia de documento de identificação oficial, com foto e assinatura, do(s) \nsignatário(s) do(s) Termo(s) de Responsabilidade Financeira; \n Comprovante(s) de renda líquida mensal atualizado(s) do(s) \nresponsável(is) financeiro(s) do(a) estudante, exceto no caso de estudante \nfinanciado(a) por pessoa jurídica de direito público. \n Atestado de saúde física e mental, com data de emissão inferior a três \nmeses da data da matrícula na IES.\n\n<!-- Pagina 2 -->\n Inscrição no Cadastro de Pessoas Físicas (CPF). Acesse aqui para \ninformações de como se inscrever no Cadastro de Pessoas \nFísicas: https://www.gov.br/receitafederal/pt-br/assuntos/meu-cpf \n Passaporte com visto temporário apropriado, quando necessário, ou, \nem caso de estudante que tenha cursado o PEC-PLE, CRNM (Carteira de \nRegistro Nacional Migratório) temporária válida \n 1 foto tamanho 3x4 cm. \n Para selecionados somente para o PEC-G que não tenham cursado, ao longo \nde todo o ensino médio, disciplina de língua portuguesa como idioma \noficial: certificado do Celpe-Bras ou certificado de nível Intermediário em \ncurso de português do Instituto Guimarães Rosa (IGR). O candidato que \ntenha cursado, ao longo de todo o nível equivalente ao ensino médio, \ndisciplina de língua portuguesa como idioma oficial, que não possua o \ncertificado do Celpe-Bras ou de nível intermediário em curso de português \nministrado por unidade local da rede do Instituto Guimarães Rosa (IGR) \ndeverá possuir média global na disciplina de língua portuguesa do ensino \nsecundário igual ou superior a 65% (sessenta e cinco por cento) \n \nAntes de enviar seus documentos por e-mail, certifique-se de que eles atendem às \ncondições abaixo: \n Integridade: somente envie documentos completos. Não envie documentos \nparciais (\"cortados\" ou sem a totalidade das informações que contêm); \n Legibilidade: somente envie documentos que possam ser efetivamente lidos na tela \nde um dispositivo. Documentos ilegíveis (sem foco, sem contraste, ou qualquer \noutra deficiência que prejudique sua leitura ou verificação de seu conteúdo) não \npoderão ser usados para a realização de seu registro acadêmico; \n Conformidade: certifique-se de que os documentos enviados estão em \nconformidade com todas as especificações da listagem de documentos acima; \nobserve, por exemplo, que alguns deles precisam ser emitidos em algum momento \nespecífico antes do início de seu vínculo com a universidade. \nO não atendimento dessas condições impedirá a realização de seu registro. \n \nOBSERVAÇÃO: Caso haja necessidade, será pedido a tradução dos \ndocumentos. \n1.2. REGISTRO ONLINE (via internet) \nÉ feito mediante o preenchimento de formulário eletrônico acessível via internet, \ndisponível no sistema da UFMG. Para acessá-lo, é necessário informar, na tela \ninicial, seu nome completo, data de nascimento e número do CPF. \nObs.: É necessário aguardar o contato do DRCA informando que o formulário já \npoderá ser acessado e preenchido. Após este comunicado, Clique aqui para \nefetuar o registro acadêmico online.\n\n<!-- Pagina 3 -->\nATENÇÃO: PERDERÁ O DIREITO À VAGA NO CURSO O CANDIDATO QUE \nINCORRER EM QUALQUER DAS SEGUINTES SITUAÇÕES: \n Não encaminhar a documentação listada acima, completa e com as condições \ndescritas, para o e-mail dra@drca.ufmg.br conforme agenda do item 2. \n Não efetuar o registro acadêmico online, via internet. \n Deixar de apresentar a documentação completa exigida, na forma \nestabelecida pela UFMG; \n \n2. CRONOGRAMA \nDATA: ATIVIDADE: \n \n05/01/2026 a 23/02/2026 \nEncaminhamento da documentação por email \ndos(as) alunos(as) com ingresso em 2026/1 \n \n05/01/2026 a 23/02/2026 \nRegistro online após comunicado do DRCA por email \npara os(as) alunos(as) com ingresso em 2026/1 \n \n27/02/2026 \nEnvio, via email, do comprovante de registro e \nmatrícula para o(a) aluno(a) com ingresso em 2026/1 \n06/07/2026 a 29/07/2026 Encaminhamento da documentação por email \ndos(as) alunos(as) com ingresso em 2026/2 \n06/07/2026 a 29/07/2026 Registro online após comunicado do DRCA por email \npara os(as) alunos(as) com ingresso em 2026/2 \n31/07/2026 Envio, via email, do comprovante de registro e \nmatrícula para o(a) aluno(a) com ingresso em 2026/2 \n \n05/01/2027 a 23/02/2027 \nEncaminhamento da documentação por email \ndos(as) alunos(as) com ingresso em 2027/1 \n \n05/01/2027 a 23/02/2027 Registro online após comunicado do DRCA por email \npara os(as) alunos(as) com ingresso em 2027/1 \n \n \n25/02/2027 \nEnvio, via email, do comprovante de registro e \nmatrícula para o(a) aluno(a) com ingresso em 2027/1\n\n<!-- Pagina 4 -->\n3. CADASTRO INICIAL minhaUFMG \nO minhaUFMG é um sistema que integra professores, alunos e funcionários \nnum mesmo ambiente virtual. Cada estudante possui uma conta individual que \nlhe permitirá o acesso a várias aplicações e sistemas de forma integrada, como \ne-mail @ufmg, UFMG Virtual - Moodle (usada como apoio on-line às atividades \nacadêmicas), diário de classe, notícias, entre outros. Para realizar seu cadastro \nacesse a página https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-\nsistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ACESSOS AOS \nSITEMAS UFMG’’ \n \nATENÇÃO: O cadastro somente poderá ser realizado após o recebimento, \nvia email, do comprovante de registro e matrícula. \n4. EMISSÃO DE CARTEIRINHA DE ESTUDANTE \nA Pró-reitoria de Administração (PRA) emite a carteira de identificação estudantil. \nCom ela o usuário poderá ter acesso a diversos serviços na Universidade, \ncomo bibliotecas, restaurantes universitários, Centro Esportivo Universitário \n(CEU) e a entrada em alguns prédios dos campi. Para emitir a carteira de \nidentificação estudantil acesse a \npágina https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-\nsistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ CARTEIRINHA \nDA UFMG”. \n \n5. USO DO NOME SOCIAL NA UFMG \nOs candidatos que desejarem requerer o uso do nome social no âmbito da \nUFMG, nos termos da Resolução 09 /2015 de 07 de julho de 2015, deverão \npreencher o requerimento. (clique aqui para acessar o formulário) e encaminhá-\nlo ao endereço eletrônico info@drca.ufmg.br acompanhado da cópia do seu \ndocumento de identidade."
+            },
+            {
+              "titulo_link": "Instruções para Registro e Matrícula/Edital de 2027",
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCAO.pdf",
+              "arquivo_local": "docs/cache/pdfs/graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-regular-2027__geral__instrucoes-para-registro-e-matricula-edital-de-2027_49c36830d3e9.pdf",
+              "sha256": "49c36830d3e9",
+              "num_paginas": 5,
+              "estruturado": {
+                "registro_online": {
+                  "resumo": null,
+                  "inicio": null,
+                  "fim": null,
+                  "horario_limite": null
+                },
+                "agenda": [
+                  {
+                    "mes": "",
+                    "datas": "05/01/2027 a 23/02/2027",
+                    "atividade": "Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2027/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "05/01/2027 a 23/02/2027",
+                    "atividade": "Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2027/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "27/02/2027",
+                    "atividade": "Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2027/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "07/07/2027 a 27/07/2027",
+                    "atividade": "Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2027/2"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "07/07/2027 a 27/07/2027",
+                    "atividade": "Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2027/2"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "29/07/2027",
+                    "atividade": "Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2027/2"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "DATA A SER DIVULGADA",
+                    "atividade": "Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2028/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "DATA A SER DIVULGADA",
+                    "atividade": "Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2028/1"
+                  },
+                  {
+                    "mes": "",
+                    "datas": "DATA A SER DIVULGADA",
+                    "atividade": "Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2028/1"
+                  }
+                ],
+                "documentos_obrigatorios": [
+                  {
+                    "grupo": "Documentação geral",
+                    "itens": [
+                      "Carta(s) de Apresentação para graduação (PEC-G) emitida(s) pela embaixada ou consulado do Brasil (Acesse aqui o modelo).",
+                      "Certidão de Nascimento ou de Casamento, devidamente apostilados (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizados (em caso de país não signatário da Convenção da Apostila).",
+                      "Histórico escolar e certificado de conclusão do ensino médio ou equivalente, devidamente apostilados (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizados (em caso de país não signatário da Convenção da Apostila).",
+                      "Termo de Compromisso para Matrícula, com data de emissão inferior a três meses da data da matrícula na IES (Acesse aqui o modelo).",
+                      "Termo(s) de Responsabilidade Financeira (TRF), com data de emissão inferior a três meses da data da matrícula na IES, devidamente apostiladas (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizadas (em caso de país não signatário da Convenção da Apostila). Acesse aqui os modelos: TRF Pessoa Física (familiar, amigo, tutor etc.) ou TRF Pessoa J urídica (órgão governamental, organização internacional, empresa etc.)",
+                      "Cópia de documento de identificação oficial, com foto e assinatura, do(s) signatário(s) do(s) Termo(s) de Responsabilidade Financeira;",
+                      "Comprovante(s) de renda líquida mensal atualizado(s) do(s) responsável(is) financeiro(s) do(a) estudante, exceto no caso de estudante financiado(a) por pessoa jurídica de direito público.",
+                      "Atestado de saúde física e mental, com data de emissão inferior a três meses da data da matrícula na IES.",
+                      "Inscrição no Cadastro de Pessoas Físicas (CPF). Acesse aqui para informações de como se inscrever no Cadastro de Pessoas Físicas: https://www.gov.br/receitafederal/pt-br/assuntos/meu-cpf",
+                      "Passaporte com visto temporário apropriado, quando necessário, ou, em caso de estudante que tenha cursado o PEC-PLE, CRNM (Carteira de Registro Nacional Migratório) temporária válida",
+                      "1 foto tamanho 3x4 cm.",
+                      "Para selecionados somente para o PEC-G que não tenham cursado, ao longo de todo o ensino médio, disciplina de língua portuguesa como idioma oficial: certificado do Celpe-Bras ou certificado de nível Intermediário em curso de português do Instituto Guimarães Rosa (IGR). O candidato que tenha cursado, ao longo de todo o nível equivalente ao ensino médio, disciplina de língua portuguesa como idioma oficial, que não possua o certificado do Celpe-Bras ou de nível intermediário em curso de português ministrado por unidade local da rede do Instituto Guimarães Rosa (IGR) deverá possuir média global na disciplina de língua portuguesa do ensino secundário igual ou superior a 65% (sessenta e cinco por cento)"
+                    ]
+                  }
+                ],
+                "proxima_chamada": null,
+                "emails": [
+                  "dra@drca.ufmg.br",
+                  "info@drca.ufmg.br"
+                ]
+              },
+              "texto": "<!-- Pagina 1 -->\nInstruções para Registro Acadêmico de Candidatos(as) do PROGRAMA DE \nESTUDANTES-CONVÊNIO – (PEC-G) EDITAL 2027 \n \n1. REGISTRO ACADÊMICO \nO Registro Acadêmico é um ato acadêmico obrigatório a ser realizado pelos \ncandidatos classificados para a ocupação da vaga que envolvem duas etapas \npara os(as) classificados do PEC-G. Estas etapas se dividem na Apresentação \nobrigatória de documentos e Realização de Registro Online conforme itens 1.1. \ne 1.2. desta instrução. Por meio do Registro Acadêmico, o candidato classificado \nfornece à UFMG, para cadastro, seus dados pessoais e acadêmicos, entre \noutros. \n 1.1. APRESENTAÇÃO OBRIGATÓRIA DE DOCUMENTOS \n \nO candidato classificado deverá apresentar obrigatoriamente o \noriginal digitalizado integralmente, legível, sem rasuras ou cortes, dos \nseguintes documentos, que deverão ser encaminhados para o \nemail dra@drca.ufmg.br conforme datas da agenda dispostas no item 2. \n Carta(s) de Apresentação para graduação (PEC-G) emitida(s) pela \nembaixada ou consulado do Brasil (Acesse aqui o modelo). \n Certidão de Nascimento ou de Casamento, devidamente apostilados (em \ncaso de país signatário da Convenção da Convenção da Apostila de Haia) ou \nlegalizados (em caso de país não signatário da Convenção da Apostila). \n Histórico escolar e certificado de conclusão do ensino médio ou \nequivalente, devidamente apostilados (em caso de país signatário da \nConvenção da Convenção da Apostila de Haia) ou legalizados (em caso de \npaís não signatário da Convenção da Apostila). \n Termo de Compromisso para Matrícula, com data de emissão inferior a \ntrês meses da data da matrícula na IES (Acesse aqui o modelo). \n Termo(s) de Responsabilidade Financeira (TRF), com data de emissão \ninferior a três meses da data da matrícula na IES, devidamente apostiladas \n(em caso de país signatário da Convenção da Convenção da Apostila de \nHaia) ou legalizadas (em caso de país não signatário da Convenção da \nApostila). Acesse aqui os modelos: TRF Pessoa Física (familiar, amigo, tutor \netc.) ou TRF Pessoa J urídica (órgão governamental, organização \ninternacional, empresa etc.) \n Cópia de documento de identificação oficial, com foto e assinatura, do(s) \nsignatário(s) do(s) Termo(s) de Responsabilidade Financeira; \n Comprovante(s) de renda líquida mensal atualizado(s) do(s) \nresponsável(is) financeiro(s) do(a) estudante, exceto no caso de estudante \nfinanciado(a) por pessoa jurídica de direito público. \n Atestado de saúde física e mental, com data de emissão inferior a três \nmeses da data da matrícula na IES.\n\n<!-- Pagina 2 -->\n Inscrição no Cadastro de Pessoas Físicas (CPF). Acesse aqui para \ninformações de como se inscrever no Cadastro de Pessoas \nFísicas: https://www.gov.br/receitafederal/pt-br/assuntos/meu-cpf \n Passaporte com visto temporário apropriado, quando necessário, ou, \nem caso de estudante que tenha cursado o PEC-PLE, CRNM (Carteira de \nRegistro Nacional Migratório) temporária válida \n 1 foto tamanho 3x4 cm. \n Para selecionados somente para o PEC-G que não tenham cursado, ao longo \nde todo o ensino médio, disciplina de língua portuguesa como idioma \noficial: certificado do Celpe-Bras ou certificado de nível Intermediário em \ncurso de português do Instituto Guimarães Rosa (IGR). O candidato que \ntenha cursado, ao longo de todo o nível equivalente ao ensino médio, \ndisciplina de língua portuguesa como idioma oficial, que não possua o \ncertificado do Celpe-Bras ou de nível intermediário em curso de português \nministrado por unidade local da rede do Instituto Guimarães Rosa (IGR) \ndeverá possuir média global na disciplina de língua portuguesa do ensino \nsecundário igual ou superior a 65% (sessenta e cinco por cento) \n \nAntes de enviar seus documentos por e-mail, certifique-se de que eles atendem às \ncondições abaixo: \n Integridade: somente envie documentos completos. Não envie documentos \nparciais (\"cortados\" ou sem a totalidade das informações que contêm); \n Legibilidade: somente envie documentos que possam ser efetivamente lidos na tela \nde um dispositivo. Documentos ilegíveis (sem foco, sem contraste, ou qualquer \noutra deficiência que prejudique sua leitura ou verificação de seu conteúdo) não \npoderão ser usados para a realização de seu registro acadêmico; \n Conformidade: certifique-se de que os documentos enviados estão em \nconformidade com todas as especificações da listagem de documentos acima; \nobserve, por exemplo, que alguns deles precisam ser emitidos em algum momento \nespecífico antes do início de seu vínculo com a universidade. \nO não atendimento dessas condições impedirá a realização de seu registro. \n \n \n \nOBSERVAÇÃO: Caso haja necessidade, será pedido a tradução dos \ndocumentos. \n1.2. REGISTRO ONLINE (via internet) \nÉ feito mediante o preenchimento de formulário eletrônico acessível via internet, \ndisponível no sistema da UFMG. Para acessá-lo, é necessário informar, na tela \ninicial, seu nome completo, data de nascimento e número do CPF.\n\n<!-- Pagina 3 -->\nObs.: É necessário aguardar o contato do DRCA informando que o formulário já \npoderá ser acessado e preenchido. Após este comunicado, Clique aqui para \nefetuar o registro acadêmico online. \n \n \nATENÇÃO: PERDERÁ O DIREITO À VAGA NO CURSO O CANDIDATO QUE \nINCORRER EM QUALQUER DAS SEGUINTES SITUAÇÕES: \n Não encaminhar a documentação listada acima, completa e com as condições \ndescritas, para o e-mail dra@drca.ufmg.br conforme agenda do item 2. \n Não efetuar o registro acadêmico online, via internet. \n Deixar de apresentar a documentação completa exigida, na forma \nestabelecida pela UFMG; \n \n2. CRONOGRAMA \nDATA: ATIVIDADE: \n \n05/01/2027 a 23/02/2027 \nEncaminhamento da documentação por email \ndos(as) alunos(as) com ingresso em 2027/1 \n \n05/01/2027 a 23/02/2027 \nRegistro online após comunicado do DRCA por email \npara os(as) alunos(as) com ingresso em 2027/1 \n \n27/02/2027 \nEnvio, via email, do comprovante de registro e \nmatrícula para o(a) aluno(a) com ingresso em 2027/1 \n07/07/2027 a 27/07/2027 Encaminhamento da documentação por email \ndos(as) alunos(as) com ingresso em 2027/2 \n07/07/2027 a 27/07/2027 Registro online após comunicado do DRCA por email \npara os(as) alunos(as) com ingresso em 2027/2 \n29/07/2027 Envio, via email, do comprovante de registro e \nmatrícula para o(a) aluno(a) com ingresso em 2027/2 \n \nDATA A SER \nDIVULGADA \nEncaminhamento da documentação por email \ndos(as) alunos(as) com ingresso em 2028/1 \n \nDATA A SER \nDIVULGADA Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2028/1\n\n<!-- Pagina 4 -->\nDATA A SER \nDIVULGADA \nEnvio, via email, do comprovante de registro e \nmatrícula para o(a) aluno(a) com ingresso em 2028/1 \n \n3. ORIENTAÇÃO DO DRCA SOBRE A PRORROGAÇÃO DO INÍCIO DO CURSO – \nPEC-G \n \nCom base no disposto no art. 16 da Portaria Interministerial MEC/MRE nº 7, \nde 4 de junho de 2024, os(as) candidatos(as) selecionados(as) para o PEC-G \nque não puderem entregar a documentação no prazo estabelecido poderão \nsolicitar a prorrogação do início do curso, desde que o pedido seja formalizado \npor meio do Formulário de Solicitação de Prorrogação, durante o período \ndestinado à entrega da documentação. \n \nA solicitação de prorrogação será analisada pela Instituição de Ensino Superior \n(IES) de destino, observadas as seguintes condições: \n \n A prorrogação somente poderá ser concedida para o mesmo ano de ingresso \nestabelecido no edital do processo seletivo do PEC-G. \n Nos casos em que o curso possua ingresso tanto no primeiro quanto no \nsegundo semestre do mesmo ano, o(a) candidato(a) poderá solicitar a \nalteração do semestre de ingresso, desde que permaneça dentro do mesmo ano \nde ingresso estabelecido no edital. Assim, por exemplo, o(a) candidato(a) com \nprevisão de ingresso no primeiro semestre poderá solicitar a prorrogação para o \nsegundo semestre do mesmo ano. \n O(a) candidato(a) cuja previsão de ingresso seja no segundo semestre deverá \niniciar o curso nesse semestre, não sendo possível prorrogar o ingresso para o \nano seguinte, em razão da vedação expressa prevista no § 2º do art. 16 da \nPortaria. \n Nos casos em que o curso possua ingresso exclusivamente em um dos \nsemestres, não será possível a prorrogação do início do curso, uma vez que \nnão haverá outra possibilidade de ingresso dentro do mesmo ano estabelecido \nno edital. \n \nRessalta-se que não será concedida prorrogação para o início do curso em \nano posterior ao ano de ingresso definido no edital, conforme estabelece o \n§ 2º do art. 16 da Portaria Interministerial MEC/MRE nº 7/2024. \nOs(as) candidatos(as) que não puderem iniciar o curso de graduação no ano de \ningresso estabelecido no edital perderão o direito à vaga, nos termos do § 3º do \nart. 16 da referida Portaria, podendo concorrer novamente em processo seletivo \nfuturo do PEC-G. \n \nExceção: a prorrogação para o início do curso, dentro do mesmo ano de \ningresso estabelecido no edital, será concedida de ofício às selecionadas que a \nsolicitarem por motivo de gravidez comprovada, conforme dispõe o § 1º do art. \n16 da Portaria. \nClique aqui para acessar o Formulário de Solicitação de Prorrogação \n \n4. DA PERDA DA VAGA \nNo caso de não entrega da documentação no prazo estabelecido ou de não \nobservância dos prazos para prorrogação da entrega, conforme regulamentado \nno item 3, o(a) candidato(a) incorrerá na perda automática da vaga, em\n\n<!-- Pagina 5 -->\nconformidade com os arts. 15 e 16 da Portaria Interministerial MEC/MRE nº 7, \nde 4 de junho de 2024, bem como com as demais disposições aplicáveis. \n5. CADASTRO INICIAL minhaUFMG \nO minhaUFMG é um sistema que integra professores, alunos e funcionários \nnum mesmo ambiente virtual. Cada estudante possui uma conta individual que \nlhe permitirá o acesso a várias aplicações e sistemas de forma integrada, como \ne-mail @ufmg, UFMG Virtual - Moodle (usada como apoio on-line às atividades \nacadêmicas), diário de classe, notícias, entre outros. Para realizar seu cadastro \nacesse a página https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-\nsistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ACESSOS AOS \nSITEMAS UFMG’’ \n \nATENÇÃO: O cadastro somente poderá ser realizado após o recebimento, \nvia email, do comprovante de registro e matrícula. \n \n6. EMISSÃO DE CARTEIRINHA DE ESTUDANTE \nA Pró-reitoria de Administração (PRA) emite a carteira de identificação estudantil. \nCom ela o usuário poderá ter acesso a diversos serviços na Universidade, \ncomo bibliotecas, restaurantes universitários, Centro Esportivo Universitário \n(CEU) e a entrada em alguns prédios dos campi. Para emitir a carteira de \nidentificação estudantil acesse a \npágina https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-\nsistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ CARTEIRINHA \nDA UFMG”. \n \n7. USO DO NOME SOCIAL NA UFMG \nOs candidatos que desejarem requerer o uso do nome social no âmbito da \nUFMG, nos termos da Resolução 09 /2015 de 07 de julho de 2015, deverão \npreencher o requerimento. (clique aqui para acessar o formulário) e encaminhá-\nlo ao endereço eletrônico info@drca.ufmg.br acompanhado da cópia do seu \ndocumento de identidade."
+            }
+          ],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [
+            {
+              "nome": "Instruções para Registro e Matrícula/Edital de 2026",
+              "texto_completo": "Instruções para Registro e Matrícula/Edital de 2026",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCAO2.pdf"
+            },
+            {
+              "nome": "Instruções para Registro e Matrícula/Edital de 2027",
+              "texto_completo": "Instruções para Registro e Matrícula/Edital de 2027",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCAO.pdf"
+            }
+          ],
+          "aviso_pagina": null,
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Programa de Estudantes-Convênio de Graduação (PEC-G)/ TRANSFERÊNCIA – 2027",
+      "slug": "graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-transferencia-2027",
+      "url": "https://www.ufmg.br/drca/regulamento-2027-1-2/",
+      "publicado": true,
+      "chamadas": [
+        {
+          "nome": "Instruções / Geral",
+          "slug": "geral",
+          "url": "https://www.ufmg.br/drca/regulamento-2027-1-2/",
+          "status": "disponivel",
+          "instrucoes": [
+            {
+              "titulo_link": "Instrução para requerimento",
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/11/PEC-G-Transferencia-Regulamento.pdf",
+              "arquivo_local": "docs/cache/pdfs/graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-transferencia-2027__geral__instrucao-para-requerimento_cb389a4221e6.pdf",
+              "sha256": "cb389a4221e6",
+              "num_paginas": 3,
+              "estruturado": {
+                "registro_online": {
+                  "resumo": null,
+                  "inicio": null,
+                  "fim": null,
+                  "horario_limite": null
+                },
+                "agenda": [],
+                "documentos_obrigatorios": [
+                  {
+                    "grupo": "Documentação geral",
+                    "itens": [
+                      "CANDIDATURA",
+                      "5.1.1 - Uma cópia digitalizada do Histórico Escolar da Graduação original, oficial e atualizado, expedido pela Instituição de Ensino Superior de origem, devidamente assinado pelos responsáveis e carimbado pela Instituição de Ensino Superior de origem, contendo notas, conceitos, carga horária integralizada, créditos obtidos e regime de aprovação.",
+                      "5.1.2 - Uma cópia digitalizada da declaração da instituição originária informando que o(a) aluno(a) possui vínculo com PROGRAMA DE ESTUDANTES-CONVÊNIO (PEC-G).",
+                      "5.1.4 - Uma cópia do Passaporte com visto temporário apropriado, quando necessário ou CRNM (Carteira de Registro Nacional Migratório) temporária válida",
+                      "5.1.5 - Uma Cópia digitalizada do CPF",
+                      "5.1.6 - Uma Cópia digitalizada da declaração da instituição originária informando se houve ou não mudança de curso durante a sua vinculação institucional."
+                    ]
+                  }
+                ],
+                "proxima_chamada": null,
+                "emails": [
+                  "dra@drca.ufmg.br"
+                ]
+              },
+              "texto": "<!-- Pagina 1 -->\nRegulamento de Transferência Externa de Alunos(a) do \nPROGRAMA DE ESTUDANTES-CONVÊNIO (PEC-G) \n \nI - INFORMAÇÕES PRELIMINARES \n \n1.1 - Antes de fazer sua inscrição, o(a) candidato(a) deverá ler atentamente este Regulamento, \nbem como as demais informações que forem disponibilizadas na página eletrônica do \nDepartamento de Registro e Controle Acadêmico (DRCA/UFMG) < www.ufmg.br/drca>. \n1.2 - A Transferência Externa de Alunos(as) do PROGRAMA DE ESTUDANTES-CONVÊNIO – (PEC- \nG) é destinada ao(à) aluno(a) que, oriundo(a) de outra Instituição de Ensino \nSuperior Nacional, deseja ingressar em curso de Graduação da UFMG sem que haja \ncorrespondência entre os cursos. \n1.3 - A UFMG só confirmará o registro acadêmico do(a) candidato(a) de transferência que \ncomprovar estar vinculado à Instituição de Ensino Superior pelo PROGRAMA DE ESTUDANTES-\nCONVÊNIO (PEC-G) a pelo menos um SEMESTRE. \n \nII - DAS CONDIÇÕES DE PARTICIPAÇÃO \n \n2.1 - Existência de vagas para o curso pretendido. \n2.2 - Ser estudante-convênio do PEC-G regularmente matriculado e ter concluído o primeiro \nSEMESTRE de estudos no curso de origem. \n2.3 - Não ter qualquer pendência nos termos da legislação vigente sobre o PEC-G. \n2.4 - Estudantes beneficiários de bolsa de estudos ou auxílio financeiro de Governo estrangeiro \ndevem apresentar a anuência, por parte da instituição concedente, quanto à transferência para \na UFMG. \n2.5 - Não ter sido transferido ou realizado mudança de curso ao longo de seu percurso \nacadêmico no Brasil salvo em casos excepcionais devidamente justificados e autorizados pela \nIES, pelo Ministério da Educação e pelo Ministério das Relações Exteriores. \n \nIII - DO QUANTITATIVO DE CURSOS E VAGAS PARA TRANSFERÊNCIA EXTERNA DE ALUNOS(A) \nDO PROGRAMA DE ESTUDANTES-CONVÊNIO (PEC-G) 2027/1 \n \n3.1 - Para este Regulamento, estão disponíveis (A PARTIR DO DIA 15/02/20027) vagas em \nCursos de Graduação, conforme quadro abaixo, a serem distribuídas mediante seleção realizada \npela UFMG. \n \n3.2 - O quadro de vagas poderá ser atualizado dentro do período de inscrição descrito no item \n4.1. \n \n3.3 QUADRO DE VAGAS COM ENTRADA EXCLUSIVA PARA O 1º SEMESTRE DE 2027: ( A \nPARTIR DO DIA 15/02/2027) \n \n \n* Após cumprir as exigências mínimas de integralização na condição de estudante, o(a) \naluno(a) de escolher um dos cursos vinculados à ABI para obter grau, sem restrição do número \nde vagas para acesso a esse curso. Para maiores esclarecimentos à respeito, o(a) aluno(a) e ou \ncandidato(a) deve entrar em contato com o colegiado do curso. Acesso aqui para obter os \ncontatos dos referidos colegiados. \n \nIV - DAS INSCRIÇÕES \n \n4.1 - Período: de 15/02/2027 a 17/02/2027. \n4.2 - Após o período de inscrição não serão aceitos novos pedidos.\n\n<!-- Pagina 2 -->\n4.3 - Forma de inscrição: Envio de e-mail para o endereço dra@drca.ufmg.br, contendo em \nanexo: arquivo ÚNICO em formato PDF de boa qualidade a documentação listada no item V \ndeste regulamento conjuntamente com formulário de inscrição (CLIQUE AQUI PARA TER ACESSO \nAO FORMULÁRIO). \n \nV - DA DOCUMENTAÇÃO \n \n5.1- DOCUMENTAÇÃO A SER PROVIDENCIADA PELO(A) CANDIDATO(A) PARA ANÁLISE DA \nCANDIDATURA \n5.1.1 - Uma cópia digitalizada do Histórico Escolar da Graduação original, oficial e atualizado, \nexpedido pela Instituição de Ensino Superior de origem, devidamente assinado pelos \nresponsáveis e carimbado pela Instituição de Ensino Superior de origem, contendo notas, \nconceitos, carga horária integralizada, créditos obtidos e regime de aprovação. \n5.1.2 - Uma cópia digitalizada da declaração da instituição originária informando que o(a) \naluno(a) possui vínculo com PROGRAMA DE ESTUDANTES-CONVÊNIO (PEC-G). \n \n5.1.4- Uma cópia do Passaporte com visto temporário apropriado, quando necessário ou CRNM \n(Carteira de Registro Nacional Migratório) temporária válida \n \n5.1.5 - Uma Cópia digitalizada do CPF \n \n5.1.6 - Uma Cópia digitalizada da declaração da instituição originária informando se houve ou \nnão mudança de curso durante a sua vinculação institucional. \n \nOBSERVAÇÃO: \nO DRCA poderá pedir novos documentos caso haja necessidade. O(a) candidato(a) será \ncomunicado(a) previamente para entrega do mesmo. \n \nVI – DOS CRITÉRIOS DE SELEÇÃO E CLASSIFICAÇÃO \n \n6.1 - Os (as) candidatos(as) que entregarem toda a documentação exigida no item 5.1 e que \natendam às condições de participação expressos no item II deste Regulamento, terão sua \ndocumentação e condição analisada pelo DRCA. \n6.2 - Em caso de empate na classificação para a ocupação de uma mesma vaga, terá prioridade \no(a) candidato(a) que apresentar o maior tempo cursado no curso de origem, deduzido o \nperíodo de trancamento, e, persistindo o empate, a média de aproveitamento do curso de \norigem. \nVII – DO RESULTADO \n7.1 - O Resultado será divulgado por meio da publicação de lista de selecionados(a) na página \ndo DRCA/UFMG: https://www2.ufmg.br/drca até o dia 03/03/2027. \nVIII - DO REGISTRO ACADÊMICO E DA MATRÍCULA EM ATIVIDADES CURRICULARES \n8.3 – Os(as) participantes que tiverem seu pedido de Transferência homologados receberão \norientação por email para efetuar o Registro Acadêmico Online a partir da data de divulgação \ndo resultado conforme item VII. \n8.4 - A efetivação da Matrícula é um ato acadêmico também obrigatório a ser realizado pelos(as) \ncandidatos(as) classificados(as), para a ocupação da vaga. Para realizá-la, os(as) candidatos(as) \nclassificados(as), que ingressarão no 1º período de 2027, deverão entrar em contato com o \nColegiado do Curso, para o qual foi classificado(a), no dia 03 de Março de 2027, apresentando \no comprovante de Registro Acadêmico expedido pelo DRCA. \nIX - DO APROVEITAMENTO DE ESTUDOS \n8.5 - Os(As) candidatos(as) interessados(as) em dispensa de disciplina(s), aproveitando-se de \nestudos realizados anteriormente em Instituição de Ensino Superior deverão protocolizar os\n\n<!-- Pagina 3 -->\nrequerimentos, nos Colegiados dos Cursos, para os quais foram classificados(as), a partir do \ndia 03 de Março de 2027, apresentando o Histórico Escolar Oficial, contendo notas, conceitos, \ncarga horária, regime de aprovação e os programas das disciplinas cursadas com \naproveitamento, com indicação de carga horário de cada uma delas, fornecidos pela Instituição \nde Origem. \nX – DO ACESSO AOS SISTEMAS DA UFMG \n10.1 - O minhaUFMG é um sistema que integra professores, alunos e funcionários num mesmo \nambiente virtual. Cada estudante possui uma conta individual que lhe permitirá o acesso a várias \naplicações e sistemas de forma integrada, como e-mail @ufmg, UFMG Virtual - Moodle (usada \ncomo apoio on-line às atividades acadêmicas), diário de classe, notícias, entre outros. Para \nrealizar seu cadastro acesse a página https://www.ufmg.br/viverufmg/primeiros-\npassos/acessos-aos-sistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ ACESSOS AOS \nSISTEMAS UFMG \n10.2 - O cadastro somente poderá ser realizado após o recebimento, via email, do \ncomprovante de registro dos candidatos homologados. \n \nXI - DA EMISSÃO DA CARTEIRINHA DE ESTUDANTE \n11.1 - A Pró-reitoria de Administração (PRA) emite a carteira de identificação estudantil. Com \nela o usuário poderá ter acesso a diversos serviços na Universidade, \ncomo bibliotecas, restaurantes universitários, Centro Esportivo Universitário (CEU) e a entrada \nem alguns prédios dos campi. Para emitir a carteira de identificação estudantil acesse a página \nhttps://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-sistemas/ e clique no menu \n“MEUS PRIMEIROS PASSOS’’ E “CARTEIRINHA DA UFMG”. \nXII - DISPOSIÇÕES FINAIS \n12.1 - Os documentos enviados ou entregues para a inscrição que estiverem ilegíveis e \nencaminhados fora do prazo, serão desconsiderados para a análise da candidatura. \n12.2 - A falta de quaisquer documentos solicitados no item 5.1 implica a não homologação da \ncandidatura. \n12.3 - O(a) candidato(a) que tiver seu pedido de transferência homologado deverá apresentar \numa cópia digitalizada da declaração de desligamento da instituição de origem a ser \nencaminhada para o email dra@drca.ufmg.br"
+            }
+          ],
+          "previsoes_publicacao": [
+            {
+              "nome": "Quadro de vagas e Inscrição",
+              "previsao": "A PARTIR DO DIA 15/02/2027",
+              "texto_completo": "Quadro de vagas e Inscrição ( A PARTIR DO DIA 15/02/2027)",
+              "url": null
+            }
+          ],
+          "topicos_pagina": [
+            {
+              "nome": "Instrução para requerimento",
+              "texto_completo": "Instrução para requerimento",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/11/PEC-G-Transferencia-Regulamento.pdf"
+            },
+            {
+              "nome": "Quadro de vagas e Inscrição",
+              "texto_completo": "Quadro de vagas e Inscrição ( A PARTIR DO DIA 15/02/2027)",
+              "previsao": "A PARTIR DO DIA 15/02/2027",
+              "url": null
+            }
+          ],
+          "aviso_pagina": null,
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Reopção de Curso – 2027",
+      "slug": "graduacao-reopcao-de-curso-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Transferência e Obtenção de Novo Título – 2027",
+      "slug": "graduacao-transferencia-e-obtencao-de-novo-titulo-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Transferência Especial",
+      "slug": "graduacao-transferencia-especial",
+      "url": "https://www.ufmg.br/drca/transferencia-especial-2/",
+      "publicado": true,
+      "chamadas": [
+        {
+          "nome": "Instruções / Geral",
+          "slug": "geral",
+          "url": "https://www.ufmg.br/drca/transferencia-especial-2/",
+          "status": "disponivel",
+          "instrucoes": [
+            {
+              "titulo_link": "Protocolo para Requerimento",
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/04/Transferencia-Especial-2.pdf",
+              "arquivo_local": "docs/cache/pdfs/graduacao-transferencia-especial__geral__protocolo-para-requerimento_8b667efb1708.pdf",
+              "sha256": "8b667efb1708",
+              "num_paginas": 2,
+              "estruturado": {
+                "registro_online": {
+                  "resumo": null,
+                  "inicio": null,
+                  "fim": null,
+                  "horario_limite": null
+                },
+                "agenda": [],
+                "documentos_obrigatorios": [
+                  {
+                    "grupo": "Documentação geral",
+                    "itens": [
+                      "Preencher o Requerimento de Transferência Especial (Clique aqui para acessar o formulário)",
+                      "Histórico Escolar oficial (original);",
+                      "Atestado de que estava frequentando regularmente o curso na localidade de origem ou em sua proximidade, quando da transferência/remoção ex officio para Belo Horizonte (original);",
+                      "Atestado comprovando vínculo atual com a instituição de origem, à época do pedido do requerimento de Transferência Especial (original);",
+                      "Comprovante de reconhecimento do curso;",
+                      "Grade curricular do curso de origem;",
+                      "Programas (conteúdos programáticos ou planos de ensino) das disciplinas cursadas com indicação de carga horária, devidamente autenticados;",
+                      "Cópia do Diário Oficial da União ou do Boletim Interno da Arma com o ato de transferência/remoção ex officio;",
+                      "Certidão de início de exercício em Belo Horizonte (original);",
+                      "Certidão de situação funcional emitida pela autoridade a que se subordinava, quando da publicação do ato de transferência/remoção ex officio (original);",
+                      "Comprovante de residência na localidade de origem ou em sua proximidade (original);",
+                      "Comprovante de residência atual (original);",
+                      "Certidão de casamento ou nascimento, se dependente (original)."
+                    ]
+                  }
+                ],
+                "proxima_chamada": null,
+                "emails": [
+                  "info@drca.ufmg.br"
+                ]
+              },
+              "texto": "<!-- Pagina 1 -->\nTransferência Especial \nTransferência destinada a atender ao servidor público federal civil ou militar estudante e a \nseus dependentes, quando são obrigados a se mudar de cidade, a bem do serviço público. \nSó beneficia quem estuda em instituição pública e que esteja vinculado à instituição de \norigem à época da transferência. \nA transferência especial independe da existência de vaga. \n \nExigências: \n Estar amparado pela legislação pertinente (Leis 9536/97, 8112/90 e 9394/96, Resol. CEPE \n05/97). \n Existência do curso na UFMG. \nPROTOCOLO DE REQUERIMENTOS \nPara protocolar pedido de Transferência Especial é necessária a seguinte documentação: \n Preencher o Requerimento de Transferência Especial (Clique aqui para acessar o formulário) \n Histórico Escolar oficial (original); \n Atestado de que estava frequentando regularmente o curso na localidade de origem ou em sua \n proximidade, quando da transferência/remoção ex officio para Belo Horizonte (original); \n Atestado comprovando vínculo atual com a instituição de origem, à época do pedido do \nrequerimento de Transferência Especial (original); \n Comprovante de reconhecimento do curso; \n Grade curricular do curso de origem; \n Programas (conteúdos programáticos ou planos de ensino) das disciplinas cursadas com \nindicação de carga horária, devidamente autenticados; \n Cópia do Diário Oficial da União ou do Boletim Interno da Arma com o ato de \ntransferência/remoção ex officio; \n Certidão de início de exercício em Belo Horizonte (original); \n Certidão de situação funcional emitida pela autoridade a que se subordinava, quando da \npublicação do ato de transferência/remoção ex officio (original); \n Comprovante de residência na localidade de origem ou em sua proximidade (original); \n Comprovante de residência atual (original); \n Certidão de casamento ou nascimento, se dependente (original). \nObservação: De posse da documentação acima, o requerimento deverá ser solicitado \natravés do e-mail info@drca.ufmg.br \nAtenção: - Poderão ser solicitados outros documentos a juízo da Câmara de Graduação. \n- Só serão encaminhados processos devidamente documentados.\n\n<!-- Pagina 2 -->\nRESULTADO \nO resultado será fornecido oficialmente pela Pró-Reitoria de Graduação. \nREGISTRO ACADÊMICO \nO Departamento de Registro e Controle Acadêmico (DRCA/UFMG) entrará em contato com o(a) \ninteressado(a) após deferimento do pedido para orientação sobre complementação de \ninformações e entrega dos documentos para Registro Acadêmico. Para complementação das \ninformações clique aqui. \nMATRÍCULA EM DISCIPLINAS \nO(a) interessado(a) receberá o comprovante de Registro Acadêmico, no email cadastrado durante \na complementação de dados online, que deverá ser apresentado ao colegiado do curso para \nefetivação da matrícula."
+            }
+          ],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [
+            {
+              "nome": "Protocolo para Requerimento",
+              "texto_completo": "Protocolo para Requerimento",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/04/Transferencia-Especial-2.pdf"
+            }
+          ],
+          "aviso_pagina": null,
+          "erro": null
+        }
+      ],
+      "erro": null
+    },
+    {
+      "categoria_id": "graduacao",
+      "categoria_nome": "Graduação",
+      "nome": "Vagas Suplementares para Estudantes Indígenas (VSPI) – 2027",
+      "slug": "graduacao-vagas-suplementares-para-estudantes-indigenas-vspi-2027",
+      "url": null,
+      "publicado": false,
+      "chamadas": [
+        {
+          "nome": "Ainda não publicado",
+          "slug": "nao-publicado",
+          "url": "https://www.ufmg.br/drca/graduacao/",
+          "status": "nao_publicado",
+          "instrucoes": [],
+          "previsoes_publicacao": [],
+          "topicos_pagina": [],
+          "aviso_pagina": "Link ainda não publicado (sem previsão informada)",
+          "erro": null
+        }
+      ],
+      "erro": null
+    }
+  ]
+}
