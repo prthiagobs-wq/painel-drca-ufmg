@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel DRCA / UFMG — EBAP & Graduação</title>
+  <style>
+    :root {
+      --navy: #0f2b5b;
+      --navy-light: #1c4485;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --wait-bg: #fef3c7;
+      --wait-fg: #92400e;
+      --gray-bg: #e2e8f0;
+      --gray-fg: #475569;
+      --exp-bg: #fef2f2;
+      --exp-border: #dc2626;
+      --exp-fg: #991b1b;
+      --accent-bg: #eff6ff;
+      --accent-border: #bfdbfe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background-color: #09090d;
+      background-image:
+        repeating-radial-gradient(circle at 18% 120%, rgba(255, 255, 255, 0.045) 0, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 14px),
+        repeating-radial-gradient(circle at 85% -20%, rgba(255, 255, 255, 0.035) 0, rgba(255, 255, 255, 0.035) 1px, transparent 1px, transparent 16px);
+      color: #fff;
+      padding: 18px 24px 12px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      border-bottom: 3px solid #1f1f27;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cal-ticker {
+      width: 100%;
+      background: linear-gradient(90deg, #09090d 0%, #0d0d12 34%, #7a0f3b 72%, #e11d68 100%);
+      color: #ffffff;
+      border: 3px solid #ff2470;
+      border-radius: 14px;
+      padding: 0;
+      display: flex;
+      align-items: stretch;
+      position: relative;
+      overflow: hidden;
+      min-height: 112px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    .cal-ticker.theme-today {
+      background: linear-gradient(90deg, #09090d 0%, #0d0d12 34%, #8a3806 72%, #f59e0b 100%);
+      border-color: #ff6200;
+    }
+    .cal-weekday-block {
+      flex: 0 0 112px;
+      background: #ff1e6b;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 12px 10px;
+      border-right: 3px solid #09090d;
+      transition: background 0.3s ease;
+    }
+    .cal-ticker.theme-today .cal-weekday-block {
+      background: #ff5e00;
+    }
+    .cal-weekday-abbr {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .cal-day-tag {
+      margin-top: 6px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+    }
+    .cal-day-num-block {
+      flex: 0 0 118px;
+      background: #09090d;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 14px;
+      border-right: 2px solid rgba(255, 255, 255, 0.14);
+    }
+    .cal-date-num {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .cal-month-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      margin-top: 4px;
+    }
+    .cal-content-col {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+    .cal-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.86);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 6px;
+    }
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cal-btn {
+      background: rgba(9, 9, 13, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-btn:hover {
+      background: rgba(9, 9, 13, 0.72);
+    }
+    .cal-event-text {
+      margin: 0;
+      font-size: 1.14rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      min-height: 52px;
+      transition: opacity 0.25s ease;
+    }
+    .cal-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .cal-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #ff2470;
+    }
+    .cal-ticker.theme-today .cal-progress-bar {
+      background: #fbbf24;
+    }
+    .header-meta-footer {
+      margin: 0;
+      font-size: 0.73rem;
+      color: rgba(226, 232, 240, 0.62);
+      text-align: left;
+      padding-left: 2px;
+    }
+    .header-meta-footer a {
+      color: rgba(226, 232, 240, 0.78);
+      text-decoration: none;
+    }
+    .header-meta-footer a:hover {
+      text-decoration: underline;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .header-sub {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .header-sub a { color: #bfdbfe; text-decoration: none; }
+    .header-sub a:hover { text-decoration: underline; }
+    .stats-bar {
+      max-width: 1180px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .selected-proc-banner {
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 20px;
+      display: none;
+    }
+    .selected-proc-inner {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+      border: 2px solid #16a34a;
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.3fr 1.2fr;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.1);
+    }
+    @media (max-width: 820px) {
+      .selected-proc-inner {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .sp-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .sp-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .sp-value-green {
+      color: #15803d;
+    }
+    .sp-value-red {
+      color: #b91c1c;
+    }
+    .sp-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .controls {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sticky-search-bar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(244, 246, 250, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      padding: 10px 20px;
+      margin-top: 14px;
+    }
+    .sticky-search-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--navy-light); }
+    .search-clear-btn {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: none;
+    }
+    .search-clear-btn:hover { color: var(--navy); border-color: var(--navy-light); }
+    .chamada-body.chamada-first .chamadas-list {
+      order: 1;
+    }
+    .chamada-body.chamada-first .docs-fixed-box {
+      order: 2;
+      opacity: 0.92;
+    }
+    .top-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .cat-tabs, .status-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--navy);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-tab.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    .status-tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-tab.active {
+      background: #e2e8f0;
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+    .search-input {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--navy-light);
+      box-shadow: 0 0 0 3px rgba(28, 68, 133, 0.12);
+    }
+    .cat-pills-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cat-pills-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .master-cat-btn {
+      flex: 0 0 180px;
+      border: 1.5px solid var(--navy);
+      background: #eef2f7;
+      color: var(--navy);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .master-cat-btn:hover {
+      background: #dbeafe;
+    }
+    .master-cat-btn.active-green {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+    .pills {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--navy-light); color: var(--navy); }
+    .pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    main {
+      max-width: 1180px;
+      margin: 20px auto 48px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .cat-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cat-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 6px;
+    }
+    .cat-section-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--navy);
+    }
+    .cat-section-count {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .chamada-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card-unpublished {
+      opacity: 0.82;
+      background: #fafbfd;
+    }
+    .card-expired {
+      border: 2px solid var(--exp-border);
+      border-left: 6px solid var(--exp-border);
+      background: #fffafa;
+    }
+    .card-expired .chamada-header {
+      background: var(--exp-bg);
+      border-bottom-color: #fecaca;
+    }
+    .card-expired .chamada-header h3 {
+      color: var(--exp-fg);
+    }
+    .chamada-header {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .cat-ebap { background: #dbeafe; color: #1e40af; }
+    .cat-grad { background: #ede9fe; color: #5b21b6; }
+    .proc-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--navy-light);
+    }
+    .chamada-header h3 {
+      margin: 4px 0 0;
+      font-size: 1.15rem;
+      color: var(--navy);
+    }
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-wait { background: var(--wait-bg); color: var(--wait-fg); }
+    .badge-gray { background: var(--gray-bg); color: var(--gray-fg); }
+    .badge-expired { background: #fee2e2; color: var(--exp-fg); border: 1px solid #fca5a5; }
+    .expired-box {
+      background: var(--exp-bg);
+      border: 2px solid #f87171;
+    }
+    .expired-box .section-title, .expired-box .reg-text {
+      color: var(--exp-fg);
+    }
+    .inline-expired-tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .data-table tbody tr.row-expired td {
+      background: #fef2f2;
+      color: var(--exp-fg);
+    }
+    .data-table tbody tr.row-expired td.col-data,
+    .data-table tbody tr.row-expired td.col-data-wide,
+    .data-table tbody tr.row-expired td.col-mes {
+      color: #b91c1c;
+    }
+    .chamada-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .docs-fixed-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-left: 5px solid var(--navy);
+    }
+    .fixed-hint {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .chamadas-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .chamada-subcard {
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .subcard-active {
+      border-color: #86efac;
+      border-left: 6px solid #16a34a;
+    }
+    .subcard-expired {
+      border-color: var(--exp-border);
+      border-left: 6px solid var(--exp-border);
+      background: #fffafa;
+    }
+    .subcard-wait {
+      border-color: #fcd34d;
+      border-left: 6px solid #d97706;
+    }
+    .subcard-header {
+      padding: 11px 16px;
+      background: #f8fafc;
+      border-bottom: 1.5px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .subcard-expired .subcard-header {
+      background: var(--exp-bg);
+      border-bottom-color: #fecaca;
+    }
+    .subcard-active .subcard-header {
+      background: #f0fdf4;
+      border-bottom-color: #bbf7d0;
+    }
+    .subcard-header h4 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .subcard-proc-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+    .subcard-expired .subcard-header h4 {
+      color: var(--exp-fg);
+    }
+    .subcard-expired .subcard-proc-name {
+      color: #b91c1c;
+      opacity: 0.85;
+    }
+    .subcard-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pdf-subdivider {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--navy);
+      padding-top: 8px;
+      border-top: 2px dashed var(--border);
+    }
+    .pdf-subdivider:first-child { border-top: none; padding-top: 0; }
+    .section-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fff;
+    }
+    .highlight-box {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+    }
+    .next-call-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--navy-light);
+    }
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .reg-text {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .section-box p { margin: 0; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      border: 2.5px solid #1e293b;
+    }
+    .data-table th, .data-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border: 2px solid #334155;
+      vertical-align: top;
+    }
+    .data-table th {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--navy);
+      background: #e2e8f0;
+      border-bottom: 2.5px solid #1e293b;
+    }
+    .data-table tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .col-mes { width: 115px; font-weight: 700; color: var(--navy); }
+    .col-data { width: 110px; font-weight: 700; white-space: nowrap; color: #0f172a; }
+    .col-data-wide { width: 210px; font-weight: 700; color: var(--navy); }
+    .date-chip {
+      display: inline-block;
+      background: var(--wait-bg);
+      color: var(--wait-fg);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .doc-group-title {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--navy-light);
+      margin: 10px 0 4px;
+    }
+    .doc-list {
+      margin: 4px 0 0;
+      padding-left: 20px;
+      font-size: 0.9rem;
+    }
+    .doc-list li { margin-bottom: 5px; }
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .action-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-link {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .btn-link:hover { background: var(--navy-light); }
+    .btn-secondary {
+      background: #eef2f7;
+      color: var(--navy);
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .full-text-details summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+    .full-text-details summary:hover { color: var(--navy); }
+    .full-text-pre {
+      margin-top: 10px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.81rem;
+      max-height: 420px;
+      overflow-y: auto;
+      color: #334155;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="cal-ticker" id="calTicker" style="display:none;" aria-live="polite">
+        <div class="cal-weekday-block">
+          <div class="cal-weekday-abbr" id="calWeekday">---</div>
+          <span class="cal-day-tag" id="calDayTag">PRÓXIMO</span>
+        </div>
+        <div class="cal-day-num-block">
+          <div class="cal-date-num" id="calDateNum">--</div>
+          <div class="cal-month-sub" id="calMonthSub">---</div>
+        </div>
+        <div class="cal-content-col">
+          <div class="cal-top-meta">
+            <span>📅 Calendário Acadêmico UFMG &bull; <strong id="calCounter">1/1</strong></span>
+            <div class="cal-controls">
+              <button class="cal-btn" id="calPrevBtn" type="button" title="Informação anterior">◀</button>
+              <button class="cal-btn" id="calPauseBtn" type="button" title="Pausar / Retomar">⏸</button>
+              <button class="cal-btn" id="calNextBtn" type="button" title="Próxima informação">▶</button>
+            </div>
+          </div>
+          <p class="cal-event-text" id="calEventText">Carregando calendário...</p>
+        </div>
+        <div class="cal-progress-track"><div class="cal-progress-bar" id="calProgressBar"></div></div>
+      </div>
+      <p class="header-meta-footer">
+        Última atualização: 2026-12-20 10:07:47 &bull;
+        <a href="https://www.ufmg.br/drca/educacao-basica-ebap/" target="_blank">EBAP</a> &bull;
+        <a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Graduação</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="statProcs">18</div><div class="stat-label" id="statProcsLabel">Processos Exibidos</div></div>
+    <div class="stat-card"><div class="stat-num" id="statChamadas">8</div><div class="stat-label">Chamadas</div></div>
+    <div class="stat-card"><div class="stat-num" id="statVigentes" style="color:#15803d;">3</div><div class="stat-label">Vigentes</div></div>
+    <div class="stat-card"><div class="stat-num" id="statEncerrados" style="color:#b91c1c;">2</div><div class="stat-label">Prazo Encerrado</div></div>
+    <div class="stat-card"><div class="stat-num" id="statPrevisao" style="color:#b45309;">3</div><div class="stat-label">Com Previsão</div></div>
+    <div class="stat-card"><div class="stat-num" id="statNaoPub" style="color:#475569;">10</div><div class="stat-label">Não Publicados</div></div>
+  </section>
+
+  <section class="selected-proc-banner" id="selectedProcBanner">
+    <div class="selected-proc-inner">
+      <div>
+        <div class="sp-label">Processo Seletivo Selecionado</div>
+        <div class="sp-value" id="spNome">—</div>
+      </div>
+      <div>
+        <div class="sp-label">Quantidade de Chamadas</div>
+        <div class="sp-value" id="spQtd">—</div>
+        <div class="sp-sub" id="spBreakdown"></div>
+      </div>
+      <div>
+        <div class="sp-label">Chamada Vigente</div>
+        <div class="sp-value sp-value-green" id="spVigente">—</div>
+      </div>
+      <div>
+        <div class="sp-label">Data Final (Registro Acadêmico)</div>
+        <div class="sp-value sp-value-green" id="spDataFinal">—</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sticky-search-bar">
+    <div class="sticky-search-inner">
+      <input id="searchInput" class="search-input" type="search" placeholder="🔍 Buscar processo ou chamada (ex.: centro pedagogico 2 chamada, 1 chamada, pec-g, transferencia)..." />
+      <button id="searchBtn" class="search-btn" type="button">Buscar</button>
+      <button id="clearSearchBtn" class="search-clear-btn" type="button">Limpar</button>
+    </div>
+  </div>
+
+  <section class="controls">
+    <div class="top-filter-row">
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-tab active" data-cat="all">Todos</button>
+        <button class="cat-tab" data-cat="ebap">🏫 Educação Básica (EBAP)</button>
+        <button class="cat-tab" data-cat="graduacao">🎓 Graduação</button>
+      </div>
+      <div class="status-tabs" id="statusTabs">
+        <button class="status-tab active" data-status="all">Todos os status</button>
+        <button class="status-tab" data-status="disponivel">Vigentes</button>
+        <button class="status-tab" data-status="encerrado">Prazo encerrado</button>
+        <button class="status-tab" data-status="previsao">Com previsão</button>
+        <button class="status-tab" data-status="nao_publicado">Não publicados</button>
+      </div>
+    </div>
+    <div class="cat-pills-rows" id="filterPills">
+      <div class="cat-pills-row" data-row-cat="ebap">
+        <button class="master-cat-btn" data-master-cat="ebap" type="button">🏫 Educação Básica</button>
+        <div class="pills"><button class="pill" data-filter="ebap-centro-pedagaogico-cp-4o-e-7o-ano" data-cat="ebap">Centro pedagáogico (CP) 4º E 7º ANO</button><button class="pill" data-filter="ebap-centro-pedagogico-cp-1o-ano" data-cat="ebap">Centro Pedagógico (CP) 1º ANO</button><button class="pill" data-filter="ebap-colegio-tecnico-coltec-integral" data-cat="ebap">Colégio Técnico (Coltec) – Integral</button><button class="pill" data-filter="ebap-colegio-tecnico-coltec-subsequente" data-cat="ebap">Colégio Técnico (Coltec) – Subsequente</button><button class="pill" data-filter="ebap-teatro-universitario-tu" data-cat="ebap">Teatro Universitário (TU)</button></div>
+      </div>
+      <div class="cat-pills-row" data-row-cat="graduacao">
+        <button class="master-cat-btn" data-master-cat="graduacao" type="button">🎓 Graduação</button>
+        <div class="pills"><button class="pill" data-filter="graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-transferencia-2027" data-cat="graduacao">Programa de Estudantes-Convênio de Graduação (PEC-G)/ TRANSFERÊNCIA – 2027</button><button class="pill" data-filter="graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-regular-2027" data-cat="graduacao">Programa de Estudantes-Convênio de Graduação (PEC-G)/REGULAR – 2027</button><button class="pill" data-filter="graduacao-transferencia-especial" data-cat="graduacao">Transferência Especial</button><button class="pill" data-filter="graduacao-acolhida-humanitaria-refugiados-2027" data-cat="graduacao">Acolhida Humanitária/Refugiados – 2027</button><button class="pill" data-filter="graduacao-concurso-vestibuar-habilidades-2027" data-cat="graduacao">Concurso Vestibuar Habilidades – 2027</button><button class="pill" data-filter="graduacao-continuidade-de-estudos-e-mudanca-de-turno-2027" data-cat="graduacao">Continuidade de estudos e Mudança de Turno – 2027</button><button class="pill" data-filter="graduacao-disciplina-isolada" data-cat="graduacao">Disciplina Isolada</button><button class="pill" data-filter="graduacao-formacao-intercultural-de-educadores-indigenas-fiei-2027" data-cat="graduacao">Formação Intercultural de Educadores Indígenas (FIEI) 2027</button><button class="pill" data-filter="graduacao-letras-libras-2027" data-cat="graduacao">Letras/Libras – 2027</button><button class="pill" data-filter="graduacao-licenciatura-em-educacao-do-campo-lecampo-2027" data-cat="graduacao">Licenciatura em Educação do Campo (LECAMPO) – 2027</button><button class="pill" data-filter="graduacao-reopcao-de-curso-2027" data-cat="graduacao">Reopção de Curso – 2027</button><button class="pill" data-filter="graduacao-transferencia-e-obtencao-de-novo-titulo-2027" data-cat="graduacao">Transferência e Obtenção de Novo Título – 2027</button><button class="pill" data-filter="graduacao-vagas-suplementares-para-estudantes-indigenas-vspi-2027" data-cat="graduacao">Vagas Suplementares para Estudantes Indígenas (VSPI) – 2027</button></div>
+      </div>
+    </div>
+  </section>
+
+  <main id="cardsContainer">
+    
+    <section class="cat-section" data-section-cat="ebap">
+      <div class="cat-section-header">
+        <h2>🏫 Educação Básica (EBAP)</h2>
+        <span class="cat-section-count">5 processos seletivos</span>
+      </div>
+      <div class="cards-stack">
+            <article class="chamada-card card-expired" data-cat="ebap" data-processo="ebap-centro-pedagaogico-cp-4o-e-7o-ano" data-proc-name="Centro pedagáogico (CP) 4º E 7º ANO" data-statuses="encerrado">
+              <div class="chamada-header">
+                <div>
+                  <div class="eyebrow-row"><span class="cat-tag cat-ebap">EBAP</span><span class="proc-eyebrow">Educação Básica (EBAP)</span></div>
+                  <h3>Centro pedagáogico (CP) 4º E 7º ANO</h3>
+                </div>
+                <span class="badge badge-expired">1 chamada &bull; Prazo Encerrado</span>
+              </div>
+              <div class="chamada-body">
+                
+        <div class="section-box docs-fixed-box">
+          <div class="section-title">📎 Documentos Obrigatórios <span class="fixed-hint">(fixos para todas as chamadas)</span></div>
+          <div class='doc-group-title'>Documentação geral</div><ul class='doc-list'><li>Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;</li><li>Uma fotografias 3x4 recentes (digitalizada), tiradas há menos de um ano;</li><li>CPF do candidato;</li><li>Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal.</li></ul><div class='doc-group-title'>Para os candidatos do QUARTO ano</div><ul class='doc-list'><li>Certidão de Nascimento ou Documento de Identidade do candidato.</li><li>Histórico Escolar que comprove ter o(a) candidato(a) concluído o terceiro ano do Ensino Fundamental em 2026. Excepcionalmente, caso o Histórico Escolar ainda não esteja disponível, poderá ser apresentada, em caráter temporário, a declaração oficial emitida pela instituição de ensino de origem, na qual conste a situação escolar do(a) candidato(a), seja em curso ou concluído o terceiro ano do Ensino Fundamental.</li><li>OBSERVAÇÃO: Perderá automaticamente a vaga o(a) candidato(a) que já tenha cursado ou esteja cursando a série para a qual foi contemplado(a), ou seja, o 4º (quarto ano), conforme previsto no item 1.5. do Edital.</li></ul><div class='doc-group-title'>Para os candidatos do SÉTIMO ano</div><ul class='doc-list'><li>Certidão de Nascimento ou Documento de Identidade do candidato.</li><li>Histórico Escolar que comprove ter o(a) candidato(a) concluído o sexto ano do Ensino Fundamental em 2026. Excepcionalmente, caso o Histórico Escolar ainda não esteja disponível, poderá ser apresentada, em caráter temporário, a declaração oficial emitida pela instituição de ensino de origem, na qual conste a situação escolar do(a) candidato(a), seja em curso ou concluído o sexto ano do Ensino Fundamental.</li><li>OBSERVAÇÃO: Perderá automaticamente a vaga o(a) candidato(a) que já tenha cursado ou esteja cursando a série para a qual foi contemplado(a), ou seja, o 7º (sétimo ano), conforme previsto no item 1.5. do Edital.</li></ul>
+        </div>
+        
+                <div class="chamadas-list">
+                  
+                <div class="chamada-subcard subcard-expired" data-substatus="encerrado" data-chamada-name="1ª Chamada" data-deadline="2026-12-04" data-deadline-br="04/12/2026">
+                  <div class="subcard-header">
+                    <h4>1ª Chamada <span class="subcard-proc-name">&mdash; Centro pedagáogico (CP) 4º E 7º ANO</span></h4>
+                    <span class="badge badge-expired">Prazo Encerrado (04/12/2026)</span>
+                  </div>
+                  <div class="subcard-body">
+                    
+                            <div class="section-box expired-box" data-deadline="2026-12-04">
+                              <div class="section-title">📅 Prazos do Registro Acadêmico Online <span class="inline-expired-tag">Prazo encerrado</span></div>
+                              <p class="reg-text">do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026</p>
+                            </div>
+                            
+                            <div class="section-box">
+                              <div class="section-title">🗓️ Cronograma / Agenda</div>
+                              <table class="data-table">
+                                <thead><tr><th>Mês</th><th>Datas</th><th>Atividade</th></tr></thead>
+                                <tbody><tr class="row-expired" data-deadline="2026-12-04"><td class='col-mes'>Dezembro</td><td class='col-data'>02 a 04</td><td>Registro Acadêmico, via internet, pelos sorteados na 1ª chamada do CP/UFMG 2027 4º e 7º Anos.</td></tr><tr class="row-expired" data-deadline="2026-12-04"><td class='col-mes'>Dezembro</td><td class='col-data'>02 a 04</td><td>Procedimento de apresentação, por e-mail, dos documentos do Registro Acadêmico dos sorteados na 1ª Chamada do CP/UFMG 2027 4º e 7º Anos.</td></tr><tr class="row-expired" data-deadline="2026-12-04"><td class='col-mes'>Dezembro</td><td class='col-data'>02 a 04</td><td>Entrega do comprovante de registro para os candidatos que tiveram o seu registro acadêmico confirmado.</td></tr><tr class="row-expired" data-deadline="2026-12-09"><td class='col-mes'>Dezembro</td><td class='col-data'>09</td><td>Procedimento de Matrícula dos sorteados na 1ª Chamada do CP/UFMG 2027 4º e 7º Anos.</td></tr></tbody>
+                              </table>
+                            </div>
+                            
+                            <div class="section-box next-call-box">
+                              <div class="section-title">⏭️ Previsão da Próxima Chamada</div>
+                              <p>A eventual convocação em 2ª chamada será publicada no endereço www.ufmg.br/drca, a partir do dia 07 de dezembro de 2027.</p>
+                            </div>
+                            
+                        <div class="card-footer">
+                          <div class="action-links">
+                            <a class="btn-link" href="https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS.pdf" target="_blank">📄 Abrir PDF: Instrução para Registro (5 pág.)</a>
+                            <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/1a-chamada-15/" target="_blank">🌐 Página da Chamada</a>
+                          </div>
+                          <details class="full-text-details">
+                            <summary>Ver texto integral do PDF (Instrução para Registro)</summary>
+                            <pre class="full-text-pre">&lt;!-- Pagina 1 --&gt;
+INSTRUÇÕES PARA OS CANDIDATOS SORTEADOS QUE INGRESSARÃO NO QUARTO 
+E SÉTIMO ANOS DO ENSINO FUNDAMENTAL DO CENTRO PEDAGÓGICO da 
+Universidade Federal de Minas Gerais EM 2027 
+Conforme previsto no Edital do Processo Seletivo 2027 do Centro Pedagógico da 
+Universidade Federal de Minas Gerais, TODOS(AS) os(as) candidatos(as) classificados(a) 
+para a 1ª Chamada para ingressar na quarta e sétima série do Ensino Fundamental 
+deverão efetuar obrigatoriamente duas etapas: 
+Etapa 1: Registro Acadêmico, via internet e encaminhamento da documentação por email 
+ Efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página 
+www.ufmg.br/drca do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos 
+(horário oficial de Brasília) do dia 04 de dezembro de 2026. Lembrando que após a 
+efetivação do registro online o(a) responsável ou candidato(a) deverá gerar o 
+comprovante em PDF. 
+ Em complementação ao Registro Acadêmico online é preciso encaminhar para 
+o email documentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 
+horas e 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026 toda 
+documentação obrigatória descrita no item 1.2 relacionada a série. Instrução para 
+encaminhar email. No assunto do email é preciso colocar CP/UFMG 4º/7º ANO (1ª 
+CHAMADA) – 2027 seguido do nome completo. 
+Etapa 2: Matrícula 
+Após a realização do registro acadêmico, o estudante deverá realizar o procedimento de 
+Matrícula junto a seção de ensino do CP/UFMG no dia 09 DE DEZEMBRO DE 2026 às 
+08:00hs. As instruções para realização da matrícula serão encaminhadas por e-mail junto ao 
+comprovante de registro acadêmico. 
+Obs: É necessário receber a resposta de confirmação da matrícula pela Seção de Ensino do 
+CP/UFMG para que o procedimento de matrícula seja considerado FINALIZADO. 
+ 
+ATENÇÃO 
+ 
+Perderá o direito à vaga o candidato no qual seu representante legal ou um dos pais incorrer 
+em quaisquer das seguintes situações: 
+ 
+ Não efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na 
+página www.ufmg.br/drca do dia 02 de dezembro de 2026 até às 23 horas e 59 
+minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026. 
+ O Registro Acadêmico é um ato acadêmico obrigatório a ser realizado pelo 
+representante legal ou por um dos pais dos candidatos sorteados para ocupação da
+
+&lt;!-- Pagina 2 --&gt;
+vaga obtida no processo seletivo CP/UFMG 2027 4º e 7º Anos. Por meio do Registro 
+Acadêmico, serão fornecidos à UFMG, para cadastro, os dados pessoais do candidato. 
+ Perderá automaticamente a vaga o(a) candidato(a) que já tenha cursado ou esteja 
+cursando a série para a qual foi contemplado(a), ou seja, o 4º (quarto) ano ou o 7º 
+(sétimo) ano, conforme previsto no item 1.5. do Edital. 
+ 
+ Não enviar toda a documentação para registro para o e-mail 
+documentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas 
+e 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026. Qualquer e-
+mail enviado após essa data será desconsiderado. 
+ 
+ Não realizar a matrícula no dia 09/12/2026. 
+ 
+ Deixar de apresentar a documentação completa exigida, na forma estabelecida pela 
+UFMG. Por isso, recomenda-se que todos os documentos sejam providenciados com 
+antecedência. 
+AGENDA 
+Mês Datas Atividade 
+DEZEMBRO 
+02 a 04 
+Registro Acadêmico, via internet, pelos 
+sorteados na 1ª chamada do CP/UFMG 2027 4º 
+e 7º Anos. 
+Procedimento de apresentação, por e-mail, 
+dos documentos do Registro Acadêmico dos 
+sorteados na 1ª Chamada do CP/UFMG 2027 
+4º e 7º Anos. 
+02 a 04 
+Entrega do comprovante de registro para os 
+candidatos que tiveram o seu registro 
+acadêmico confirmado. 
+09 
+Procedimento de Matrícula dos sorteados na 
+1ª Chamada do CP/UFMG 2027 4º e 7º Anos.
+
+&lt;!-- Pagina 3 --&gt;
+Os procedimentos para o Registro Acadêmico e a Matrícula obedecerão às seguintes normas: 
+ 
+ 
+1. REGISTRO ACADÊMICO 
+ 
+ 
+Para realiza-lo, o representante legal ou um dos pais do candidato deverá seguir os 
+seguintes procedimentos: 
+ 
+1.1 Efetuar obrigatoriamente o Registro Acadêmico, via internet, exclusivamente na 
+página www.ufmg.br/drca, do dia 02 de dezembro de 2026 até às 23 horas e 59 
+minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026. Para acessar o 
+Registro Acadêmico, via internet, deve-se utilizar o número de inscrição e a senha 
+usados no Processo seletivo CP/UFMG 2027 4º e 7º Anos. 
+ 
+1.2 Encaminhar a documentação listada abaixo para o e-mail 
+documentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas 
+e 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026: 
+ 
+ Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG; 
+ Uma fotografias 3x4 recentes (digitalizada), tiradas há menos de um ano; 
+ CPF do candidato; 
+ Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal. 
+ 
+ Documentação específica: 
+ Para os candidatos do QUARTO ano: 
+ 
+ Certidão de Nascimento ou Documento de Identidade do candidato. 
+ Histórico Escolar que comprove ter o(a) candidato(a) concluído o terceiro ano do 
+Ensino Fundamental em 2026. Excepcionalmente, caso o Histórico Escolar ainda 
+não esteja disponível, poderá ser apresentada, em caráter temporário, a 
+declaração oficial emitida pela instituição de ensino de origem, na qual conste a 
+situação escolar do(a) candidato(a), seja em curso ou concluído o terceiro ano do 
+Ensino Fundamental.
+
+&lt;!-- Pagina 4 --&gt;
+ OBSERVAÇÃO: Perderá automaticamente a vaga o(a) candidato(a) que já tenha 
+cursado ou esteja cursando a série para a qual foi contemplado(a), ou seja, o 4º 
+(quarto ano), conforme previsto no item 1.5. do Edital. 
+ 
+ Para os candidatos do SÉTIMO ano: 
+ 
+ Certidão de Nascimento ou Documento de Identidade do candidato. 
+ Histórico Escolar que comprove ter o(a) candidato(a) concluído o sexto ano do Ensino 
+Fundamental em 2026. Excepcionalmente, caso o Histórico Escolar ainda não 
+esteja disponível, poderá ser apresentada, em caráter temporário, a declaração 
+oficial emitida pela instituição de ensino de origem, na qual conste a situação 
+escolar do(a) candidato(a), seja em curso ou concluído o sexto ano do Ensino 
+Fundamental. 
+ OBSERVAÇÃO: Perderá automaticamente a vaga o(a) candidato(a) que já tenha 
+cursado ou esteja cursando a série para a qual foi contemplado(a), ou seja, o 7º 
+(sétimo ano), conforme previsto no item 1.5. do Edital. 
+ 
+ 
+2. MATRÍCULA EM ATIVIDADES ACADÊMICAS 
+ 
+2.1 A efetivação da Matrícula é o segundo ato acadêmico obrigatório a ser realizado 
+pelos ingressantes para a ocupação definitiva da vaga. 
+ 
+2.2 A Matrícula será realizada no dia 09 DE DEZEMBRO DE 2026. As instruções para 
+realização da matrícula serão encaminhadas por e-mail junto ao comprovante de 
+registro acadêmico. 
+ 
+3. O preenchimento das vagas não ocupadas será feita mediante convocação de candidatos 
+excedentes no processo seletivo, observando-se a ordem de classificação, portanto, os 
+candidatos deverão acompanhar as publicações das convocações por meio do endereço 
+eletrônico www.ufmg.br/drca. 
+ 
+4. A eventual convocação em 2ª chamada será publicada no endereço www.ufmg.br/drca, 
+a partir do dia 07 de dezembro de 2027.
+
+&lt;!-- Pagina 5 --&gt;
+5. Os pais ou representante legal dos estudantes são responsáveis pela atualização de seus 
+dados pessoais no DRCA. O contato poderá ser feito pelo endereço eletrônico 
+duvidaregistro@drca.ufmg.br. 
+ 
+6. Para todos os efeitos, ficam as presentes instruções incorporadas ao Edital do processo 
+seletivo.</pre>
+                          </details>
+                        </div>
+                        
+                  </div>
+                </div>
+                
+                </div>
+              </div>
+            </article>
+            
+            <article class="chamada-card card-expired" data-cat="ebap" data-processo="ebap-centro-pedagogico-cp-1o-ano" data-proc-name="Centro Pedagógico (CP) 1º ANO" data-statuses="encerrado">
+              <div class="chamada-header">
+                <div>
+                  <div class="eyebrow-row"><span class="cat-tag cat-ebap">EBAP</span><span class="proc-eyebrow">Educação Básica (EBAP)</span></div>
+                  <h3>Centro Pedagógico (CP) 1º ANO</h3>
+                </div>
+                <span class="badge badge-expired">1 chamada &bull; Prazo Encerrado</span>
+              </div>
+              <div class="chamada-body">
+                
+        <div class="section-box docs-fixed-box">
+          <div class="section-title">📎 Documentos Obrigatórios <span class="fixed-hint">(fixos para todas as chamadas)</span></div>
+          <ul class='doc-list'><li>Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;</li><li>Certidão de Nascimento ou Documento de Identidade do candidato comprovando o nascimento entre 1º de abril de 2020 e 31 de março de 2021;</li><li>CPF do candidato;</li><li>Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal.</li><li>Uma fotografias 3x4(digitalizada) recente, tiradas há menos de um ano.</li></ul>
+        </div>
+        
+                <div class="chamadas-list">
+                  
+                <div class="chamada-subcard subcard-expired" data-substatus="encerrado" data-chamada-name="1ª Chamada" data-deadline="2026-12-04" data-deadline-br="04/12/2026">
+                  <div class="subcard-header">
+                    <h4>1ª Chamada <span class="subcard-proc-name">&mdash; Centro Pedagógico (CP) 1º ANO</span></h4>
+                    <span class="badge badge-expired">Prazo Encerrado (04/12/2026)</span>
+                  </div>
+                  <div class="subcard-body">
+                    
+                            <div class="section-box expired-box" data-deadline="2026-12-04">
+                              <div class="section-title">📅 Prazos do Registro Acadêmico Online <span class="inline-expired-tag">Prazo encerrado</span></div>
+                              <p class="reg-text">do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026</p>
+                            </div>
+                            
+                            <div class="section-box">
+                              <div class="section-title">🗓️ Cronograma / Agenda</div>
+                              <table class="data-table">
+                                <thead><tr><th>Mês</th><th>Datas</th><th>Atividade</th></tr></thead>
+                                <tbody><tr class="row-expired" data-deadline="2026-12-04"><td class='col-mes'>Dezembro</td><td class='col-data'>02 A 04</td><td>Registro Acadêmico, via internet, pelos sorteados na 1ª chamada do CP/UFMG 2027.</td></tr><tr class="row-expired" data-deadline="2026-12-04"><td class='col-mes'>Dezembro</td><td class='col-data'>02 A 04</td><td>Procedimento de apresentação, por e-mail, dos documentos do Registro Acadêmico dos sorteados na 1ª Chamada do CP/UFMG 2026.</td></tr><tr class="row-expired" data-deadline="2026-12-10"><td class='col-mes'>Dezembro</td><td class='col-data'>10</td><td>Procedimento presencial de verificação e validação da condição de deficiência, de acordo com a escala de atendimento.</td></tr><tr class="row-expired" data-deadline="2026-12-10"><td class='col-mes'>Dezembro</td><td class='col-data'>10</td><td>Entrega do comprovante de registro para os candidatos que tiveram o seu registro acadêmico confirmado.</td></tr></tbody>
+                              </table>
+                            </div>
+                            
+                            <div class="section-box next-call-box">
+                              <div class="section-title">⏭️ Previsão da Próxima Chamada</div>
+                              <p>A eventual convocação em 2ª chamada será publicada no endereço www.ufmg.br/drca, a partir do dia 07 de dezembro de 2026.</p>
+                            </div>
+                            
+                        <div class="card-footer">
+                          <div class="action-links">
+                            <a class="btn-link" href="https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO.pdf" target="_blank">📄 Abrir PDF: Instrução para Registro (Disponível) (4 pág.)</a>
+                            <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/1a-chamada-14/" target="_blank">🌐 Página da Chamada</a>
+                          </div>
+                          <details class="full-text-details">
+                            <summary>Ver texto integral do PDF (Instrução para Registro (Disponível))</summary>
+                            <pre class="full-text-pre">&lt;!-- Pagina 1 --&gt;
+INSTRUÇÕES PARA OS CANDIDATOS SORTEADOS COM INGRESSO NO PRIMEIRO ANO 
+DO ENSINO FUNDAMENTAL DO CENTRO PEDAGÓGICO EM 2027 
+ 
+Conforme previsto no Edital do Processo Seletivo 2027 do Centro Pedagógico da Universidade 
+Federal de Minas Gerais, TODOS(AS) os(as) candidatos(as) classificados(a) para a 1ª Chamada 
+para ingressar na quarta e sétima série do Ensino Fundamental deverão efetuar obrigatoriamente 
+as etapas 1 e 2. A etapa 3 são para os candidatos(as) que irão submeter Banca de Verificação e 
+Validação para comprovação da condição de deficiência. 
+Etapa 1: Registro Acadêmico, via internet e encaminhamento da documentação por email 
+ Efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página 
+www.ufmg.br/drca do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário 
+oficial de Brasília) do dia 04 de dezembro de 2026. Lembrando que após a efetivação do 
+registro online o(a) responsável ou candidato(a) deverá gerar o comprovante em PDF. 
+ Em complementação ao Registro Acadêmico online é preciso encaminhar para o 
+email documentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas e 
+59 minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026 toda documentação 
+obrigatória descrita no item 1.2 relacionada a série. Instrução para encaminhar email. No 
+assunto do email é preciso colocar CP/UFMG 1º ANO (1ª CHAMADA) – 2027 seguido do 
+nome completo. 
+ 
+Etapa 2: Matrícula 
+Após a realização do registro acadêmico, o estudante deverá realizar o procedimento de Matrícula 
+junto a seção de ensino do CP/UFMG no dia 11 de dezembro de 2026. As instruções para 
+realização da matrícula serão encaminhadas por e-mail junto ao comprovante de registro 
+acadêmico. 
+Obs: É necessário receber a resposta de confirmação da matrícula pela Seção de Ensino do 
+CP/UFMG para que o procedimento de matrícula seja considerado FINALIZADO. 
+ 
+Etapa 3: Banca de Verificação e Validação para comprovação da condição de deficiência 
+(Somente para os candidatos PCD) conforme escala divulgado no site www.ufmg.br/drca. 
+ 
+ 
+ATENÇÃO: 
+ 
+ O candidato que optou por concorrer a vaga reservada à pessoa com deficiência, deverá 
+apresentar relatório original do seu médico conforme descrito no item 5 do ANEXO III do
+
+&lt;!-- Pagina 2 --&gt;
+Edital do processo seletivo 2027 do Centro Pedagógico da Universidade Federal de Minas 
+Gerais (CP/UFMG) e submeter-se à análise e entrevista por Banca de Verificação e 
+Validação para comprovação da condição de deficiência, de acordo com a escala de 
+atendimento, acompanhado de um dos pais ou do representante legal. 
+ 
+ 
+Perderá o direito à vaga o candidato no qual seu representante legal ou um dos pais incorrer em 
+quaisquer das seguintes situações: 
+ 
+ Não efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página 
+www.ufmg.br/drca do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário 
+oficial de Brasília) do dia 04 de dezembro de 2026. 
+ Não enviar toda a documentação para registro para o e-mail 
+documentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas e 59 
+minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026. Qualquer e-mail 
+enviado após essa data será desconsiderado. 
+ 
+ Não realizar a matrícula na data estabelecida. 
+ 
+ Deixar de apresentar a documentação completa exigida, na forma estabelecida pela UFMG. 
+Por isso, recomenda-se que todos os documentos sejam providenciados com antecedência. 
+ 
+ 
+AGENDA 
+Mês Datas Atividade 
+ 
+ 
+ 
+DEZEMBRO 
+ 
+ 
+ 
+02 A 04 
+Registro Acadêmico, via internet, pelos 
+sorteados na 1ª chamada do CP/UFMG 
+2027. 
+02 A 04 
+Procedimento de apresentação, por e-
+mail, dos documentos do Registro 
+Acadêmico dos sorteados na 1ª Chamada 
+do CP/UFMG 2026.
+
+&lt;!-- Pagina 3 --&gt;
+Mês Datas Atividade 
+ 
+ 
+ 
+DEZEMBRO 
+10 
+Procedimento presencial de verificação e 
+validação da condição de deficiência, de 
+acordo com a escala de atendimento. 
+ 
+10 
+Entrega do comprovante de registro para 
+os candidatos que tiveram o seu registro 
+acadêmico confirmado. 
+ 
+Os procedimentos para o Registro Acadêmico e a Matrícula obedecerão às seguintes normas: 
+ 
+ 
+1. REGISTRO ACADÊMICO 
+ 
+O Registro Acadêmico é um ato acadêmico obrigatório a ser realizado pelo representante legal 
+ou por um dos pais dos candidatos sorteados para ocupação da vaga obtida no processo 
+seletivo CP/UFMG 2027. Por meio do Registro Acadêmico, serão fornecidos à UFMG, para 
+cadastro, os dados pessoais do candidato. 
+ 
+Para realizá-lo, o representante legal ou um dos pais do candidato deverá seguir os seguintes 
+procedimentos: 
+ 
+1.1 Efetuar obrigatoriamente o Registro Acadêmico, via internet, exclusivamente na página 
+www.ufmg.br/drca, do dia 02 de dezembro de 2026 até às 23 horas e 59 minutos (horário 
+oficial de Brasília) do dia 04 de dezembro de 2026. Para acessar o Registro Acadêmico, 
+via internet, deve-se utilizar o número de inscrição e a senha usados no Processo seletivo 
+CP/UFMG 2024. 
+ 
+1.2 Encaminhar a documentação listada abaixo para o e-mail 
+documentosebap@drca.ufmg.br do dia 02 de dezembro de 2026 até às 23 horas e 59 
+minutos (horário oficial de Brasília) do dia 04 de dezembro de 2026: 
+ 
+a) Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;
+
+&lt;!-- Pagina 4 --&gt;
+b) Certidão de Nascimento ou Documento de Identidade do candidato comprovando o 
+nascimento entre 1º de abril de 2020 e 31 de março de 2021; 
+c) CPF do candidato; 
+d) Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal. 
+e) Uma fotografias 3x4(digitalizada) recente, tiradas há menos de um ano. 
+ 
+2. MATRÍCULA EM ATIVIDADES ACADÊMICAS 
+ 
+2.1 A efetivação da Matrícula é o segundo ato acadêmico obrigatório a ser realizado pelos 
+ingressantes para a ocupação definitiva da vaga. 
+ 
+2.2 A matrícula será realizada na SEÇÃO DE ENSINO do Centro Pedagógico no dia 
+11/12/2026 às 08:00 para os candidatos de Ampla concorrência e Reserva de vagas. 
+As instruções para realização da matrícula serão encaminhadas por e-mail junto ao 
+comprovante de registro acadêmico. 
+ 
+3. O preenchimento das vagas não ocupadas será feita mediante convocação de candidatos 
+excedentes no processo seletivo, observando-se a ordem de classificação, portanto, os 
+candidatos deverão acompanhar as publicações das convocações por meio do endereço 
+eletrônico www.ufmg.br/drca. 
+ 
+4. A eventual convocação em 2ª chamada será publicada no endereço www.ufmg.br/drca, a 
+partir do dia 07 de de dezembro de 2026. 
+ 
+5. Os pais ou representante legal dos estudantes são responsáveis pela atualização de seus 
+dados pessoais no DRCA. O contato poderá ser feito pelo endereço eletrônico 
+duvidaregistro@drca.ufmg.br. 
+ 
+6. Para todos os efeitos, ficam as presentes instruções incorporadas ao Edital do processo 
+seletivo.</pre>
+                          </details>
+                        </div>
+                        
+                  </div>
+                </div>
+                
+                </div>
+              </div>
+            </article>
+            
+            <article class="chamada-card" data-cat="ebap" data-processo="ebap-colegio-tecnico-coltec-integral" data-proc-name="Colégio Técnico (Coltec) – Integral" data-statuses="previsao">
+              <div class="chamada-header">
+                <div>
+                  <div class="eyebrow-row"><span class="cat-tag cat-ebap">EBAP</span><span class="proc-eyebrow">Educação Básica (EBAP)</span></div>
+                  <h3>Colégio Técnico (Coltec) – Integral</h3>
+                </div>
+                <span class="badge badge-wait">1 chamada &bull; Aguardando publicação</span>
+              </div>
+              <div class="chamada-body">
+                
+                <div class="chamadas-list">
+                  
+                <div class="chamada-subcard subcard-wait" data-substatus="previsao" data-chamada-name="1ª Chamada" data-aviso="A PARTIR DO DIA 08/01/2027">
+                  <div class="subcard-header">
+                    <h4>1ª Chamada <span class="subcard-proc-name">&mdash; Colégio Técnico (Coltec) – Integral</span></h4>
+                    <span class="badge badge-wait">A PARTIR DO DIA 08/01/2027</span>
+                  </div>
+                  <div class="subcard-body">
+                    
+                        <div class="section-box">
+                          <div class="section-title">⏳ Previsões de Publicação na Página</div>
+                          <table class="data-table">
+                            <thead><tr><th>Tópico</th><th>Previsão de Publicação</th><th>Link</th></tr></thead>
+                            <tbody><tr><td>Instrução para Registro</td><td><span class='date-chip'>A PARTIR DO DIA 08/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Relação dos(a) Convocados/Classificados(as)</td><td><span class='date-chip'>A PARTIR DO DIA 08/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Escala de Atendimento Presencial (Heteroidentificação)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Escala de Atendimento Presencial (PCD)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Registro online (Clique aqui)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><a href="https://sistemas.ufmg.br/registroebap/" target="_blank">Acessar</a></td></tr></tbody>
+                          </table>
+                        </div>
+                        
+                    <div class="card-footer">
+                      <div class="action-links">
+                        <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/1a-chamada-16/" target="_blank">🌐 Abrir Página</a>
+                      </div>
+                    </div>
+                    
+                  </div>
+                </div>
+                
+                </div>
+              </div>
+            </article>
+            
+            <article class="chamada-card" data-cat="ebap" data-processo="ebap-colegio-tecnico-coltec-subsequente" data-proc-name="Colégio Técnico (Coltec) – Subsequente" data-statuses="previsao">
+              <div class="chamada-header">
+                <div>
+                  <div class="eyebrow-row"><span class="cat-tag cat-ebap">EBAP</span><span class="proc-eyebrow">Educação Básica (EBAP)</span></div>
+                  <h3>Colégio Técnico (Coltec) – Subsequente</h3>
+                </div>
+                <span class="badge badge-wait">1 chamada &bull; Aguardando publicação</span>
+              </div>
+              <div class="chamada-body">
+                
+                <div class="chamadas-list">
+                  
+                <div class="chamada-subcard subcard-wait" data-substatus="previsao" data-chamada-name="1ª Chamada" data-aviso="A PARTIR DO DIA 08/01/2027">
+                  <div class="subcard-header">
+                    <h4>1ª Chamada <span class="subcard-proc-name">&mdash; Colégio Técnico (Coltec) – Subsequente</span></h4>
+                    <span class="badge badge-wait">A PARTIR DO DIA 08/01/2027</span>
+                  </div>
+                  <div class="subcard-body">
+                    
+                        <div class="section-box">
+                          <div class="section-title">⏳ Previsões de Publicação na Página</div>
+                          <table class="data-table">
+                            <thead><tr><th>Tópico</th><th>Previsão de Publicação</th><th>Link</th></tr></thead>
+                            <tbody><tr><td>Instrução para Registro</td><td><span class='date-chip'>A PARTIR DO DIA 08/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Relação dos(a) Convocados/Classificados(as)</td><td><span class='date-chip'>A PARTIR DO DIA 08/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Escala de Atendimento Presencial (Heteroidentificação)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Escala de Atendimento Presencial (PCD)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Registro online (Clique aqui)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><a href="https://sistemas.ufmg.br/registroebap/" target="_blank">Acessar</a></td></tr></tbody>
+                          </table>
+                        </div>
+                        
+                    <div class="card-footer">
+                      <div class="action-links">
+                        <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/1a-chamada-17/" target="_blank">🌐 Abrir Página</a>
+                      </div>
+                    </div>
+                    
+                  </div>
+                </div>
+                
+                </div>
+              </div>
+            </article>
+            
+            <article class="chamada-card" data-cat="ebap" data-processo="ebap-teatro-universitario-tu" data-proc-name="Teatro Universitário (TU)" data-statuses="previsao">
+              <div class="chamada-header">
+                <div>
+                  <div class="eyebrow-row"><span class="cat-tag cat-ebap">EBAP</span><span class="proc-eyebrow">Educação Básica (EBAP)</span></div>
+                  <h3>Teatro Universitário (TU)</h3>
+                </div>
+                <span class="badge badge-wait">1 chamada &bull; Aguardando publicação</span>
+              </div>
+              <div class="chamada-body">
+                
+                <div class="chamadas-list">
+                  
+                <div class="chamada-subcard subcard-wait" data-substatus="previsao" data-chamada-name="1ª Chamada" data-aviso="A PARTIR DO DIA 08/01/2027">
+                  <div class="subcard-header">
+                    <h4>1ª Chamada <span class="subcard-proc-name">&mdash; Teatro Universitário (TU)</span></h4>
+                    <span class="badge badge-wait">A PARTIR DO DIA 08/01/2027</span>
+                  </div>
+                  <div class="subcard-body">
+                    
+                        <div class="section-box">
+                          <div class="section-title">⏳ Previsões de Publicação na Página</div>
+                          <table class="data-table">
+                            <thead><tr><th>Tópico</th><th>Previsão de Publicação</th><th>Link</th></tr></thead>
+                            <tbody><tr><td>Instrução para Registro</td><td><span class='date-chip'>A PARTIR DO DIA 08/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Relação dos(a) Convocados/Classificados(as)</td><td><span class='date-chip'>A PARTIR DO DIA 08/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Escala de Atendimento Presencial (Heteroidentificação)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Escala de Atendimento Presencial (PCD)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><span class="muted">Inacessível (aguardando)</span></td></tr><tr><td>Registro online (Clique aqui)</td><td><span class='date-chip'>A PARTIR DO DIA 14/01/2027</span></td><td><a href="https://sistemas.ufmg.br/registroebap/" target="_blank">Acessar</a></td></tr></tbody>
+                          </table>
+                        </div>
+                        
+                    <div class="card-footer">
+                      <div class="action-links">
+                        <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/1a-chamada-18/" target="_blank">🌐 Abrir Página</a>
+                      </div>
+                    </div>
+                    
+                  </div>
+                </div>
+                
+                </div>
+              </div>
+            </article>
+            </div>
+    </section>
+    <section class="cat-section" data-section-cat="graduacao">
+      <div class="cat-section-header">
+        <h2>🎓 Graduação</h2>
+        <span class="cat-section-count">13 processos seletivos</span>
+      </div>
+      <div class="cards-stack">
+            <article class="chamada-card" data-cat="graduacao" data-processo="graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-transferencia-2027" data-proc-name="Programa de Estudantes-Convênio de Graduação (PEC-G)/ TRANSFERÊNCIA – 2027" data-statuses="disponivel">
+              <div class="chamada-header">
+                <div>
+                  <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                  <h3>Programa de Estudantes-Convênio de Graduação (PEC-G)/ TRANSFERÊNCIA – 2027</h3>
+                </div>
+                <span class="badge badge-ok">1 chamada &bull; Em aberto</span>
+              </div>
+              <div class="chamada-body">
+                
+        <div class="section-box docs-fixed-box">
+          <div class="section-title">📎 Documentos Obrigatórios <span class="fixed-hint">(fixos para todas as chamadas)</span></div>
+          <ul class='doc-list'><li>CANDIDATURA</li><li>5.1.1 - Uma cópia digitalizada do Histórico Escolar da Graduação original, oficial e atualizado, expedido pela Instituição de Ensino Superior de origem, devidamente assinado pelos responsáveis e carimbado pela Instituição de Ensino Superior de origem, contendo notas, conceitos, carga horária integralizada, créditos obtidos e regime de aprovação.</li><li>5.1.2 - Uma cópia digitalizada da declaração da instituição originária informando que o(a) aluno(a) possui vínculo com PROGRAMA DE ESTUDANTES-CONVÊNIO (PEC-G).</li><li>5.1.4 - Uma cópia do Passaporte com visto temporário apropriado, quando necessário ou CRNM (Carteira de Registro Nacional Migratório) temporária válida</li><li>5.1.5 - Uma Cópia digitalizada do CPF</li><li>5.1.6 - Uma Cópia digitalizada da declaração da instituição originária informando se houve ou não mudança de curso durante a sua vinculação institucional.</li></ul>
+        </div>
+        
+                <div class="chamadas-list">
+                  
+                <div class="chamada-subcard subcard-active" data-substatus="disponivel" data-chamada-name="Instruções / Geral">
+                  <div class="subcard-header">
+                    <h4>Instruções / Geral <span class="subcard-proc-name">&mdash; Programa de Estudantes-Convênio de Graduação (PEC-G)/ TRANSFERÊNCIA – 2027</span></h4>
+                    <span class="badge badge-ok">Instrução Disponível (1 PDF)</span>
+                  </div>
+                  <div class="subcard-body">
+                    
+                        <div class="card-footer">
+                          <div class="action-links">
+                            <a class="btn-link" href="https://www.ufmg.br/drca/wp-content/uploads/2026/11/PEC-G-Transferencia-Regulamento.pdf" target="_blank">📄 Abrir PDF: Instrução para requerimento (3 pág.)</a>
+                            <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/regulamento-2027-1-2/" target="_blank">🌐 Página da Chamada</a>
+                          </div>
+                          <details class="full-text-details">
+                            <summary>Ver texto integral do PDF (Instrução para requerimento)</summary>
+                            <pre class="full-text-pre">&lt;!-- Pagina 1 --&gt;
+Regulamento de Transferência Externa de Alunos(a) do 
+PROGRAMA DE ESTUDANTES-CONVÊNIO (PEC-G) 
+ 
+I - INFORMAÇÕES PRELIMINARES 
+ 
+1.1 - Antes de fazer sua inscrição, o(a) candidato(a) deverá ler atentamente este Regulamento, 
+bem como as demais informações que forem disponibilizadas na página eletrônica do 
+Departamento de Registro e Controle Acadêmico (DRCA/UFMG) &lt; www.ufmg.br/drca&gt;. 
+1.2 - A Transferência Externa de Alunos(as) do PROGRAMA DE ESTUDANTES-CONVÊNIO – (PEC- 
+G) é destinada ao(à) aluno(a) que, oriundo(a) de outra Instituição de Ensino 
+Superior Nacional, deseja ingressar em curso de Graduação da UFMG sem que haja 
+correspondência entre os cursos. 
+1.3 - A UFMG só confirmará o registro acadêmico do(a) candidato(a) de transferência que 
+comprovar estar vinculado à Instituição de Ensino Superior pelo PROGRAMA DE ESTUDANTES-
+CONVÊNIO (PEC-G) a pelo menos um SEMESTRE. 
+ 
+II - DAS CONDIÇÕES DE PARTICIPAÇÃO 
+ 
+2.1 - Existência de vagas para o curso pretendido. 
+2.2 - Ser estudante-convênio do PEC-G regularmente matriculado e ter concluído o primeiro 
+SEMESTRE de estudos no curso de origem. 
+2.3 - Não ter qualquer pendência nos termos da legislação vigente sobre o PEC-G. 
+2.4 - Estudantes beneficiários de bolsa de estudos ou auxílio financeiro de Governo estrangeiro 
+devem apresentar a anuência, por parte da instituição concedente, quanto à transferência para 
+a UFMG. 
+2.5 - Não ter sido transferido ou realizado mudança de curso ao longo de seu percurso 
+acadêmico no Brasil salvo em casos excepcionais devidamente justificados e autorizados pela 
+IES, pelo Ministério da Educação e pelo Ministério das Relações Exteriores. 
+ 
+III - DO QUANTITATIVO DE CURSOS E VAGAS PARA TRANSFERÊNCIA EXTERNA DE ALUNOS(A) 
+DO PROGRAMA DE ESTUDANTES-CONVÊNIO (PEC-G) 2027/1 
+ 
+3.1 - Para este Regulamento, estão disponíveis (A PARTIR DO DIA 15/02/20027) vagas em 
+Cursos de Graduação, conforme quadro abaixo, a serem distribuídas mediante seleção realizada 
+pela UFMG. 
+ 
+3.2 - O quadro de vagas poderá ser atualizado dentro do período de inscrição descrito no item 
+4.1. 
+ 
+3.3 QUADRO DE VAGAS COM ENTRADA EXCLUSIVA PARA O 1º SEMESTRE DE 2027: ( A 
+PARTIR DO DIA 15/02/2027) 
+ 
+ 
+* Após cumprir as exigências mínimas de integralização na condição de estudante, o(a) 
+aluno(a) de escolher um dos cursos vinculados à ABI para obter grau, sem restrição do número 
+de vagas para acesso a esse curso. Para maiores esclarecimentos à respeito, o(a) aluno(a) e ou 
+candidato(a) deve entrar em contato com o colegiado do curso. Acesso aqui para obter os 
+contatos dos referidos colegiados. 
+ 
+IV - DAS INSCRIÇÕES 
+ 
+4.1 - Período: de 15/02/2027 a 17/02/2027. 
+4.2 - Após o período de inscrição não serão aceitos novos pedidos.
+
+&lt;!-- Pagina 2 --&gt;
+4.3 - Forma de inscrição: Envio de e-mail para o endereço dra@drca.ufmg.br, contendo em 
+anexo: arquivo ÚNICO em formato PDF de boa qualidade a documentação listada no item V 
+deste regulamento conjuntamente com formulário de inscrição (CLIQUE AQUI PARA TER ACESSO 
+AO FORMULÁRIO). 
+ 
+V - DA DOCUMENTAÇÃO 
+ 
+5.1- DOCUMENTAÇÃO A SER PROVIDENCIADA PELO(A) CANDIDATO(A) PARA ANÁLISE DA 
+CANDIDATURA 
+5.1.1 - Uma cópia digitalizada do Histórico Escolar da Graduação original, oficial e atualizado, 
+expedido pela Instituição de Ensino Superior de origem, devidamente assinado pelos 
+responsáveis e carimbado pela Instituição de Ensino Superior de origem, contendo notas, 
+conceitos, carga horária integralizada, créditos obtidos e regime de aprovação. 
+5.1.2 - Uma cópia digitalizada da declaração da instituição originária informando que o(a) 
+aluno(a) possui vínculo com PROGRAMA DE ESTUDANTES-CONVÊNIO (PEC-G). 
+ 
+5.1.4- Uma cópia do Passaporte com visto temporário apropriado, quando necessário ou CRNM 
+(Carteira de Registro Nacional Migratório) temporária válida 
+ 
+5.1.5 - Uma Cópia digitalizada do CPF 
+ 
+5.1.6 - Uma Cópia digitalizada da declaração da instituição originária informando se houve ou 
+não mudança de curso durante a sua vinculação institucional. 
+ 
+OBSERVAÇÃO: 
+O DRCA poderá pedir novos documentos caso haja necessidade. O(a) candidato(a) será 
+comunicado(a) previamente para entrega do mesmo. 
+ 
+VI – DOS CRITÉRIOS DE SELEÇÃO E CLASSIFICAÇÃO 
+ 
+6.1 - Os (as) candidatos(as) que entregarem toda a documentação exigida no item 5.1 e que 
+atendam às condições de participação expressos no item II deste Regulamento, terão sua 
+documentação e condição analisada pelo DRCA. 
+6.2 - Em caso de empate na classificação para a ocupação de uma mesma vaga, terá prioridade 
+o(a) candidato(a) que apresentar o maior tempo cursado no curso de origem, deduzido o 
+período de trancamento, e, persistindo o empate, a média de aproveitamento do curso de 
+origem. 
+VII – DO RESULTADO 
+7.1 - O Resultado será divulgado por meio da publicação de lista de selecionados(a) na página 
+do DRCA/UFMG: https://www2.ufmg.br/drca até o dia 03/03/2027. 
+VIII - DO REGISTRO ACADÊMICO E DA MATRÍCULA EM ATIVIDADES CURRICULARES 
+8.3 – Os(as) participantes que tiverem seu pedido de Transferência homologados receberão 
+orientação por email para efetuar o Registro Acadêmico Online a partir da data de divulgação 
+do resultado conforme item VII. 
+8.4 - A efetivação da Matrícula é um ato acadêmico também obrigatório a ser realizado pelos(as) 
+candidatos(as) classificados(as), para a ocupação da vaga. Para realizá-la, os(as) candidatos(as) 
+classificados(as), que ingressarão no 1º período de 2027, deverão entrar em contato com o 
+Colegiado do Curso, para o qual foi classificado(a), no dia 03 de Março de 2027, apresentando 
+o comprovante de Registro Acadêmico expedido pelo DRCA. 
+IX - DO APROVEITAMENTO DE ESTUDOS 
+8.5 - Os(As) candidatos(as) interessados(as) em dispensa de disciplina(s), aproveitando-se de 
+estudos realizados anteriormente em Instituição de Ensino Superior deverão protocolizar os
+
+&lt;!-- Pagina 3 --&gt;
+requerimentos, nos Colegiados dos Cursos, para os quais foram classificados(as), a partir do 
+dia 03 de Março de 2027, apresentando o Histórico Escolar Oficial, contendo notas, conceitos, 
+carga horária, regime de aprovação e os programas das disciplinas cursadas com 
+aproveitamento, com indicação de carga horário de cada uma delas, fornecidos pela Instituição 
+de Origem. 
+X – DO ACESSO AOS SISTEMAS DA UFMG 
+10.1 - O minhaUFMG é um sistema que integra professores, alunos e funcionários num mesmo 
+ambiente virtual. Cada estudante possui uma conta individual que lhe permitirá o acesso a várias 
+aplicações e sistemas de forma integrada, como e-mail @ufmg, UFMG Virtual - Moodle (usada 
+como apoio on-line às atividades acadêmicas), diário de classe, notícias, entre outros. Para 
+realizar seu cadastro acesse a página https://www.ufmg.br/viverufmg/primeiros-
+passos/acessos-aos-sistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ ACESSOS AOS 
+SISTEMAS UFMG 
+10.2 - O cadastro somente poderá ser realizado após o recebimento, via email, do 
+comprovante de registro dos candidatos homologados. 
+ 
+XI - DA EMISSÃO DA CARTEIRINHA DE ESTUDANTE 
+11.1 - A Pró-reitoria de Administração (PRA) emite a carteira de identificação estudantil. Com 
+ela o usuário poderá ter acesso a diversos serviços na Universidade, 
+como bibliotecas, restaurantes universitários, Centro Esportivo Universitário (CEU) e a entrada 
+em alguns prédios dos campi. Para emitir a carteira de identificação estudantil acesse a página 
+https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-sistemas/ e clique no menu 
+“MEUS PRIMEIROS PASSOS’’ E “CARTEIRINHA DA UFMG”. 
+XII - DISPOSIÇÕES FINAIS 
+12.1 - Os documentos enviados ou entregues para a inscrição que estiverem ilegíveis e 
+encaminhados fora do prazo, serão desconsiderados para a análise da candidatura. 
+12.2 - A falta de quaisquer documentos solicitados no item 5.1 implica a não homologação da 
+candidatura. 
+12.3 - O(a) candidato(a) que tiver seu pedido de transferência homologado deverá apresentar 
+uma cópia digitalizada da declaração de desligamento da instituição de origem a ser 
+encaminhada para o email dra@drca.ufmg.br</pre>
+                          </details>
+                        </div>
+                        
+                        <div class="section-box">
+                          <div class="section-title">⏳ Outros Tópicos com Previsão de Publicação</div>
+                          <table class="data-table">
+                            <thead><tr><th>Tópico</th><th>Previsão</th><th>Link</th></tr></thead>
+                            <tbody><tr><td>Quadro de vagas e Inscrição (</td><td><span class='date-chip'>A PARTIR DO DIA 15/02/2027)</span></td><td><span class="muted">Inacessível</span></td></tr></tbody>
+                          </table>
+                        </div>
+                        
+                  </div>
+                </div>
+                
+                </div>
+              </div>
+            </article>
+            
+            <article class="chamada-card" data-cat="graduacao" data-processo="graduacao-programa-de-estudantes-convenio-de-graduacao-pec-g-regular-2027" data-proc-name="Programa de Estudantes-Convênio de Graduação (PEC-G)/REGULAR – 2027" data-statuses="disponivel">
+              <div class="chamada-header">
+                <div>
+                  <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                  <h3>Programa de Estudantes-Convênio de Graduação (PEC-G)/REGULAR – 2027</h3>
+                </div>
+                <span class="badge badge-ok">1 chamada &bull; Em aberto</span>
+              </div>
+              <div class="chamada-body">
+                
+        <div class="section-box docs-fixed-box">
+          <div class="section-title">📎 Documentos Obrigatórios <span class="fixed-hint">(fixos para todas as chamadas)</span></div>
+          <ul class='doc-list'><li>Carta(s) de Apresentação para graduação (PEC-G) emitida(s) pela embaixada ou consulado do Brasil (Acesse aqui o modelo).</li><li>Certidão de Nascimento ou de Casamento, devidamente apostilados (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizados (em caso de país não signatário da Convenção da Apostila).</li><li>Histórico escolar e certificado de conclusão do ensino médio ou equivalente, devidamente apostilados (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizados (em caso de país não signatário da Convenção da Apostila).</li><li>Termo de Compromisso para Matrícula, com data de emissão inferior a três meses da data da matrícula na IES (Acesse aqui o modelo).</li><li>Termo(s) de Responsabilidade Financeira (TRF), com data de emissão inferior a três meses da data da matrícula na IES, devidamente apostiladas (em caso de país signatário da Convenção da Convenção da Apostila de Haia) ou legalizadas (em caso de país não signatário da Convenção da Apostila). Acesse aqui os modelos: TRF Pessoa Física (familiar, amigo, tutor etc.) ou TRF Pessoa J urídica (órgão governamental, organização internacional, empresa etc.)</li><li>Cópia de documento de identificação oficial, com foto e assinatura, do(s) signatário(s) do(s) Termo(s) de Responsabilidade Financeira;</li><li>Comprovante(s) de renda líquida mensal atualizado(s) do(s) responsável(is) financeiro(s) do(a) estudante, exceto no caso de estudante financiado(a) por pessoa jurídica de direito público.</li><li>Atestado de saúde física e mental, com data de emissão inferior a três meses da data da matrícula na IES.</li><li>Inscrição no Cadastro de Pessoas Físicas (CPF). Acesse aqui para informações de como se inscrever no Cadastro de Pessoas Físicas: https://www.gov.br/receitafederal/pt-br/assuntos/meu-cpf</li><li>Passaporte com visto temporário apropriado, quando necessário, ou, em caso de estudante que tenha cursado o PEC-PLE, CRNM (Carteira de Registro Nacional Migratório) temporária válida</li><li>1 foto tamanho 3x4 cm.</li><li>Para selecionados somente para o PEC-G que não tenham cursado, ao longo de todo o ensino médio, disciplina de língua portuguesa como idioma oficial: certificado do Celpe-Bras ou certificado de nível Intermediário em curso de português do Instituto Guimarães Rosa (IGR). O candidato que tenha cursado, ao longo de todo o nível equivalente ao ensino médio, disciplina de língua portuguesa como idioma oficial, que não possua o certificado do Celpe-Bras ou de nível intermediário em curso de português ministrado por unidade local da rede do Instituto Guimarães Rosa (IGR) deverá possuir média global na disciplina de língua portuguesa do ensino secundário igual ou superior a 65% (sessenta e cinco por cento)</li></ul>
+        </div>
+        
+                <div class="chamadas-list">
+                  
+                <div class="chamada-subcard subcard-active" data-substatus="disponivel" data-chamada-name="Instruções / Geral" data-deadline="2027-07-27" data-deadline-br="27/07/2027">
+                  <div class="subcard-header">
+                    <h4>Instruções / Geral <span class="subcard-proc-name">&mdash; Programa de Estudantes-Convênio de Graduação (PEC-G)/REGULAR – 2027</span></h4>
+                    <span class="badge badge-ok">Registro até 27/07/2027</span>
+                  </div>
+                  <div class="subcard-body">
+                    <div class="pdf-subdivider">📄 Documento 1: Instruções para Registro e Matrícula/Edital de 2026</div>
+                            <div class="section-box">
+                              <div class="section-title">🗓️ Cronograma / Agenda</div>
+                              <table class="data-table">
+                                <thead><tr><th>Data</th><th>Atividade</th></tr></thead>
+                                <tbody><tr class="row-expired" data-deadline="2026-02-23"><td class='col-data-wide'>05/01/2026 a 23/02/2026</td><td>Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2026/1</td></tr><tr class="row-expired" data-deadline="2026-02-23"><td class='col-data-wide'>05/01/2026 a 23/02/2026</td><td>Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2026/1</td></tr><tr class="row-expired" data-deadline="2026-02-27"><td class='col-data-wide'>27/02/2026</td><td>Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2026/1</td></tr><tr class="row-expired" data-deadline="2026-07-29"><td class='col-data-wide'>06/07/2026 a 29/07/2026</td><td>Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2026/2</td></tr><tr class="row-expired" data-deadline="2026-07-29"><td class='col-data-wide'>06/07/2026 a 29/07/2026</td><td>Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2026/2</td></tr><tr class="row-expired" data-deadline="2026-07-31"><td class='col-data-wide'>31/07/2026</td><td>Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2026/2</td></tr><tr data-deadline="2027-02-23"><td class='col-data-wide'>05/01/2027 a 23/02/2027</td><td>Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2027/1</td></tr><tr data-deadline="2027-02-23"><td class='col-data-wide'>05/01/2027 a 23/02/2027</td><td>Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2027/1</td></tr><tr data-deadline="2027-02-25"><td class='col-data-wide'>25/02/2027</td><td>Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2027/1</td></tr></tbody>
+                              </table>
+                            </div>
+                            
+                        <div class="card-footer">
+                          <div class="action-links">
+                            <a class="btn-link" href="https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCAO2.pdf" target="_blank">📄 Abrir PDF: Instruções para Registro e Matrícula/Edital de 2026 (4 pág.)</a>
+                            <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/regulamentos-2/" target="_blank">🌐 Página da Chamada</a>
+                          </div>
+                          <details class="full-text-details">
+                            <summary>Ver texto integral do PDF (Instruções para Registro e Matrícula/Edital de 2026)</summary>
+                            <pre class="full-text-pre">&lt;!-- Pagina 1 --&gt;
+Instruções para Registro Acadêmico de Candidatos(as) do PROGRAMA DE 
+ESTUDANTES-CONVÊNIO – (PEC-G) EDITAL 2026 
+ 
+1. REGISTRO ACADÊMICO 
+O Registro Acadêmico é um ato acadêmico obrigatório a ser realizado pelos 
+candidatos classificados para a ocupação da vaga que envolvem duas etapas 
+para os(as) classificados do PEC-G. Estas etapas se dividem na Apresentação 
+obrigatória de documentos e Realização de Registro Online conforme itens 1.1. 
+e 1.2. desta instrução. Por meio do Registro Acadêmico, o candidato classificado 
+fornece à UFMG, para cadastro, seus dados pessoais e acadêmicos, entre 
+outros. 
+ 1.1. APRESENTAÇÃO OBRIGATÓRIA DE DOCUMENTOS 
+ 
+O candidato classificado deverá apresentar obrigatoriamente o 
+original digitalizado integralmente, legível, sem rasuras ou cortes, dos 
+seguintes documentos, que deverão ser encaminhados para o 
+email dra@drca.ufmg.br conforme datas da agenda dispostas no item 2. 
+ Carta(s) de Apresentação para graduação (PEC-G) emitida(s) pela 
+embaixada ou consulado do Brasil (Acesse aqui o modelo). 
+ Certidão de Nascimento ou de Casamento, devidamente apostilados (em 
+caso de país signatário da Convenção da Convenção da Apostila de Haia) ou 
+legalizados (em caso de país não signatário da Convenção da Apostila). 
+ Histórico escolar e certificado de conclusão do ensino médio ou 
+equivalente, devidamente apostilados (em caso de país signatário da 
+Convenção da Convenção da Apostila de Haia) ou legalizados (em caso de 
+país não signatário da Convenção da Apostila). 
+ Termo de Compromisso para Matrícula, com data de emissão inferior a 
+três meses da data da matrícula na IES (Acesse aqui o modelo). 
+ Termo(s) de Responsabilidade Financeira (TRF), com data de emissão 
+inferior a três meses da data da matrícula na IES, devidamente apostiladas 
+(em caso de país signatário da Convenção da Convenção da Apostila de 
+Haia) ou legalizadas (em caso de país não signatário da Convenção da 
+Apostila). Acesse aqui os modelos: TRF Pessoa Física (familiar, amigo, tutor 
+etc.) ou TRF Pessoa J urídica (órgão governamental, organização 
+internacional, empresa etc.) 
+ Cópia de documento de identificação oficial, com foto e assinatura, do(s) 
+signatário(s) do(s) Termo(s) de Responsabilidade Financeira; 
+ Comprovante(s) de renda líquida mensal atualizado(s) do(s) 
+responsável(is) financeiro(s) do(a) estudante, exceto no caso de estudante 
+financiado(a) por pessoa jurídica de direito público. 
+ Atestado de saúde física e mental, com data de emissão inferior a três 
+meses da data da matrícula na IES.
+
+&lt;!-- Pagina 2 --&gt;
+ Inscrição no Cadastro de Pessoas Físicas (CPF). Acesse aqui para 
+informações de como se inscrever no Cadastro de Pessoas 
+Físicas: https://www.gov.br/receitafederal/pt-br/assuntos/meu-cpf 
+ Passaporte com visto temporário apropriado, quando necessário, ou, 
+em caso de estudante que tenha cursado o PEC-PLE, CRNM (Carteira de 
+Registro Nacional Migratório) temporária válida 
+ 1 foto tamanho 3x4 cm. 
+ Para selecionados somente para o PEC-G que não tenham cursado, ao longo 
+de todo o ensino médio, disciplina de língua portuguesa como idioma 
+oficial: certificado do Celpe-Bras ou certificado de nível Intermediário em 
+curso de português do Instituto Guimarães Rosa (IGR). O candidato que 
+tenha cursado, ao longo de todo o nível equivalente ao ensino médio, 
+disciplina de língua portuguesa como idioma oficial, que não possua o 
+certificado do Celpe-Bras ou de nível intermediário em curso de português 
+ministrado por unidade local da rede do Instituto Guimarães Rosa (IGR) 
+deverá possuir média global na disciplina de língua portuguesa do ensino 
+secundário igual ou superior a 65% (sessenta e cinco por cento) 
+ 
+Antes de enviar seus documentos por e-mail, certifique-se de que eles atendem às 
+condições abaixo: 
+ Integridade: somente envie documentos completos. Não envie documentos 
+parciais (&quot;cortados&quot; ou sem a totalidade das informações que contêm); 
+ Legibilidade: somente envie documentos que possam ser efetivamente lidos na tela 
+de um dispositivo. Documentos ilegíveis (sem foco, sem contraste, ou qualquer 
+outra deficiência que prejudique sua leitura ou verificação de seu conteúdo) não 
+poderão ser usados para a realização de seu registro acadêmico; 
+ Conformidade: certifique-se de que os documentos enviados estão em 
+conformidade com todas as especificações da listagem de documentos acima; 
+observe, por exemplo, que alguns deles precisam ser emitidos em algum momento 
+específico antes do início de seu vínculo com a universidade. 
+O não atendimento dessas condições impedirá a realização de seu registro. 
+ 
+OBSERVAÇÃO: Caso haja necessidade, será pedido a tradução dos 
+documentos. 
+1.2. REGISTRO ONLINE (via internet) 
+É feito mediante o preenchimento de formulário eletrônico acessível via internet, 
+disponível no sistema da UFMG. Para acessá-lo, é necessário informar, na tela 
+inicial, seu nome completo, data de nascimento e número do CPF. 
+Obs.: É necessário aguardar o contato do DRCA informando que o formulário já 
+poderá ser acessado e preenchido. Após este comunicado, Clique aqui para 
+efetuar o registro acadêmico online.
+
+&lt;!-- Pagina 3 --&gt;
+ATENÇÃO: PERDERÁ O DIREITO À VAGA NO CURSO O CANDIDATO QUE 
+INCORRER EM QUALQUER DAS SEGUINTES SITUAÇÕES: 
+ Não encaminhar a documentação listada acima, completa e com as condições 
+descritas, para o e-mail dra@drca.ufmg.br conforme agenda do item 2. 
+ Não efetuar o registro acadêmico online, via internet. 
+ Deixar de apresentar a documentação completa exigida, na forma 
+estabelecida pela UFMG; 
+ 
+2. CRONOGRAMA 
+DATA: ATIVIDADE: 
+ 
+05/01/2026 a 23/02/2026 
+Encaminhamento da documentação por email 
+dos(as) alunos(as) com ingresso em 2026/1 
+ 
+05/01/2026 a 23/02/2026 
+Registro online após comunicado do DRCA por email 
+para os(as) alunos(as) com ingresso em 2026/1 
+ 
+27/02/2026 
+Envio, via email, do comprovante de registro e 
+matrícula para o(a) aluno(a) com ingresso em 2026/1 
+06/07/2026 a 29/07/2026 Encaminhamento da documentação por email 
+dos(as) alunos(as) com ingresso em 2026/2 
+06/07/2026 a 29/07/2026 Registro online após comunicado do DRCA por email 
+para os(as) alunos(as) com ingresso em 2026/2 
+31/07/2026 Envio, via email, do comprovante de registro e 
+matrícula para o(a) aluno(a) com ingresso em 2026/2 
+ 
+05/01/2027 a 23/02/2027 
+Encaminhamento da documentação por email 
+dos(as) alunos(as) com ingresso em 2027/1 
+ 
+05/01/2027 a 23/02/2027 Registro online após comunicado do DRCA por email 
+para os(as) alunos(as) com ingresso em 2027/1 
+ 
+ 
+25/02/2027 
+Envio, via email, do comprovante de registro e 
+matrícula para o(a) aluno(a) com ingresso em 2027/1
+
+&lt;!-- Pagina 4 --&gt;
+3. CADASTRO INICIAL minhaUFMG 
+O minhaUFMG é um sistema que integra professores, alunos e funcionários 
+num mesmo ambiente virtual. Cada estudante possui uma conta individual que 
+lhe permitirá o acesso a várias aplicações e sistemas de forma integrada, como 
+e-mail @ufmg, UFMG Virtual - Moodle (usada como apoio on-line às atividades 
+acadêmicas), diário de classe, notícias, entre outros. Para realizar seu cadastro 
+acesse a página https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-
+sistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ACESSOS AOS 
+SITEMAS UFMG’’ 
+ 
+ATENÇÃO: O cadastro somente poderá ser realizado após o recebimento, 
+via email, do comprovante de registro e matrícula. 
+4. EMISSÃO DE CARTEIRINHA DE ESTUDANTE 
+A Pró-reitoria de Administração (PRA) emite a carteira de identificação estudantil. 
+Com ela o usuário poderá ter acesso a diversos serviços na Universidade, 
+como bibliotecas, restaurantes universitários, Centro Esportivo Universitário 
+(CEU) e a entrada em alguns prédios dos campi. Para emitir a carteira de 
+identificação estudantil acesse a 
+página https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-
+sistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ CARTEIRINHA 
+DA UFMG”. 
+ 
+5. USO DO NOME SOCIAL NA UFMG 
+Os candidatos que desejarem requerer o uso do nome social no âmbito da 
+UFMG, nos termos da Resolução 09 /2015 de 07 de julho de 2015, deverão 
+preencher o requerimento. (clique aqui para acessar o formulário) e encaminhá-
+lo ao endereço eletrônico info@drca.ufmg.br acompanhado da cópia do seu 
+documento de identidade.</pre>
+                          </details>
+                        </div>
+                        <div class="pdf-subdivider">📄 Documento 2: Instruções para Registro e Matrícula/Edital de 2027</div>
+                            <div class="section-box">
+                              <div class="section-title">🗓️ Cronograma / Agenda</div>
+                              <table class="data-table">
+                                <thead><tr><th>Data</th><th>Atividade</th></tr></thead>
+                                <tbody><tr data-deadline="2027-02-23"><td class='col-data-wide'>05/01/2027 a 23/02/2027</td><td>Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2027/1</td></tr><tr data-deadline="2027-02-23"><td class='col-data-wide'>05/01/2027 a 23/02/2027</td><td>Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2027/1</td></tr><tr data-deadline="2027-02-27"><td class='col-data-wide'>27/02/2027</td><td>Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2027/1</td></tr><tr data-deadline="2027-07-27"><td class='col-data-wide'>07/07/2027 a 27/07/2027</td><td>Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2027/2</td></tr><tr data-deadline="2027-07-27"><td class='col-data-wide'>07/07/2027 a 27/07/2027</td><td>Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2027/2</td></tr><tr data-deadline="2027-07-29"><td class='col-data-wide'>29/07/2027</td><td>Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2027/2</td></tr><tr><td class='col-data-wide'>DATA A SER DIVULGADA</td><td>Encaminhamento da documentação por email dos(as) alunos(as) com ingresso em 2028/1</td></tr><tr><td class='col-data-wide'>DATA A SER DIVULGADA</td><td>Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2028/1</td></tr><tr><td class='col-data-wide'>DATA A SER DIVULGADA</td><td>Envio, via email, do comprovante de registro e matrícula para o(a) aluno(a) com ingresso em 2028/1</td></tr></tbody>
+                              </table>
+                            </div>
+                            
+                        <div class="card-footer">
+                          <div class="action-links">
+                            <a class="btn-link" href="https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCAO.pdf" target="_blank">📄 Abrir PDF: Instruções para Registro e Matrícula/Edital de 2027 (5 pág.)</a>
+                            <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/regulamentos-2/" target="_blank">🌐 Página da Chamada</a>
+                          </div>
+                          <details class="full-text-details">
+                            <summary>Ver texto integral do PDF (Instruções para Registro e Matrícula/Edital de 2027)</summary>
+                            <pre class="full-text-pre">&lt;!-- Pagina 1 --&gt;
+Instruções para Registro Acadêmico de Candidatos(as) do PROGRAMA DE 
+ESTUDANTES-CONVÊNIO – (PEC-G) EDITAL 2027 
+ 
+1. REGISTRO ACADÊMICO 
+O Registro Acadêmico é um ato acadêmico obrigatório a ser realizado pelos 
+candidatos classificados para a ocupação da vaga que envolvem duas etapas 
+para os(as) classificados do PEC-G. Estas etapas se dividem na Apresentação 
+obrigatória de documentos e Realização de Registro Online conforme itens 1.1. 
+e 1.2. desta instrução. Por meio do Registro Acadêmico, o candidato classificado 
+fornece à UFMG, para cadastro, seus dados pessoais e acadêmicos, entre 
+outros. 
+ 1.1. APRESENTAÇÃO OBRIGATÓRIA DE DOCUMENTOS 
+ 
+O candidato classificado deverá apresentar obrigatoriamente o 
+original digitalizado integralmente, legível, sem rasuras ou cortes, dos 
+seguintes documentos, que deverão ser encaminhados para o 
+email dra@drca.ufmg.br conforme datas da agenda dispostas no item 2. 
+ Carta(s) de Apresentação para graduação (PEC-G) emitida(s) pela 
+embaixada ou consulado do Brasil (Acesse aqui o modelo). 
+ Certidão de Nascimento ou de Casamento, devidamente apostilados (em 
+caso de país signatário da Convenção da Convenção da Apostila de Haia) ou 
+legalizados (em caso de país não signatário da Convenção da Apostila). 
+ Histórico escolar e certificado de conclusão do ensino médio ou 
+equivalente, devidamente apostilados (em caso de país signatário da 
+Convenção da Convenção da Apostila de Haia) ou legalizados (em caso de 
+país não signatário da Convenção da Apostila). 
+ Termo de Compromisso para Matrícula, com data de emissão inferior a 
+três meses da data da matrícula na IES (Acesse aqui o modelo). 
+ Termo(s) de Responsabilidade Financeira (TRF), com data de emissão 
+inferior a três meses da data da matrícula na IES, devidamente apostiladas 
+(em caso de país signatário da Convenção da Convenção da Apostila de 
+Haia) ou legalizadas (em caso de país não signatário da Convenção da 
+Apostila). Acesse aqui os modelos: TRF Pessoa Física (familiar, amigo, tutor 
+etc.) ou TRF Pessoa J urídica (órgão governamental, organização 
+internacional, empresa etc.) 
+ Cópia de documento de identificação oficial, com foto e assinatura, do(s) 
+signatário(s) do(s) Termo(s) de Responsabilidade Financeira; 
+ Comprovante(s) de renda líquida mensal atualizado(s) do(s) 
+responsável(is) financeiro(s) do(a) estudante, exceto no caso de estudante 
+financiado(a) por pessoa jurídica de direito público. 
+ Atestado de saúde física e mental, com data de emissão inferior a três 
+meses da data da matrícula na IES.
+
+&lt;!-- Pagina 2 --&gt;
+ Inscrição no Cadastro de Pessoas Físicas (CPF). Acesse aqui para 
+informações de como se inscrever no Cadastro de Pessoas 
+Físicas: https://www.gov.br/receitafederal/pt-br/assuntos/meu-cpf 
+ Passaporte com visto temporário apropriado, quando necessário, ou, 
+em caso de estudante que tenha cursado o PEC-PLE, CRNM (Carteira de 
+Registro Nacional Migratório) temporária válida 
+ 1 foto tamanho 3x4 cm. 
+ Para selecionados somente para o PEC-G que não tenham cursado, ao longo 
+de todo o ensino médio, disciplina de língua portuguesa como idioma 
+oficial: certificado do Celpe-Bras ou certificado de nível Intermediário em 
+curso de português do Instituto Guimarães Rosa (IGR). O candidato que 
+tenha cursado, ao longo de todo o nível equivalente ao ensino médio, 
+disciplina de língua portuguesa como idioma oficial, que não possua o 
+certificado do Celpe-Bras ou de nível intermediário em curso de português 
+ministrado por unidade local da rede do Instituto Guimarães Rosa (IGR) 
+deverá possuir média global na disciplina de língua portuguesa do ensino 
+secundário igual ou superior a 65% (sessenta e cinco por cento) 
+ 
+Antes de enviar seus documentos por e-mail, certifique-se de que eles atendem às 
+condições abaixo: 
+ Integridade: somente envie documentos completos. Não envie documentos 
+parciais (&quot;cortados&quot; ou sem a totalidade das informações que contêm); 
+ Legibilidade: somente envie documentos que possam ser efetivamente lidos na tela 
+de um dispositivo. Documentos ilegíveis (sem foco, sem contraste, ou qualquer 
+outra deficiência que prejudique sua leitura ou verificação de seu conteúdo) não 
+poderão ser usados para a realização de seu registro acadêmico; 
+ Conformidade: certifique-se de que os documentos enviados estão em 
+conformidade com todas as especificações da listagem de documentos acima; 
+observe, por exemplo, que alguns deles precisam ser emitidos em algum momento 
+específico antes do início de seu vínculo com a universidade. 
+O não atendimento dessas condições impedirá a realização de seu registro. 
+ 
+ 
+ 
+OBSERVAÇÃO: Caso haja necessidade, será pedido a tradução dos 
+documentos. 
+1.2. REGISTRO ONLINE (via internet) 
+É feito mediante o preenchimento de formulário eletrônico acessível via internet, 
+disponível no sistema da UFMG. Para acessá-lo, é necessário informar, na tela 
+inicial, seu nome completo, data de nascimento e número do CPF.
+
+&lt;!-- Pagina 3 --&gt;
+Obs.: É necessário aguardar o contato do DRCA informando que o formulário já 
+poderá ser acessado e preenchido. Após este comunicado, Clique aqui para 
+efetuar o registro acadêmico online. 
+ 
+ 
+ATENÇÃO: PERDERÁ O DIREITO À VAGA NO CURSO O CANDIDATO QUE 
+INCORRER EM QUALQUER DAS SEGUINTES SITUAÇÕES: 
+ Não encaminhar a documentação listada acima, completa e com as condições 
+descritas, para o e-mail dra@drca.ufmg.br conforme agenda do item 2. 
+ Não efetuar o registro acadêmico online, via internet. 
+ Deixar de apresentar a documentação completa exigida, na forma 
+estabelecida pela UFMG; 
+ 
+2. CRONOGRAMA 
+DATA: ATIVIDADE: 
+ 
+05/01/2027 a 23/02/2027 
+Encaminhamento da documentação por email 
+dos(as) alunos(as) com ingresso em 2027/1 
+ 
+05/01/2027 a 23/02/2027 
+Registro online após comunicado do DRCA por email 
+para os(as) alunos(as) com ingresso em 2027/1 
+ 
+27/02/2027 
+Envio, via email, do comprovante de registro e 
+matrícula para o(a) aluno(a) com ingresso em 2027/1 
+07/07/2027 a 27/07/2027 Encaminhamento da documentação por email 
+dos(as) alunos(as) com ingresso em 2027/2 
+07/07/2027 a 27/07/2027 Registro online após comunicado do DRCA por email 
+para os(as) alunos(as) com ingresso em 2027/2 
+29/07/2027 Envio, via email, do comprovante de registro e 
+matrícula para o(a) aluno(a) com ingresso em 2027/2 
+ 
+DATA A SER 
+DIVULGADA 
+Encaminhamento da documentação por email 
+dos(as) alunos(as) com ingresso em 2028/1 
+ 
+DATA A SER 
+DIVULGADA Registro online após comunicado do DRCA por email para os(as) alunos(as) com ingresso em 2028/1
+
+&lt;!-- Pagina 4 --&gt;
+DATA A SER 
+DIVULGADA 
+Envio, via email, do comprovante de registro e 
+matrícula para o(a) aluno(a) com ingresso em 2028/1 
+ 
+3. ORIENTAÇÃO DO DRCA SOBRE A PRORROGAÇÃO DO INÍCIO DO CURSO – 
+PEC-G 
+ 
+Com base no disposto no art. 16 da Portaria Interministerial MEC/MRE nº 7, 
+de 4 de junho de 2024, os(as) candidatos(as) selecionados(as) para o PEC-G 
+que não puderem entregar a documentação no prazo estabelecido poderão 
+solicitar a prorrogação do início do curso, desde que o pedido seja formalizado 
+por meio do Formulário de Solicitação de Prorrogação, durante o período 
+destinado à entrega da documentação. 
+ 
+A solicitação de prorrogação será analisada pela Instituição de Ensino Superior 
+(IES) de destino, observadas as seguintes condições: 
+ 
+ A prorrogação somente poderá ser concedida para o mesmo ano de ingresso 
+estabelecido no edital do processo seletivo do PEC-G. 
+ Nos casos em que o curso possua ingresso tanto no primeiro quanto no 
+segundo semestre do mesmo ano, o(a) candidato(a) poderá solicitar a 
+alteração do semestre de ingresso, desde que permaneça dentro do mesmo ano 
+de ingresso estabelecido no edital. Assim, por exemplo, o(a) candidato(a) com 
+previsão de ingresso no primeiro semestre poderá solicitar a prorrogação para o 
+segundo semestre do mesmo ano. 
+ O(a) candidato(a) cuja previsão de ingresso seja no segundo semestre deverá 
+iniciar o curso nesse semestre, não sendo possível prorrogar o ingresso para o 
+ano seguinte, em razão da vedação expressa prevista no § 2º do art. 16 da 
+Portaria. 
+ Nos casos em que o curso possua ingresso exclusivamente em um dos 
+semestres, não será possível a prorrogação do início do curso, uma vez que 
+não haverá outra possibilidade de ingresso dentro do mesmo ano estabelecido 
+no edital. 
+ 
+Ressalta-se que não será concedida prorrogação para o início do curso em 
+ano posterior ao ano de ingresso definido no edital, conforme estabelece o 
+§ 2º do art. 16 da Portaria Interministerial MEC/MRE nº 7/2024. 
+Os(as) candidatos(as) que não puderem iniciar o curso de graduação no ano de 
+ingresso estabelecido no edital perderão o direito à vaga, nos termos do § 3º do 
+art. 16 da referida Portaria, podendo concorrer novamente em processo seletivo 
+futuro do PEC-G. 
+ 
+Exceção: a prorrogação para o início do curso, dentro do mesmo ano de 
+ingresso estabelecido no edital, será concedida de ofício às selecionadas que a 
+solicitarem por motivo de gravidez comprovada, conforme dispõe o § 1º do art. 
+16 da Portaria. 
+Clique aqui para acessar o Formulário de Solicitação de Prorrogação 
+ 
+4. DA PERDA DA VAGA 
+No caso de não entrega da documentação no prazo estabelecido ou de não 
+observância dos prazos para prorrogação da entrega, conforme regulamentado 
+no item 3, o(a) candidato(a) incorrerá na perda automática da vaga, em
+
+&lt;!-- Pagina 5 --&gt;
+conformidade com os arts. 15 e 16 da Portaria Interministerial MEC/MRE nº 7, 
+de 4 de junho de 2024, bem como com as demais disposições aplicáveis. 
+5. CADASTRO INICIAL minhaUFMG 
+O minhaUFMG é um sistema que integra professores, alunos e funcionários 
+num mesmo ambiente virtual. Cada estudante possui uma conta individual que 
+lhe permitirá o acesso a várias aplicações e sistemas de forma integrada, como 
+e-mail @ufmg, UFMG Virtual - Moodle (usada como apoio on-line às atividades 
+acadêmicas), diário de classe, notícias, entre outros. Para realizar seu cadastro 
+acesse a página https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-
+sistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ACESSOS AOS 
+SITEMAS UFMG’’ 
+ 
+ATENÇÃO: O cadastro somente poderá ser realizado após o recebimento, 
+via email, do comprovante de registro e matrícula. 
+ 
+6. EMISSÃO DE CARTEIRINHA DE ESTUDANTE 
+A Pró-reitoria de Administração (PRA) emite a carteira de identificação estudantil. 
+Com ela o usuário poderá ter acesso a diversos serviços na Universidade, 
+como bibliotecas, restaurantes universitários, Centro Esportivo Universitário 
+(CEU) e a entrada em alguns prédios dos campi. Para emitir a carteira de 
+identificação estudantil acesse a 
+página https://www.ufmg.br/viverufmg/primeiros-passos/acessos-aos-
+sistemas/ e clique no menu “MEUS PRIMEIROS PASSOS’’ E “ CARTEIRINHA 
+DA UFMG”. 
+ 
+7. USO DO NOME SOCIAL NA UFMG 
+Os candidatos que desejarem requerer o uso do nome social no âmbito da 
+UFMG, nos termos da Resolução 09 /2015 de 07 de julho de 2015, deverão 
+preencher o requerimento. (clique aqui para acessar o formulário) e encaminhá-
+lo ao endereço eletrônico info@drca.ufmg.br acompanhado da cópia do seu 
+documento de identidade.</pre>
+                          </details>
+                        </div>
+                        
+                  </div>
+                </div>
+                
+                </div>
+              </div>
+            </article>
+            
+            <article class="chamada-card" data-cat="graduacao" data-processo="graduacao-transferencia-especial" data-proc-name="Transferência Especial" data-statuses="disponivel">
+              <div class="chamada-header">
+                <div>
+                  <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                  <h3>Transferência Especial</h3>
+                </div>
+                <span class="badge badge-ok">1 chamada &bull; Em aberto</span>
+              </div>
+              <div class="chamada-body">
+                
+        <div class="section-box docs-fixed-box">
+          <div class="section-title">📎 Documentos Obrigatórios <span class="fixed-hint">(fixos para todas as chamadas)</span></div>
+          <ul class='doc-list'><li>Preencher o Requerimento de Transferência Especial (Clique aqui para acessar o formulário)</li><li>Histórico Escolar oficial (original);</li><li>Atestado de que estava frequentando regularmente o curso na localidade de origem ou em sua proximidade, quando da transferência/remoção ex officio para Belo Horizonte (original);</li><li>Atestado comprovando vínculo atual com a instituição de origem, à época do pedido do requerimento de Transferência Especial (original);</li><li>Comprovante de reconhecimento do curso;</li><li>Grade curricular do curso de origem;</li><li>Programas (conteúdos programáticos ou planos de ensino) das disciplinas cursadas com indicação de carga horária, devidamente autenticados;</li><li>Cópia do Diário Oficial da União ou do Boletim Interno da Arma com o ato de transferência/remoção ex officio;</li><li>Certidão de início de exercício em Belo Horizonte (original);</li><li>Certidão de situação funcional emitida pela autoridade a que se subordinava, quando da publicação do ato de transferência/remoção ex officio (original);</li><li>Comprovante de residência na localidade de origem ou em sua proximidade (original);</li><li>Comprovante de residência atual (original);</li><li>Certidão de casamento ou nascimento, se dependente (original).</li></ul>
+        </div>
+        
+                <div class="chamadas-list">
+                  
+                <div class="chamada-subcard subcard-active" data-substatus="disponivel" data-chamada-name="Instruções / Geral">
+                  <div class="subcard-header">
+                    <h4>Instruções / Geral <span class="subcard-proc-name">&mdash; Transferência Especial</span></h4>
+                    <span class="badge badge-ok">Instrução Disponível (1 PDF)</span>
+                  </div>
+                  <div class="subcard-body">
+                    
+                        <div class="card-footer">
+                          <div class="action-links">
+                            <a class="btn-link" href="https://www.ufmg.br/drca/wp-content/uploads/2026/04/Transferencia-Especial-2.pdf" target="_blank">📄 Abrir PDF: Protocolo para Requerimento (2 pág.)</a>
+                            <a class="btn-link btn-secondary" href="https://www.ufmg.br/drca/transferencia-especial-2/" target="_blank">🌐 Página da Chamada</a>
+                          </div>
+                          <details class="full-text-details">
+                            <summary>Ver texto integral do PDF (Protocolo para Requerimento)</summary>
+                            <pre class="full-text-pre">&lt;!-- Pagina 1 --&gt;
+Transferência Especial 
+Transferência destinada a atender ao servidor público federal civil ou militar estudante e a 
+seus dependentes, quando são obrigados a se mudar de cidade, a bem do serviço público. 
+Só beneficia quem estuda em instituição pública e que esteja vinculado à instituição de 
+origem à época da transferência. 
+A transferência especial independe da existência de vaga. 
+ 
+Exigências: 
+ Estar amparado pela legislação pertinente (Leis 9536/97, 8112/90 e 9394/96, Resol. CEPE 
+05/97). 
+ Existência do curso na UFMG. 
+PROTOCOLO DE REQUERIMENTOS 
+Para protocolar pedido de Transferência Especial é necessária a seguinte documentação: 
+ Preencher o Requerimento de Transferência Especial (Clique aqui para acessar o formulário) 
+ Histórico Escolar oficial (original); 
+ Atestado de que estava frequentando regularmente o curso na localidade de origem ou em sua 
+ proximidade, quando da transferência/remoção ex officio para Belo Horizonte (original); 
+ Atestado comprovando vínculo atual com a instituição de origem, à época do pedido do 
+requerimento de Transferência Especial (original); 
+ Comprovante de reconhecimento do curso; 
+ Grade curricular do curso de origem; 
+ Programas (conteúdos programáticos ou planos de ensino) das disciplinas cursadas com 
+indicação de carga horária, devidamente autenticados; 
+ Cópia do Diário Oficial da União ou do Boletim Interno da Arma com o ato de 
+transferência/remoção ex officio; 
+ Certidão de início de exercício em Belo Horizonte (original); 
+ Certidão de situação funcional emitida pela autoridade a que se subordinava, quando da 
+publicação do ato de transferência/remoção ex officio (original); 
+ Comprovante de residência na localidade de origem ou em sua proximidade (original); 
+ Comprovante de residência atual (original); 
+ Certidão de casamento ou nascimento, se dependente (original). 
+Observação: De posse da documentação acima, o requerimento deverá ser solicitado 
+através do e-mail info@drca.ufmg.br 
+Atenção: - Poderão ser solicitados outros documentos a juízo da Câmara de Graduação. 
+- Só serão encaminhados processos devidamente documentados.
+
+&lt;!-- Pagina 2 --&gt;
+RESULTADO 
+O resultado será fornecido oficialmente pela Pró-Reitoria de Graduação. 
+REGISTRO ACADÊMICO 
+O Departamento de Registro e Controle Acadêmico (DRCA/UFMG) entrará em contato com o(a) 
+interessado(a) após deferimento do pedido para orientação sobre complementação de 
+informações e entrega dos documentos para Registro Acadêmico. Para complementação das 
+informações clique aqui. 
+MATRÍCULA EM DISCIPLINAS 
+O(a) interessado(a) receberá o comprovante de Registro Acadêmico, no email cadastrado durante 
+a complementação de dados online, que deverá ser apresentado ao colegiado do curso para 
+efetivação da matrícula.</pre>
+                          </details>
+                        </div>
+                        
+                  </div>
+                </div>
+                
+                </div>
+              </div>
+            </article>
+            
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-acolhida-humanitaria-refugiados-2027" data-proc-name="Acolhida Humanitária/Refugiados – 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Acolhida Humanitária/Refugiados – 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-concurso-vestibuar-habilidades-2027" data-proc-name="Concurso Vestibuar Habilidades – 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Concurso Vestibuar Habilidades – 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-continuidade-de-estudos-e-mudanca-de-turno-2027" data-proc-name="Continuidade de estudos e Mudança de Turno – 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Continuidade de estudos e Mudança de Turno – 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-disciplina-isolada" data-proc-name="Disciplina Isolada" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Disciplina Isolada</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-formacao-intercultural-de-educadores-indigenas-fiei-2027" data-proc-name="Formação Intercultural de Educadores Indígenas (FIEI) 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Formação Intercultural de Educadores Indígenas (FIEI) 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-letras-libras-2027" data-proc-name="Letras/Libras – 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Letras/Libras – 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-licenciatura-em-educacao-do-campo-lecampo-2027" data-proc-name="Licenciatura em Educação do Campo (LECAMPO) – 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Licenciatura em Educação do Campo (LECAMPO) – 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-reopcao-de-curso-2027" data-proc-name="Reopção de Curso – 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Reopção de Curso – 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-transferencia-e-obtencao-de-novo-titulo-2027" data-proc-name="Transferência e Obtenção de Novo Título – 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Transferência e Obtenção de Novo Título – 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                
+                <article class="chamada-card card-unpublished" data-cat="graduacao" data-processo="graduacao-vagas-suplementares-para-estudantes-indigenas-vspi-2027" data-proc-name="Vagas Suplementares para Estudantes Indígenas (VSPI) – 2027" data-status="nao_publicado">
+                  <div class="chamada-header">
+                    <div>
+                      <div class="eyebrow-row"><span class="cat-tag cat-grad">Graduação</span><span class="proc-eyebrow">Graduação</span></div>
+                      <h3>Vagas Suplementares para Estudantes Indígenas (VSPI) – 2027</h3>
+                    </div>
+                    <span class="badge badge-gray">Não publicado (sem previsão)</span>
+                  </div>
+                  <div class="chamada-body">
+                    <p class="muted" style="margin:0;">
+                      Este processo seletivo está listado em cinza na página do DRCA e ainda não possui link clicável nem previsão de publicação divulgada.
+                      &nbsp;<a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Ver página de Graduação</a>
+                    </p>
+                  </div>
+                </article>
+                </div>
+    </section>
+    
+    <div id="emptyState" class="empty-state">Nenhum processo ou chamada encontrada para o filtro/busca atual.</div>
+  </main>
+
+  <script>
+    const catTabs = document.querySelectorAll('.cat-tab');
+    const statusTabs = document.querySelectorAll('.status-tab');
+    const masterCatBtns = document.querySelectorAll('.master-cat-btn');
+    const catPillRows = document.querySelectorAll('.cat-pills-row');
+    const pills = document.querySelectorAll('.pill');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const cards = document.querySelectorAll('.chamada-card');
+    const catSections = document.querySelectorAll('.cat-section');
+    const emptyState = document.getElementById('emptyState');
+
+    const statProcs = document.getElementById('statProcs');
+    const statChamadas = document.getElementById('statChamadas');
+    const statVigentes = document.getElementById('statVigentes');
+    const statEncerrados = document.getElementById('statEncerrados');
+    const statPrevisao = document.getElementById('statPrevisao');
+    const statNaoPub = document.getElementById('statNaoPub');
+
+    const spBanner = document.getElementById('selectedProcBanner');
+    const spNome = document.getElementById('spNome');
+    const spQtd = document.getElementById('spQtd');
+    const spBreakdown = document.getElementById('spBreakdown');
+    const spVigente = document.getElementById('spVigente');
+    const spDataFinal = document.getElementById('spDataFinal');
+
+    let activeCat = 'all';
+    let activeStatus = 'all';
+    let activeProc = 'all';
+    let submittedQuery = '';
+
+    // Normaliza texto removendo acentos, ordinais (1ª/1a/1º -> 1) e pontuacao extra
+    function normSearch(str) {
+      return (str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/(\d+)\s*[ªº°]\b/g, '$1')
+        .replace(/(\d+)\s*a\s+chamada\b/g, '$1 chamada')
+        .replace(/pedagaogico/g, 'pedagogico')
+        .replace(/vestibuar/g, 'vestibular')
+        .replace(/[^a-z0-9/\s-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function extractChamadaQuery(normQ) {
+      // Detecta padroes como "2 chamada", "1 chamada", "12 chamada", "chamada 2"
+      const m1 = normQ.match(/\b(\d{1,2})\s+chamada\b/);
+      if (m1) return m1[1];
+      const m2 = normQ.match(/\bchamada\s+(\d{1,2})\b/);
+      if (m2) return m2[1];
+      return null;
+    }
+
+    function syncPillsVisibility() {
+      catPillRows.forEach(row => {
+        const rCat = row.dataset.rowCat;
+        const visible = activeCat === 'all' || rCat === activeCat;
+        row.style.display = visible ? 'flex' : 'none';
+      });
+      masterCatBtns.forEach(btn => {
+        const mCat = btn.dataset.masterCat;
+        const isActive = activeCat === mCat;
+        btn.classList.toggle('active-green', isActive);
+      });
+    }
+
+    function resetButtonsToDefault() {
+      activeCat = 'all';
+      activeStatus = 'all';
+      activeProc = 'all';
+      catTabs.forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+      statusTabs.forEach(b => b.classList.toggle('active', b.dataset.status === 'all'));
+      pills.forEach(p => p.classList.remove('active'));
+      syncPillsVisibility();
+    }
+
+    function executeSearch() {
+      submittedQuery = searchInput.value.trim();
+      resetButtonsToDefault();
+      applyFilters(true);
+    }
+
+    function applyFilters(scrollToFirst = false) {
+      const normQ = normSearch(submittedQuery);
+      const tokens = normQ ? normQ.split(' ').filter(Boolean) : [];
+      const chamadaNum = extractChamadaQuery(normQ);
+      clearSearchBtn.style.display = (searchInput.value.trim() || submittedQuery) ? 'inline-block' : 'none';
+
+      let visible = 0;
+      let firstVisibleTarget = null;
+
+      cards.forEach(card => {
+        const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
+        const statusesStr = (card.dataset.statuses || card.dataset.status || '').split(' ').filter(Boolean);
+        const matchStatus = activeStatus === 'all' || statusesStr.includes(activeStatus);
+        const matchProc = activeProc === 'all' || card.dataset.processo === activeProc;
+
+        const bodyEl = card.querySelector('.chamada-body');
+        const subcards = card.querySelectorAll('.chamada-subcard');
+        const cardTextNorm = normSearch(card.innerText);
+
+        let matchQuery = true;
+        if (tokens.length > 0) {
+          matchQuery = tokens.every(tok => cardTextNorm.includes(tok));
+        }
+
+        // Prioriza tabelas/chamadas acima dos documentos quando houver busca por chamada OU filtro Vigentes / Prazo encerrado
+        const prioritizeTables = Boolean(chamadaNum) || activeStatus === 'disponivel' || activeStatus === 'encerrado';
+
+        let anySubVisible = true;
+        if (subcards.length > 0) {
+          anySubVisible = false;
+          subcards.forEach(sc => {
+            let scVisible = true;
+            if (activeStatus !== 'all') {
+              scVisible = scVisible && (sc.dataset.substatus === activeStatus);
+            }
+            if (chamadaNum) {
+              const scTitleNorm = normSearch(sc.querySelector('.subcard-header')?.innerText || '');
+              const scNum = extractChamadaQuery(scTitleNorm);
+              scVisible = scVisible && (scNum === chamadaNum);
+            }
+            sc.style.display = scVisible ? '' : 'none';
+            if (scVisible) anySubVisible = true;
+          });
+          if (bodyEl) {
+            bodyEl.classList.toggle('chamada-first', prioritizeTables);
+          }
+        } else if (chamadaNum) {
+          anySubVisible = false;
+        }
+
+        const show = matchCat && matchStatus && matchProc && matchQuery && anySubVisible;
+        card.style.display = show ? '' : 'none';
+        if (show) {
+          visible++;
+          if (!firstVisibleTarget) {
+            firstVisibleTarget = prioritizeTables
+              ? (card.querySelector('.chamada-subcard:not([style*="display: none"])') || card)
+              : card;
+          }
+        }
+      });
+
+      catSections.forEach(sec => {
+        const hasVisibleCard = Array.from(sec.querySelectorAll('.chamada-card')).some(c => c.style.display !== 'none');
+        sec.style.display = hasVisibleCard ? '' : 'none';
+      });
+      emptyState.style.display = visible === 0 ? 'block' : 'none';
+
+      // Atualiza os contadores numericos do topo e o resumo do processo selecionado
+      updateTopStats();
+
+      if (scrollToFirst && firstVisibleTarget) {
+        const y = firstVisibleTarget.getBoundingClientRect().top + window.scrollY - 82;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+
+    function updateTopStats() {
+      const visibleCards = Array.from(cards).filter(c => c.style.display !== 'none');
+      let cChamadas = 0;
+      let cVigentes = 0;
+      let cEncerrados = 0;
+      let cPrevisao = 0;
+      let cNaoPub = 0;
+
+      visibleCards.forEach(card => {
+        if (card.dataset.status === 'nao_publicado') {
+          cNaoPub++;
+          return;
+        }
+        const visibleSubs = Array.from(card.querySelectorAll('.chamada-subcard')).filter(sc => sc.style.display !== 'none');
+        visibleSubs.forEach(sc => {
+          cChamadas++;
+          const st = sc.dataset.substatus;
+          if (st === 'disponivel') cVigentes++;
+          else if (st === 'encerrado') cEncerrados++;
+          else if (st === 'previsao') cPrevisao++;
+        });
+      });
+
+      statProcs.textContent = visibleCards.length;
+      statChamadas.textContent = cChamadas;
+      statVigentes.textContent = cVigentes;
+      statEncerrados.textContent = cEncerrados;
+      statPrevisao.textContent = cPrevisao;
+      statNaoPub.textContent = cNaoPub;
+
+      // Quando 1 processo especifico esta visivel (selecionado nos botoes ou unico resultado da busca), mostra o banner resumo dele
+      if (visibleCards.length === 1) {
+        const card = visibleCards[0];
+        const procName = card.dataset.procName || card.querySelector('.chamada-header h3')?.textContent || '—';
+        spNome.textContent = procName;
+
+        if (card.dataset.status === 'nao_publicado') {
+          spQtd.textContent = '0';
+          spBreakdown.textContent = 'Ainda não publicado';
+          spVigente.textContent = 'Nenhuma';
+          spVigente.className = 'sp-value';
+          spDataFinal.textContent = 'Sem previsão';
+          spDataFinal.className = 'sp-value';
+        } else {
+          // Considera todas as chamadas do processo selecionado para o resumo completo dele
+          const allSubs = Array.from(card.querySelectorAll('.chamada-subcard'));
+          const vigSubs = allSubs.filter(s => s.dataset.substatus === 'disponivel');
+          const encSubs = allSubs.filter(s => s.dataset.substatus === 'encerrado');
+          const prevSubs = allSubs.filter(s => s.dataset.substatus === 'previsao');
+
+          spQtd.textContent = allSubs.length;
+          const parts = [];
+          if (vigSubs.length) parts.push(vigSubs.length + (vigSubs.length === 1 ? ' vigente' : ' vigentes'));
+          if (encSubs.length) parts.push(encSubs.length + (encSubs.length === 1 ? ' encerrada' : ' encerradas'));
+          if (prevSubs.length) parts.push(prevSubs.length + ' com previsão');
+          spBreakdown.textContent = parts.join(' • ');
+
+          if (vigSubs.length > 0) {
+            const atual = vigSubs[vigSubs.length - 1];
+            spVigente.textContent = atual.dataset.chamadaName || 'Vigente';
+            spVigente.className = 'sp-value sp-value-green';
+            spDataFinal.textContent = atual.dataset.deadlineBr || 'Sem data final definida';
+            spDataFinal.className = 'sp-value sp-value-green';
+          } else if (prevSubs.length > 0) {
+            const pSub = prevSubs[0];
+            spVigente.textContent = 'Aguardando (' + (pSub.dataset.chamadaName || 'Chamada') + ')';
+            spVigente.className = 'sp-value';
+            spDataFinal.textContent = pSub.dataset.aviso || 'Com previsão';
+            spDataFinal.className = 'sp-value';
+          } else {
+            spVigente.textContent = 'Nenhuma vigente';
+            spVigente.className = 'sp-value sp-value-red';
+            const lastEnc = encSubs[encSubs.length - 1];
+            spDataFinal.textContent = lastEnc?.dataset.deadlineBr ? ('Encerrada em ' + lastEnc.dataset.deadlineBr) : 'Encerrada';
+            spDataFinal.className = 'sp-value sp-value-red';
+          }
+        }
+        spBanner.style.display = 'block';
+      } else {
+        spBanner.style.display = 'none';
+      }
+    }
+
+    searchInput.addEventListener('input', () => {
+      clearSearchBtn.style.display = (searchInput.value.trim() || submittedQuery) ? 'inline-block' : 'none';
+      // Se o usuario apagou todo o campo apos uma busca, limpa a busca ativa
+      if (!searchInput.value.trim() && submittedQuery) {
+        submittedQuery = '';
+        applyFilters(false);
+      }
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        executeSearch();
+      }
+    });
+    searchBtn.addEventListener('click', () => executeSearch());
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      submittedQuery = '';
+      applyFilters(false);
+      searchInput.focus();
+    });
+
+    catTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        submittedQuery = '';
+        catTabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        activeProc = 'all';
+        pills.forEach(p => p.classList.remove('active'));
+        syncPillsVisibility();
+        applyFilters();
+      });
+    });
+
+    masterCatBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        submittedQuery = '';
+        const targetCat = btn.dataset.masterCat;
+        activeCat = targetCat;
+        activeProc = 'all';
+        catTabs.forEach(b => b.classList.toggle('active', b.dataset.cat === targetCat));
+        pills.forEach(p => p.classList.remove('active'));
+        syncPillsVisibility();
+        applyFilters();
+      });
+    });
+
+    statusTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        submittedQuery = '';
+        statusTabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeStatus = btn.dataset.status;
+        applyFilters();
+      });
+    });
+
+    pills.forEach(btn => {
+      btn.addEventListener('click', () => {
+        submittedQuery = '';
+        const alreadyActive = btn.classList.contains('active');
+        pills.forEach(b => b.classList.remove('active'));
+        if (alreadyActive) {
+          activeProc = 'all';
+        } else {
+          btn.classList.add('active');
+          activeProc = btn.dataset.filter;
+          // Ativa automaticamente a categoria correspondente em verde
+          const pCat = btn.dataset.cat;
+          if (pCat && activeCat === 'all') {
+            activeCat = pCat;
+            catTabs.forEach(b => b.classList.toggle('active', b.dataset.cat === pCat));
+          }
+        }
+        syncPillsVisibility();
+        applyFilters();
+      });
+    });
+
+    // Reavalia prazos no cliente usando a data atual do computador (subcards + linhas + caixas)
+    (function highlightExpiredToday() {
+      const now = new Date();
+      const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      document.querySelectorAll('tr[data-deadline]').forEach(tr => {
+        if (tr.dataset.deadline < todayIso) tr.classList.add('row-expired');
+      });
+      document.querySelectorAll('.section-box[data-deadline]').forEach(box => {
+        if (box.dataset.deadline < todayIso) {
+          box.classList.remove('highlight-box');
+          box.classList.add('expired-box');
+        }
+      });
+      cards.forEach(card => {
+        const subcards = card.querySelectorAll('.chamada-subcard');
+        if (subcards.length === 0) return;
+        const updatedStatuses = new Set();
+        subcards.forEach(sc => {
+          if (sc.dataset.substatus === 'disponivel' && sc.dataset.deadline && sc.dataset.deadline < todayIso) {
+            sc.dataset.substatus = 'encerrado';
+            sc.classList.remove('subcard-active');
+            sc.classList.add('subcard-expired');
+            const b = sc.querySelector('.subcard-header .badge');
+            if (b) {
+              b.className = 'badge badge-expired';
+              b.textContent = 'Prazo Encerrado';
+            }
+          }
+          if (sc.dataset.substatus) updatedStatuses.add(sc.dataset.substatus);
+        });
+        card.dataset.statuses = Array.from(updatedStatuses).join(' ');
+      });
+    })();
+
+    syncPillsVisibility();
+    updateTopStats();
+
+    // Painel rotativo do Calendario Academico (2026-2027+) no topo
+    const CALENDAR_DATA = {"titulo": "Calendário Escolar da UFMG (Dezembro/2026 + Ano Letivo 2027 + Janeiro/2028)", "fontes": ["Resolução CEPE nº 07/2025, de 28 de outubro de 2025 (Dezembro/2026)", "Resolução CEPE nº 06/2026, de 19 de novembro de 2026 (Calendário Escolar 2027)"], "url_pdf_2027": "https://www.ufmg.br/app/uploads/2026/12/06rescepe2026-Calendario-Escolar-2027-Assinada-1_compressed-1.pdf", "dias": [{"data": "2026-12-01", "data_exibicao": "01/12/2026", "dia_semana": "terça-feira", "itens": ["Início do período para registro acadêmico dos candidatos classificados nos processos seletivos de Pós-graduação, para o 1º período letivo de 2027, nos cursos de Pós-graduação.", "Início do período de matrícula on-line (regular e eletiva) para o 1º período letivo de 2027, pelos estudantes de Pós-Graduação stricto sensu, no Sistema de Matrícula de Pós-Graduação.", "Início do período de matrícula para o 1º período letivo de 2027, pelos estudantes de Pós-Graduação lato sensu, nos Colegiados de Cursos.", "Início do período para requerimento de matrícula antecipada em atividades a serem ofertadas entre o 2º período letivo de 2026 e o 1º período letivo de 2027, nos Colegiados de Cursos de Graduação."], "mes_label": "DEZ 2026"}, {"data": "2026-12-04", "data_exibicao": "04/12/2026", "dia_semana": "sexta-feira", "itens": ["Data-limite para registro acadêmico e matrícula de estudantes de Pós-Graduação stricto sensu selecionados por meio de fluxo contínuo no ano de 2026, com ingresso no 2º período letivo de 2026.", "Data-limite para envio ao DRCA da documentação para registro acadêmico de estudantes de Pós-Graduação para o 2º período letivo de 2026, pelos Colegiados de Cursos de Pós-Graduação.", "Data-limite para envio ao DRCA da documentação para registro acadêmico de Residentes Pós-Doutorais para o 2º período letivo de 2026, pelos Colegiados de Cursos de Pós-Graduação.", "Data-limite para requerimento de trancamento total de matrícula, no 2º período letivo de 2026, para os estudantes de Pós-Graduação.", "Data-limite para requerimento de trancamento total de matrícula, com justificativa, conforme determinações do art. 96 da Resolução Complementar do CEPE nº 01/2018, no 2º período letivo de 2026, pelos estudantes de Graduação.", "Data-limite para fechamento dos resultados finais do 2º período letivo de 2026 em atividades acadêmicas de Graduação, pelos docentes, no Sistema Diário de Classe Eletrônico."], "mes_label": "DEZ 2026"}, {"data": "2026-12-05", "data_exibicao": "05/12/2026", "dia_semana": "sábado", "itens": ["ENCERRAMENTO DO 2º PERÍODO LETIVO DE 2026."], "mes_label": "DEZ 2026"}, {"data": "2026-12-08", "data_exibicao": "08/12/2026", "dia_semana": "terça-feira", "itens": ["Feriado em Belo Horizonte: Imaculada Conceição."], "mes_label": "DEZ 2026"}, {"data": "2026-12-10", "data_exibicao": "10/12/2026", "dia_semana": "quinta-feira", "itens": ["Aniversário de fundação da Faculdade de Direito (1892).", "Data-limite para fechamento dos resultados de exames especiais do 2º período letivo de 2026, pelos docentes, no Sistema Diário de Classe Eletrônico.", "Data-limite para fechamento dos resultados finais do 2º período letivo de 2026 das atividades acadêmicas de Pós-Graduação, pelos docentes, no Sistema Diário de Classe Eletrônico."], "mes_label": "DEZ 2026"}, {"data": "2026-12-11", "data_exibicao": "11/12/2026", "dia_semana": "sexta-feira", "itens": ["Data-limite para conferência dos estudantes concluintes do 2º período letivo de 2026 em continuidade de estudos, visando à obtenção de novo diploma ou habilitação deferida para o 1º período letivo de 2027, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA)."], "mes_label": "DEZ 2026"}, {"data": "2026-12-12", "data_fim": "2026-12-13", "data_exibicao": "12 e 13/12/2026", "dia_semana": "sábado e domingo", "itens": ["Aplicação de provas do Seriado UFMG."], "mes_label": "DEZ 2026"}, {"data": "2026-12-18", "data_exibicao": "18/12/2026", "dia_semana": "sexta-feira", "itens": ["Data-limite para a conferência dos estudantes concluintes do 2º período letivo de 2026, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA)."], "mes_label": "DEZ 2026"}, {"data": "2026-12-20", "data_exibicao": "20/12/2026", "dia_semana": "domingo", "itens": ["Aniversário de fundação da Faculdade de Ciências Econômicas (1941)."], "mes_label": "DEZ 2026"}, {"data": "2026-12-25", "data_exibicao": "25/12/2026", "dia_semana": "sexta-feira", "itens": ["Feriado: Natal."], "mes_label": "DEZ 2026"}, {"data": "2027-01-01", "data_exibicao": "01/01/2027", "mes_label": "JAN 2027", "dia_semana": "sexta-feira", "itens": ["Feriado: Confraternização Universal."]}, {"data": "2027-01-06", "data_exibicao": "06/01/2027", "mes_label": "JAN 2027", "dia_semana": "quarta-feira", "itens": ["Data-limite de matrícula on-line (regular e eletiva) para o 1º período letivo de 2027, pelos estudantes de Pós-Graduação stricto sensu, no Sistema de Matrícula da Pós-Graduação."]}, {"data": "2027-01-08", "data_exibicao": "08/01/2027", "mes_label": "JAN 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para a efetivação da matrícula (regular e eletiva) em atividades acadêmicas de Pós-Graduação stricto sensu para o 1º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação, no Sistema de Matrícula da Pós-Graduação."]}, {"data": "2027-01-22", "data_exibicao": "22/01/2027", "mes_label": "JAN 2027", "dia_semana": "sexta-feira", "itens": ["Término do período para requerimento de matrícula antecipada em atividades a serem ofertadas entre o 2º período letivo de 2026 e o 1º período letivo de 2027, nos Colegiados de Cursos de Graduação."]}, {"data": "2027-01-25", "data_exibicao": "25/01/2027", "mes_label": "JAN 2027", "dia_semana": "segunda-feira", "itens": ["Requerimento de matrícula (1ª fase) para o 1º período letivo de 2027, pelos estudantes veteranos de Graduação, exclusivamente no SiGA Mobile."]}, {"data": "2027-01-26", "data_exibicao": "26 e 27/01/2027", "mes_label": "JAN 2027", "dia_semana": "terça e quarta-feira", "itens": ["Período para requerimento de matrícula (1ª fase) para o 1º período letivo de 2027, no Sistema Acadêmico de Graduação (SiGA) e no SiGA Mobile pelos estudantes veteranos de Graduação."], "data_fim": "2027-01-27"}, {"data": "2027-02-04", "data_exibicao": "04/02/2027", "mes_label": "FEV 2027", "dia_semana": "quinta-feira", "itens": ["Resultado da 1ª fase da matrícula dos estudantes veteranos de Graduação para o 1º período letivo de 2027."]}, {"data": "2027-02-09", "data_exibicao": "09/02/2027", "mes_label": "FEV 2027", "dia_semana": "terça-feira", "itens": ["Feriado: Carnaval."]}, {"data": "2027-02-10", "data_exibicao": "10/02/2027", "mes_label": "FEV 2027", "dia_semana": "quarta-feira", "itens": ["Feriado: Cinzas."]}, {"data": "2027-02-15", "data_exibicao": "15/02/2027", "mes_label": "FEV 2027", "dia_semana": "segunda-feira", "itens": ["Início do período de protocolo de pedidos de ajustes e reformas curriculares, efetuados pelos Colegiados de Cursos de Graduação, na Pró-Reitoria de Graduação."]}, {"data": "2027-02-15", "data_exibicao": "15 e 16/02/2027", "mes_label": "FEV 2027", "dia_semana": "segunda e terça-feira", "itens": ["Período para requerimento de inclusão de novas atividades na matrícula (2ª fase) do 1º período letivo de 2027, pelos estudantes veteranos de Graduação, no Sistema Acadêmico de Graduação (SiGA) e no SiGA Mobile."], "data_fim": "2027-02-16"}, {"data": "2027-02-15", "data_exibicao": "15 a 17/02/2027", "mes_label": "FEV 2027", "dia_semana": "segunda a quarta-feira", "itens": ["Requerimento de transferência para a UFMG para ingresso no 1º período letivo de 2027, por alunos do PEC-G, junto ao DRCA."], "data_fim": "2027-02-17"}, {"data": "2027-02-24", "data_exibicao": "24 e 25/02/2027", "mes_label": "FEV 2027", "dia_semana": "quarta e quinta-feira", "itens": ["Período para requerimento de matrícula (3ª fase) para o 1º período letivo de 2027 em atividades dos núcleos geral (formação livre) e complementar (formação transversal), pelos estudantes veteranos de Graduação, no Sistema Acadêmico de Graduação (SiGA) e no SiGA Mobile."], "data_fim": "2027-02-25"}, {"data": "2027-02-26", "data_exibicao": "26/02/2027", "mes_label": "FEV 2027", "dia_semana": "sexta-feira", "itens": ["Acerto de matrícula (regular e eletiva) para o 1º período letivo de 2027, pelos estudantes de Pós-Graduação, nos Colegiados de Cursos de Pós-Graduação stricto sensu.", "Data-limite para a realização de matrícula para o 1º período letivo de 2027, pelos estudantes de Pós-Graduação lato sensu, nos Colegiados de Cursos de Pós-Graduação.", "Data-limite para finalização do processo seletivo para admissão aos Cursos de Pós-Graduação stricto sensu e lato sensu, com início das atividades no 1º período letivo de 2027."]}, {"data": "2027-03-01", "data_exibicao": "01/03/2027", "mes_label": "MAR 2027", "dia_semana": "segunda-feira", "itens": ["INÍCIO DO 1º PERÍODO LETIVO DE 2027.", "Recepção aos calouros dos cursos de Graduação.", "Resultado da 3ª fase da matrícula dos estudantes veteranos de Graduação para o 1º período letivo de 2027.", "Início do período para requerimento on-line de exame de comprovação de conhecimentos em atividades acadêmicas curriculares para o 1º período letivo de 2027, pelos estudantes de Graduação, nos Colegiados de Cursos de Graduação.", "Requerimento de matrícula em atividades acadêmicas de Graduação para o 1º período letivo de 2027, pelos estudantes de Pós-Graduação, nas Unidades Acadêmicas responsáveis pela oferta das atividades.", "Requerimento de matrícula (4ª fase) em atividades acadêmicas curriculares de Pós-Graduação (núcleo avançado) para o 1º período letivo de 2027, pelos estudantes de Graduação, nos Colegiados de Cursos de Pós-Graduação.", "Início do período para requerimento on-line de Regime Acadêmico Especial para Permanência (RAEP) para o 1º período letivo de 2027, pelos estudantes de Graduação.", "Início do período para solicitação on-line de vagas e de reoferecimento de cursos para os processos seletivos do 1º e 2º períodos letivos de 2028 e 2029, pelos Colegiados de Cursos/Comissões Coordenadoras de Cursos de Pós-Graduação lato sensu."]}, {"data": "2027-03-02", "data_exibicao": "02/03/2027", "mes_label": "MAR 2027", "dia_semana": "terça-feira", "itens": ["Requerimento de matrícula isolada em atividades acadêmicas curriculares de Graduação e Pós-Graduação para o 1º período letivo de 2027.", "Reformulação de matrícula dos ingressantes no 1º período letivo de 2027 do Processo Seletivo 2027 - Habilidades que solicitaram aproveitamento de estudos, nos Colegiados de Cursos de Graduação."]}, {"data": "2027-03-03", "data_exibicao": "03/03/2027", "mes_label": "MAR 2027", "dia_semana": "quarta-feira", "itens": ["Data-limite para divulgação pelo DRCA do resultado dos processos de transferência para ingresso na UFMG no 1º período letivo de 2027, no âmbito do PEC-G."]}, {"data": "2027-03-04", "data_exibicao": "04/03/2027", "mes_label": "MAR 2027", "dia_semana": "quinta-feira", "itens": ["Matrícula em atividades acadêmicas curriculares dos classificados no Processo Seletivo de Transferência e Obtenção de Novo Título/2027, para o 1º período letivo de 2027, nos Colegiados de Cursos de Graduação.", "Matrícula dos estudantes de continuidade de estudos visando à obtenção de novo diploma ou habilitação para o 1º período letivo de 2027, nos Colegiados de Cursos de Graduação.", "Matrícula em atividades acadêmicas curriculares de Graduação para o 1º período letivo de 2027, pelos estudantes de Pós-Graduação, nas Unidades Acadêmicas responsáveis pela oferta das atividades.", "Matrícula em atividades acadêmicas curriculares de Pós-Graduação para o 1º período letivo de 2027, pelos estudantes de Graduação, nos Colegiados de Cursos de Pós-Graduação.", "Data-limite para registro acadêmico e matrícula de estudantes intercambistas de Graduação ingressantes no 1º período letivo de 2027."]}, {"data": "2027-03-05", "data_exibicao": "05/03/2027", "mes_label": "MAR 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para divulgação dos resultados dos requerimentos de matrícula isolada em atividades acadêmicas curriculares para o 1º período letivo de 2027."]}, {"data": "2027-03-05", "data_exibicao": "05 a 10/03/2027", "mes_label": "MAR 2027", "dia_semana": "sexta a quarta-feira", "itens": ["Período de matrícula isolada em atividades acadêmicas curriculares de Graduação e Pós-Graduação para o 1º período letivo de 2027."], "data_fim": "2027-03-10"}, {"data": "2027-03-12", "data_exibicao": "12/03/2027", "mes_label": "MAR 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para atualização dos dados de produção, pelos Departamentos ou estruturas equivalentes, nos sistemas institucionais da UFMG, com o objetivo de alimentar os indicadores da Matriz de Dimensionamento, para alocação de vagas docentes pela Comissão Permanente de Pessoal Docente (CPPD).", "Data-limite para análise e lançamento da mudança de percurso curricular (modalidade ou habilitação) para o 1º período letivo de 2027, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA).", "Data-limite para lançamento dos trabalhos finais dos estudantes que concluíram a Pós-Graduação no 2º período letivo de 2026, pelos Colegiados de Cursos de Pós-Graduação, no Sistema Acadêmico de Pós-Graduação."]}, {"data": "2027-03-23", "data_exibicao": "23/03/2027", "mes_label": "MAR 2027", "dia_semana": "terça-feira", "itens": ["Data-limite para divulgação pelo DRCA, em sua página eletrônica, das vagas remanescentes de Graduação a serem ofertadas para mudança de turno e continuidade de estudos visando à obtenção de novo diploma ou habilitação para ingresso no 2º período letivo de 2027."]}, {"data": "2027-03-23", "data_exibicao": "23 a 30/03/2027", "mes_label": "MAR 2027", "dia_semana": "terça a terça-feira", "itens": ["Período para inscrição no processo seletivo para continuidade de estudos visando à obtenção de novo diploma ou habilitação, para ingresso no 2º período letivo de 2027.", "Período para inscrição no processo seletivo para mudança de turno para o 2º período letivo de 2027, pelos estudantes veteranos de Graduação, nos Colegiados de Cursos de Graduação."], "data_fim": "2027-03-30"}, {"data": "2027-03-26", "data_exibicao": "26/03/2027", "mes_label": "MAR 2027", "dia_semana": "sexta-feira", "itens": ["Feriado: Paixão de Cristo."]}, {"data": "2027-03-27", "data_exibicao": "27/03/2027", "mes_label": "MAR 2027", "dia_semana": "sábado", "itens": ["Recesso Escolar."]}, {"data": "2027-03-29", "data_exibicao": "29/03/2027", "mes_label": "MAR 2027", "dia_semana": "segunda-feira", "itens": ["Data-limite para lançamento dos acertos de matrícula da Pós-Graduação referentes ao 1º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação, no Sistema Acadêmico de Pós-Graduação."]}, {"data": "2027-03-30", "data_exibicao": "30/03/2027", "mes_label": "MAR 2027", "dia_semana": "terça-feira", "itens": ["Realização de atividades acadêmicas complementares no turno noturno, em substituição às aulas dos cursos de Graduação."]}, {"data": "2027-03-31", "data_exibicao": "31/03/2027", "mes_label": "MAR 2027", "dia_semana": "quarta-feira", "itens": ["Data-limite para requerimento de trancamento total de matrícula, sem justificativa, no 1º período letivo de 2027 pelos estudantes de Graduação.", "Término do período de protocolo de pedidos de ajustes e reformas curriculares, efetuados pelos Colegiados de Cursos de Graduação, na Pró-Reitoria de Graduação."]}, {"data": "2027-04-05", "data_exibicao": "05 a 09/04/2027", "mes_label": "ABR 2027", "dia_semana": "segunda a sexta-feira", "itens": ["Período para solicitação de mudança de percurso curricular (modalidade ou habilitação) para o 2º período letivo de 2027, pelos estudantes de graduação, nos Colegiados de Cursos de Graduação."], "data_fim": "2027-04-09"}, {"data": "2027-04-09", "data_exibicao": "09/04/2027", "mes_label": "ABR 2027", "dia_semana": "sexta-feira", "itens": ["Término do período para requerimento on-line de Regime Acadêmico Especial para Permanência (RAEP) para o 1º período letivo de 2027, pelos estudantes de Graduação."]}, {"data": "2027-04-16", "data_exibicao": "16/04/2027", "mes_label": "ABR 2027", "dia_semana": "sexta-feira", "itens": ["Término do período para requerimento on-line de exame de comprovação de conhecimentos em atividades acadêmicas curriculares para o 1º período letivo de 2027, pelos estudantes de Graduação, nos Colegiados de Cursos de Graduação.", "Data-limite para lançamento, no Sistema Acadêmico de Graduação (SiGA), e para comunicação ao DRCA da relação de estudantes veteranos de Graduação com mudança de turno aprovada para o 2º período letivo de 2027, pelos Colegiados de Cursos de Graduação.", "Data-limite para divulgação e comunicação ao DRCA dos requerimentos de continuidade de estudos visando à obtenção de novo diploma ou habilitação deferidos para o 2º período letivo de 2027, pelos Colegiados de Cursos de Graduação."]}, {"data": "2027-04-21", "data_exibicao": "21/04/2027", "mes_label": "ABR 2027", "dia_semana": "quarta-feira", "itens": ["Feriado: Tiradentes."]}, {"data": "2027-04-26", "data_exibicao": "26/04/2027", "mes_label": "ABR 2027", "dia_semana": "segunda-feira", "itens": ["Realização de atividades acadêmicas complementares no turno noturno, em substituição às aulas dos cursos de Graduação."]}, {"data": "2027-04-30", "data_exibicao": "30/04/2027", "mes_label": "ABR 2027", "dia_semana": "sexta-feira", "itens": ["Término do período para solicitação on-line de vagas e de reoferecimento de cursos para os processos seletivos do 1º e do 2º períodos letivos de 2028 e 2029 pelos Colegiados de Cursos/Comissões Coordenadoras de Cursos de Pós-Graduação lato sensu.", "Data-limite para requerimento de trancamento parcial de matrícula, com ou sem justificativa, em atividades acadêmicas curriculares da Graduação.", "Data-limite para requerimento de trancamento parcial de matrícula em atividades acadêmicas da Pós-Graduação."]}, {"data": "2027-05-01", "data_exibicao": "01/05/2027", "mes_label": "MAI 2027", "dia_semana": "sábado", "itens": ["Feriado: Dia do Trabalho."]}, {"data": "2027-05-03", "data_exibicao": "03/05/2027", "mes_label": "MAI 2027", "dia_semana": "segunda-feira", "itens": ["Data-limite para requerimento de escolha de curso pelos estudantes de graduação, matriculados em estruturas formativas de tronco comum e que cumpriram os critérios mínimos de integralização do tronco comum, para início no 2º período letivo de 2027, no Sistema Acadêmico de Graduação (SiGA).", "Início do período para solicitação on-line de abertura de vagas a serem oferecidas nos processos seletivos do 1º e do 2º períodos letivos de 2028, pelos Colegiados de Cursos de Pós-Graduação stricto sensu."]}, {"data": "2027-05-07", "data_exibicao": "07/05/2027", "mes_label": "MAI 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para solicitação da oferta de atividades acadêmicas curriculares e da alocação de encargos didáticos para o 2º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação, aos Departamentos Acadêmicos ou estruturas equivalentes."]}, {"data": "2027-05-15", "data_exibicao": "15/05/2027", "mes_label": "MAI 2027", "dia_semana": "sábado", "itens": ["Data-limite para lançamento do trancamento parcial de matrícula, com ou sem justificativa, pelos Colegiados de Cursos de Graduação e Pós-Graduação."]}, {"data": "2027-05-21", "data_exibicao": "21/05/2027", "mes_label": "MAI 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para envio da oferta de atividades acadêmicas e da alocação de encargos didáticos para o 2º período letivo de 2027, pelos Departamentos Acadêmicos ou estruturas equivalentes, aos Colegiados de Cursos de Pós-Graduação.", "Realização de atividades acadêmicas complementares no turno noturno, em substituição às aulas dos cursos de Graduação.", "Data-limite para divulgação dos requerimentos de aproveitamento de estudos, pelos Colegiados de Cursos de Graduação."]}, {"data": "2027-05-24", "data_exibicao": "24/05/2027", "mes_label": "MAI 2027", "dia_semana": "segunda-feira", "itens": ["Início do período para lançamento da oferta de atividades acadêmicas do 2º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação, no Sistema Acadêmico de Pós-Graduação."]}, {"data": "2027-05-27", "data_exibicao": "27/05/2027", "mes_label": "MAI 2027", "dia_semana": "quinta-feira", "itens": ["Feriado: Corpus Christi."]}, {"data": "2027-05-28", "data_exibicao": "28/05/2027", "mes_label": "MAI 2027", "dia_semana": "sexta-feira", "itens": ["Recesso Escolar."]}, {"data": "2027-05-29", "data_exibicao": "29/05/2027", "mes_label": "MAI 2027", "dia_semana": "sábado", "itens": ["Recesso Escolar."]}, {"data": "2027-05-31", "data_exibicao": "31/05/2027", "mes_label": "MAI 2027", "dia_semana": "segunda-feira", "itens": ["Início do período para reformulação dos Planos de Estudos e inclusão de atividades de Formação Complementar Aberta (núcleo complementar) para o 2º período letivo de 2027, pelos estudantes veteranos de Graduação, no Sistema Acadêmico de Graduação (SiGA)."]}, {"data": "2027-06-02", "data_exibicao": "02/06/2027", "mes_label": "JUN 2027", "dia_semana": "quarta-feira", "itens": ["Término do período para reformulação dos Planos de Estudos e inclusão de atividades de Formação Complementar Aberta (núcleo complementar) para o 2º período letivo de 2027, pelos estudantes veteranos de Graduação, no Sistema Acadêmico de Graduação (SiGA)."]}, {"data": "2027-06-07", "data_exibicao": "07/06/2027", "mes_label": "JUN 2027", "dia_semana": "segunda-feira", "itens": ["Data-limite para divulgação das vagas remanescentes de Graduação a serem ofertadas para reopção no 2º período letivo de 2027, na página eletrônica do DRCA."]}, {"data": "2027-06-07", "data_exibicao": "07 a 09/06/2027", "mes_label": "JUN 2027", "dia_semana": "segunda a quarta-feira", "itens": ["Período para inscrição on-line no processo seletivo de reopção para o 2º período letivo de 2027, pelos estudantes de Graduação, na página eletrônica do DRCA."], "data_fim": "2027-06-09"}, {"data": "2027-06-14", "data_exibicao": "14 a 16/06/2027", "mes_label": "JUN 2027", "dia_semana": "segunda a quarta-feira", "itens": ["Período para inscrição on-line à colação de grau dos prováveis estudantes de Graduação concluintes do 1º período letivo de 2027, nas Unidades Acadêmicas."], "data_fim": "2027-06-16"}, {"data": "2027-06-16", "data_exibicao": "16/06/2027", "mes_label": "JUN 2027", "dia_semana": "quarta-feira", "itens": ["Realização de atividades acadêmicas complementares no turno noturno, em substituição às aulas dos cursos de Graduação."]}, {"data": "2027-06-18", "data_exibicao": "18/06/2027", "mes_label": "JUN 2027", "dia_semana": "sexta-feira", "itens": ["Término do período para lançamento da oferta de atividades acadêmicas do 2º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação, no Sistema Acadêmico de Pós-Graduação.", "Data-limite para lançamento do calendário de matrícula on-line para o 2º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação stricto sensu, no Sistema de Matrícula da Pós-Graduação."]}, {"data": "2027-06-21", "data_exibicao": "21/06/2027", "mes_label": "JUN 2027", "dia_semana": "segunda-feira", "itens": ["Início do período para colação de grau dos estudantes concluintes de Graduação do 1º período letivo de 2027.", "Início do período para registro acadêmico dos candidatos classificados nos processos seletivos de Pós-Graduação, para o 2º período letivo de 2027, nos cursos de Pós-Graduação.", "Início do período de matrícula on-line (regular e eletiva) para o 2º período letivo de 2027, pelos estudantes de Pós-Graduação stricto sensu, no Sistema de Matrícula da Pós-Graduação.", "Início do período de matrícula para o 2º período letivo de 2027 pelos estudantes de Pós-Graduação lato sensu, nos Colegiados de Cursos."]}, {"data": "2027-06-28", "data_exibicao": "28/06/2027", "mes_label": "JUN 2027", "dia_semana": "segunda-feira", "itens": ["Início do período para requerimento de matrícula antecipada em atividades a serem ofertadas entre o 1º e 2º períodos letivos de 2027, nos Colegiados de Cursos de Graduação."]}, {"data": "2027-07-02", "data_exibicao": "02/07/2027", "mes_label": "JUL 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para envio ao DRCA da documentação para registro acadêmico de estudantes de Pós-Graduação para o 1º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação.", "Data-limite para envio ao DRCA da documentação para registro acadêmico de Residentes Pós-Doutorais para o 1º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação.", "Data-limite para solicitação on-line de abertura de vagas a serem oferecidas nos processos seletivos do 1º e 2º períodos letivos de 2028, pelos Colegiados de Cursos de Pós-Graduação stricto sensu, à Pró-Reitoria de Pós-Graduação."]}, {"data": "2027-07-03", "data_exibicao": "03/07/2027", "mes_label": "JUL 2027", "dia_semana": "sábado", "itens": ["Feriado: Aniversário de Montes Claros.", "Data-limite para requerimento de trancamento total de matrícula, no 1º período letivo de 2027, para os estudantes de Pós-Graduação.", "Data-limite para requerimento de trancamento total de matrícula, com justificativa, conforme determinações do art. 96 da Resolução Complementar do CEPE nº 01/2018, no 1º período letivo de 2027, pelos estudantes de Graduação.", "ENCERRAMENTO DO 1º PERÍODO LETIVO DE 2027."]}, {"data": "2027-07-04", "data_exibicao": "04/07/2027", "mes_label": "JUL 2027", "dia_semana": "domingo", "itens": ["Data-limite para fechamento dos resultados finais do 1º período letivo de 2027 em atividades acadêmicas de Graduação, pelos docentes, no Sistema Diário de Classe Eletrônico."]}, {"data": "2027-07-05", "data_exibicao": "05 a 07/07/2027", "mes_label": "JUL 2027", "dia_semana": "segunda a quarta-feira", "itens": ["Requerimento de transferência para a UFMG para ingresso no 2º período letivo de 2027, por alunos do PEC-G, junto ao DRCA."], "data_fim": "2027-07-07"}, {"data": "2027-07-06", "data_exibicao": "06/07/2027", "mes_label": "JUL 2027", "dia_semana": "terça-feira", "itens": ["Data-limite para fechamento dos resultados de exames especiais do 1º período letivo de 2027, pelos docentes, no Sistema Diário de Classe Eletrônico.", "Data-limite para fechamento dos resultados finais do 1º período letivo de 2027 em atividades acadêmicas de Pós-Graduação, pelos docentes, no Sistema Diário de Classe Eletrônico."]}, {"data": "2027-07-09", "data_exibicao": "09/07/2027", "mes_label": "JUL 2027", "dia_semana": "sexta-feira", "itens": ["Término do período para requerimento de matrícula antecipada em atividades a serem ofertadas entre o 1º e 2º períodos letivos de 2027, nos Colegiados de Cursos de Graduação.", "Data-limite para conferência dos estudantes concluintes do 1º período letivo de 2027 em continuidade de estudos, visando à obtenção de novo diploma ou habilitação deferida para o 2º período letivo de 2027, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA)."]}, {"data": "2027-07-12", "data_exibicao": "12/07/2027", "mes_label": "JUL 2027", "dia_semana": "segunda-feira", "itens": ["Requerimento de matrícula (1ª fase) para o 2º período letivo de 2027, pelos estudantes veteranos de Graduação, exclusivamente no SiGA Mobile."]}, {"data": "2027-07-13", "data_exibicao": "13 e 14/07/2027", "mes_label": "JUL 2027", "dia_semana": "terça e quarta-feira", "itens": ["Período para requerimento de matrícula (1ª fase) para o 2º período letivo de 2027, no Sistema Acadêmico de Graduação (SiGA) e no SiGA Mobile pelos estudantes veteranos de Graduação."], "data_fim": "2027-07-14"}, {"data": "2027-07-14", "data_exibicao": "14/07/2027", "mes_label": "JUL 2027", "dia_semana": "quarta-feira", "itens": ["Data-limite para divulgação e comunicação ao DRCA dos candidatos classificados nos processos seletivos de reopção para o 2º período letivo de 2027, pelos Colegiados de Cursos de Graduação."]}, {"data": "2027-07-21", "data_exibicao": "21/07/2027", "mes_label": "JUL 2027", "dia_semana": "quarta-feira", "itens": ["Data-limite de matrícula on-line (regular e eletiva) para o 2º período letivo de 2027, pelos estudantes de Pós-Graduação stricto sensu, no Sistema de Matrícula da Pós-Graduação.", "Data-limite para a conferência dos estudantes concluintes do 1º período letivo de 2027, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA).", "Resultado da 1ª fase da matrícula para o 2º período letivo de 2027 para os estudantes veteranos de Graduação."]}, {"data": "2027-07-23", "data_exibicao": "23/07/2027", "mes_label": "JUL 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para a efetivação da matrícula (regular e eletiva) em atividades acadêmicas de Pós-Graduação stricto sensu para o 2º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação, no Sistema de Matrícula da Pós-Graduação.", "Data-limite para finalização do processo seletivo para admissão aos Cursos de Pós-Graduação stricto e lato sensu, com início das atividades no 2º período letivo de 2027."]}, {"data": "2027-07-26", "data_exibicao": "26 e 27/07/2027", "mes_label": "JUL 2027", "dia_semana": "segunda e terça-feira", "itens": ["Período para requerimento de inclusão de novas atividades na matrícula (2ª fase) do 2º período letivo de 2027, pelos estudantes veteranos de Graduação, no Sistema Acadêmico de Graduação (SiGA) e no SiGA Mobile."], "data_fim": "2027-07-27"}, {"data": "2027-07-28", "data_exibicao": "28/07/2027", "mes_label": "JUL 2027", "dia_semana": "quarta-feira", "itens": ["Data-limite para divulgação pelo DRCA do resultado dos processos de transferência para ingresso na UFMG no 2º período letivo de 2027, no âmbito do PEC-G."]}, {"data": "2027-08-02", "data_exibicao": "02/08/2027", "mes_label": "AGO 2027", "dia_semana": "segunda-feira", "itens": ["INÍCIO DO 2º PERÍODO LETIVO DE 2027.", "Recepção aos calouros dos cursos de Graduação.", "Início do período de protocolo de pedidos de ajustes e reformas curriculares, efetuados pelos Colegiados dos Cursos de Graduação, na Pró-Reitoria de Graduação.", "Data-limite para a realização de matrícula para o 2º período letivo de 2027, pelos estudantes de Pós-Graduação lato sensu, nos Colegiados de Cursos de Pós-Graduação.", "Início do período para requerimento on-line de exame de comprovação de conhecimentos em atividades acadêmicas curriculares para o 2º período letivo de 2027, pelos estudantes de Graduação, nos Colegiados de Cursos de Graduação.", "Início do período para requerimento on-line de Regime Acadêmico Especial para Permanência (RAEP) para o 2º período letivo de 2027, pelos estudantes de Graduação.", "Acerto de matrícula (regular e eletiva), para o 2º período letivo de 2027, pelos estudantes de Pós-Graduação, nos Colegiados de Cursos de Pós-Graduação stricto sensu."]}, {"data": "2027-08-02", "data_exibicao": "02 e 03/08/2027", "mes_label": "AGO 2027", "dia_semana": "segunda e terça-feira", "itens": ["Período para requerimento de matrícula (3ª fase) para o 2º período letivo de 2027 em atividades dos núcleos geral (formação livre) e complementar (formação transversal), pelos estudantes veteranos de Graduação, no Sistema Acadêmico de Graduação (SiGA) e no SiGA Mobile."], "data_fim": "2027-08-03"}, {"data": "2027-08-06", "data_exibicao": "06/08/2027", "mes_label": "AGO 2027", "dia_semana": "sexta-feira", "itens": ["Resultado da 3ª fase da matrícula dos estudantes veteranos de Graduação para o 2º período letivo de 2027."]}, {"data": "2027-08-09", "data_exibicao": "09/08/2027", "mes_label": "AGO 2027", "dia_semana": "segunda-feira", "itens": ["Requerimento de matrícula (4ª fase) em atividades acadêmicas da Pós-Graduação (núcleo avançado) pelos estudantes de Graduação, para o 2º período letivo de 2027, nos Colegiados de Cursos de Pós-Graduação.", "Requerimento de matrícula em atividades acadêmicas curriculares de Graduação, pelos estudantes de Pós-Graduação, para o 2º período letivo de 2027, nas Unidades Acadêmicas responsáveis pela oferta das atividades.", "Reformulação de matrícula dos ingressantes no 2º período letivo de 2027 do Processo Seletivo 2027 - Habilidades que solicitaram aproveitamento de estudos, nos Colegiados de Cursos de Graduação."]}, {"data": "2027-08-10", "data_exibicao": "10/08/2027", "mes_label": "AGO 2027", "dia_semana": "terça-feira", "itens": ["Requerimento de matrícula isolada em atividades acadêmicas curriculares de Graduação e Pós-Graduação para o 2º período letivo de 2027."]}, {"data": "2027-08-12", "data_exibicao": "12/08/2027", "mes_label": "AGO 2027", "dia_semana": "quinta-feira", "itens": ["Matrícula dos estudantes de reopção nos Colegiados de Cursos de Graduação.", "Matrícula dos estudantes de continuidade de estudos visando à obtenção de novo diploma ou habilitação no 2º período letivo de 2027, nos Colegiados de Cursos de Graduação.", "Data-limite para registro acadêmico e matrícula de estudantes intercambistas de graduação ingressantes no 2º período letivo de 2027.", "Matrícula em atividades acadêmicas curriculares de Pós-Graduação pelos estudantes de Graduação, para o 2º período letivo de 2027, nos Colegiados de Cursos de Pós-Graduação.", "Matrícula em atividades acadêmicas curriculares de Graduação pelos estudantes de Pós-Graduação, para o 2º período letivo de 2027, nas Unidades Acadêmicas responsáveis pela oferta das atividades."]}, {"data": "2027-08-13", "data_exibicao": "13/08/2027", "mes_label": "AGO 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para divulgação dos resultados dos requerimentos de matrícula isolada em atividades acadêmicas curriculares para o 2º período letivo de 2027.", "Data-limite para análise e lançamento da mudança de percurso curricular (modalidade ou habilitação) dos estudantes de Graduação, para o 2º período letivo de 2027, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA).", "Data-limite para lançamento dos trabalhos finais dos estudantes que concluíram a Pós-Graduação no 1º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação, no Sistema Acadêmico de Pós-Graduação."]}, {"data": "2027-08-13", "data_exibicao": "13 a 18/08/2027", "mes_label": "AGO 2027", "dia_semana": "sexta a quarta-feira", "itens": ["Matrícula isolada em atividades acadêmicas curriculares de Graduação e Pós-Graduação para o 2º período letivo de 2027."], "data_fim": "2027-08-18"}, {"data": "2027-08-15", "data_exibicao": "15/08/2027", "mes_label": "AGO 2027", "dia_semana": "domingo", "itens": ["Feriado em Belo Horizonte: Assunção de Nossa Senhora."]}, {"data": "2027-08-19", "data_exibicao": "19/08/2027", "mes_label": "AGO 2027", "dia_semana": "quinta-feira", "itens": ["Realização de atividades acadêmicas complementares no turno noturno, em substituição às aulas dos cursos de Graduação.", "Data-limite para divulgação das vagas remanescentes de Graduação a serem ofertadas para mudança de turno e continuidade de estudos visando à obtenção de novo diploma ou habilitação para o 1º período letivo de 2028, na página eletrônica do DRCA."]}, {"data": "2027-08-19", "data_exibicao": "19 a 23/08/2027", "mes_label": "AGO 2027", "dia_semana": "quinta a segunda-feira", "itens": ["Período de inscrição no processo seletivo para mudança de turno para o 1º período letivo de 2028, pelos estudantes de Graduação, nos Colegiados de Cursos de Graduação.", "Período de inscrição no processo seletivo para continuidade de estudos visando à obtenção de novo diploma ou habilitação para início no 1º período letivo de 2028, no DRCA."], "data_fim": "2027-08-23"}, {"data": "2027-08-27", "data_exibicao": "27/08/2027", "mes_label": "AGO 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para lançamento dos acertos de matrícula da Pós-Graduação referentes ao 2º período letivo de 2027, pelo Colegiado de Cursos de Pós-Graduação, no Sistema Acadêmico de Pós-Graduação."]}, {"data": "2027-09-01", "data_exibicao": "01/09/2027", "mes_label": "SET 2027", "dia_semana": "quarta-feira", "itens": ["Data-limite para requerimento de trancamento total de matrícula, sem justificativa, no 2º período letivo de 2027 para os estudantes de Graduação."]}, {"data": "2027-09-06", "data_exibicao": "06 a 10/09/2027", "mes_label": "SET 2027", "dia_semana": "segunda a sexta-feira", "itens": ["Período para solicitação de mudança de percurso curricular (modalidade ou habilitação) para o 1º período letivo de 2028, pelos estudantes de Graduação, nos Colegiados de Cursos de Graduação."], "data_fim": "2027-09-10"}, {"data": "2027-09-07", "data_exibicao": "07/09/2027", "mes_label": "SET 2027", "dia_semana": "terça-feira", "itens": ["Feriado: Independência do Brasil."]}, {"data": "2027-09-10", "data_exibicao": "10/09/2027", "mes_label": "SET 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para requerimento de aproveitamento de estudos, pelos estudantes de Graduação, nos Colegiados de Cursos de Graduação.", "Término do período para requerimento on-line de exame de comprovação de conhecimentos em atividades acadêmicas curriculares para o 2º período letivo de 2027, pelos estudantes de Graduação, nos Colegiados de Cursos de Graduação.", "Término do período para requerimento on-line de Regime Acadêmico Especial para Permanência (RAEP) para o 2º período letivo de 2027, pelos estudantes de Graduação."]}, {"data": "2027-09-15", "data_exibicao": "15/09/2027", "mes_label": "SET 2027", "dia_semana": "quarta-feira", "itens": ["Data-limite para divulgação e comunicação ao DRCA dos requerimentos de continuidade de estudos visando à obtenção de novo diploma ou habilitação deferidos para o 1º período letivo de 2028, pelos Colegiados de Cursos de Graduação.", "Data-limite para lançamento e comunicação ao DRCA da relação de estudantes de Graduação com mudança de turno deferida para o 1º período letivo de 2028, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA).", "Término do período de protocolo de pedidos de ajustes e reformas curriculares, efetuados pelos Colegiados de Cursos de Graduação, na Pró-Reitoria de Graduação."]}, {"data": "2027-09-22", "data_exibicao": "22/09/2027", "mes_label": "SET 2027", "dia_semana": "quarta-feira", "itens": ["Realização de atividades acadêmicas complementares no turno noturno, em substituição às aulas dos cursos de Graduação."]}, {"data": "2027-10-05", "data_exibicao": "05 a 07/10/2027", "mes_label": "OUT 2027", "dia_semana": "terça a quinta-feira", "itens": ["Apresentação de trabalhos da Semana do Conhecimento da UFMG nas Unidades Acadêmicas. Não devem ocorrer atividades avaliativas nestas datas."], "data_fim": "2027-10-07"}, {"data": "2027-10-08", "data_exibicao": "08/10/2027", "mes_label": "OUT 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para solicitação da oferta de atividades acadêmicas e da alocação de encargos didáticos para o 1º período letivo de 2028, pelos Colegiados de Cursos de Pós-Graduação, aos Departamentos Acadêmicos ou estruturas equivalentes."]}, {"data": "2027-10-12", "data_exibicao": "12/10/2027", "mes_label": "OUT 2027", "dia_semana": "terça-feira", "itens": ["Feriado: Nossa Senhora Aparecida."]}, {"data": "2027-10-15", "data_exibicao": "15/10/2027", "mes_label": "OUT 2027", "dia_semana": "sexta-feira", "itens": ["Realização de atividades acadêmicas complementares no turno noturno, em substituição às aulas dos cursos de Graduação.", "Data-limite para requerimento de trancamento parcial de matrícula em atividades acadêmicas da Pós-Graduação.", "Data-limite para requerimento de trancamento parcial de matrícula, com ou sem justificativa, em atividades acadêmicas curriculares da Graduação.", "Data-limite para requerimento de escolha de curso pelos estudantes de graduação, matriculados em estruturas formativas de tronco comum e que cumpriram os critérios mínimos de integralização do tronco comum, para início no 1º período letivo de 2028, no Sistema Acadêmico de Graduação (SiGA)."]}, {"data": "2027-10-18", "data_exibicao": "18/10/2027", "mes_label": "OUT 2027", "dia_semana": "segunda-feira", "itens": ["Data-limite para divulgação pelo DRCA, em sua página eletrônica, das vagas remanescentes de Graduação a serem ofertadas para Transferência e Obtenção de Novo Título para ingresso no 1º período letivo de 2028."]}, {"data": "2027-10-18", "data_exibicao": "18 a 23/10/2027", "mes_label": "OUT 2027", "dia_semana": "segunda a sábado", "itens": ["Semana do Conhecimento da UFMG. Não devem ocorrer atividades avaliativas nos dias 20 a 23 de outubro."], "data_fim": "2027-10-23"}, {"data": "2027-10-22", "data_exibicao": "22/10/2027", "mes_label": "OUT 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para envio da oferta de atividades acadêmicas e da alocação de encargos didáticos do 1º período letivo de 2028, pelos Departamentos Acadêmicos ou estruturas equivalentes, aos Colegiados de Cursos de Pós-Graduação."]}, {"data": "2027-10-25", "data_exibicao": "25/10/2027", "mes_label": "OUT 2027", "dia_semana": "segunda-feira", "itens": ["Início do período para lançamento da oferta de atividades acadêmicas para o 1º período letivo de 2028, pelos Colegiados de Cursos de Pós-Graduação stricto sensu e lato sensu, no Sistema Acadêmico de Pós-Graduação."]}, {"data": "2027-10-28", "data_exibicao": "28/10/2027", "mes_label": "OUT 2027", "dia_semana": "quinta-feira", "itens": ["Feriado: Dia do Servidor Público e Comemoração do Dia do Professor."]}, {"data": "2027-10-30", "data_exibicao": "30/10/2027", "mes_label": "OUT 2027", "dia_semana": "sábado", "itens": ["Data-limite para lançamento do trancamento parcial de matrícula, com ou sem justificativa, pelos Colegiados de Cursos de Graduação e Pós-Graduação."]}, {"data": "2027-11-01", "data_exibicao": "01/11/2027", "mes_label": "NOV 2027", "dia_semana": "segunda-feira", "itens": ["Recesso Escolar."]}, {"data": "2027-11-02", "data_exibicao": "02/11/2027", "mes_label": "NOV 2027", "dia_semana": "terça-feira", "itens": ["Feriado: Finados."]}, {"data": "2027-11-05", "data_exibicao": "05/11/2027", "mes_label": "NOV 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para divulgação dos requerimentos de aproveitamento de estudos, pelos Colegiados de Cursos de Graduação."]}, {"data": "2027-11-15", "data_exibicao": "15/11/2027", "mes_label": "NOV 2027", "dia_semana": "segunda-feira", "itens": ["Feriado: Proclamação da República."]}, {"data": "2027-11-16", "data_exibicao": "16 a 18/11/2027", "mes_label": "NOV 2027", "dia_semana": "terça a quinta-feira", "itens": ["Período para inscrição à colação de grau pelos prováveis estudantes concluintes de Graduação do 2º período letivo de 2027, nas Unidades Acadêmicas.", "Período para reformulação dos planos de estudos e para a inclusão de atividades acadêmicas de Formação Complementar Aberta (núcleo complementar) para o 1º período letivo de 2028, pelos estudantes veteranos de Graduação, no Sistema Acadêmico de Graduação (SiGA)."], "data_fim": "2027-11-18"}, {"data": "2027-11-18", "data_exibicao": "18/11/2027", "mes_label": "NOV 2027", "dia_semana": "quinta-feira", "itens": ["Realização de atividades acadêmicas complementares no turno noturno, em substituição às aulas dos cursos de Graduação."]}, {"data": "2027-11-20", "data_exibicao": "20/11/2027", "mes_label": "NOV 2027", "dia_semana": "sábado", "itens": ["Feriado: Dia Nacional de Zumbi e da Consciência Negra."]}, {"data": "2027-11-22", "data_exibicao": "22/11/2027", "mes_label": "NOV 2027", "dia_semana": "segunda-feira", "itens": ["Início do período para colação de grau dos estudantes concluintes de Graduação do 2º período letivo de 2027."]}, {"data": "2027-11-26", "data_exibicao": "26/11/2027", "mes_label": "NOV 2027", "dia_semana": "sexta-feira", "itens": ["Término do período para lançamento da oferta de atividades acadêmicas para o 1º período letivo de 2028, pelos Colegiados de Cursos de Pós-Graduação stricto sensu e lato sensu, no Sistema Acadêmico de Pós-Graduação.", "Data-limite para lançamento do calendário para realização da matrícula on-line para o 1º período letivo de 2028, pelos Colegiados de Cursos de Pós-Graduação stricto sensu, no Sistema de Matrícula da Pós-Graduação."]}, {"data": "2027-11-29", "data_exibicao": "29/11/2027", "mes_label": "NOV 2027", "dia_semana": "segunda-feira", "itens": ["Início do período para requerimento de matrícula antecipada em atividades a serem ofertadas entre o 2º período letivo de 2027 e o 1º período letivo de 2028, nos Colegiados de Cursos de Graduação."]}, {"data": "2027-12-01", "data_exibicao": "01/12/2027", "mes_label": "DEZ 2027", "dia_semana": "quarta-feira", "itens": ["Início do período para registro acadêmico dos candidatos classificados nos processos seletivos de Pós-Graduação, para o 1º período letivo de 2028, nos cursos de Pós-Graduação.", "Início do período de matrícula (regular e eletiva) on-line para o 1º período letivo de 2028, pelos estudantes de Pós-Graduação stricto sensu, no Sistema de Matrícula de Pós-Graduação.", "Início do período de matrícula para o 1º período letivo de 2028, pelos estudantes de Pós-Graduação lato sensu, nos Colegiados de Cursos."]}, {"data": "2027-12-03", "data_exibicao": "03/12/2027", "mes_label": "DEZ 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para envio ao DRCA da documentação para registro acadêmico de estudantes de Pós-Graduação para o 2º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação.", "Data-limite para envio ao DRCA da documentação para registro acadêmico de Residentes Pós-Doutorais para o 2º período letivo de 2027, pelos Colegiados de Cursos de Pós-Graduação.", "Data-limite para requerimento de trancamento total de matrícula, no 2º período letivo de 2027, para os estudantes de Pós-Graduação.", "Data-limite para requerimento de trancamento total de matrícula, com justificativa, conforme determinações do art. 96 da Resolução Complementar do CEPE nº 01/2018, no 2º período letivo de 2027, pelos estudantes de Graduação.", "ENCERRAMENTO DO 2º PERÍODO LETIVO DE 2027."]}, {"data": "2027-12-06", "data_exibicao": "06/12/2027", "mes_label": "DEZ 2027", "dia_semana": "segunda-feira", "itens": ["Data-limite para fechamento dos resultados finais do 2º período letivo de 2027 em atividades acadêmicas de Graduação, pelos docentes, no Sistema Diário de Classe Eletrônico."]}, {"data": "2027-12-08", "data_exibicao": "08/12/2027", "mes_label": "DEZ 2027", "dia_semana": "quarta-feira", "itens": ["Feriado em Belo Horizonte: Imaculada Conceição."]}, {"data": "2027-12-10", "data_exibicao": "10/12/2027", "mes_label": "DEZ 2027", "dia_semana": "sexta-feira", "itens": ["Data-limite para fechamento dos resultados de exames especiais do 2º período letivo de 2027, pelos docentes, no Sistema Diário de Classe Eletrônico.", "Data-limite para fechamento dos resultados finais do 2º período letivo de 2027 das atividades acadêmicas de Pós-Graduação, pelos docentes, no Sistema Diário de Classe Eletrônico.", "Data-limite para conferência dos estudantes concluintes do 2º período letivo de 2027 em continuidade de estudos, visando à obtenção de novo diploma ou habilitação deferida para o 1º período letivo de 2028, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA)."]}, {"data": "2027-12-23", "data_exibicao": "23/12/2027", "mes_label": "DEZ 2027", "dia_semana": "quinta-feira", "itens": ["Data-limite para a conferência dos estudantes concluintes do 2º período letivo de 2027, pelos Colegiados de Cursos de Graduação, no Sistema Acadêmico de Graduação (SiGA)."]}, {"data": "2027-12-25", "data_exibicao": "25/12/2027", "mes_label": "DEZ 2027", "dia_semana": "sábado", "itens": ["Feriado: Natal."]}, {"data": "2028-01-01", "data_exibicao": "01/01/2028", "mes_label": "JAN 2028", "dia_semana": "sábado", "itens": ["Feriado: Confraternização Universal."]}, {"data": "2028-01-05", "data_exibicao": "05/01/2028", "mes_label": "JAN 2028", "dia_semana": "quarta-feira", "itens": ["Data-limite de matrícula on-line (regular e eletiva) para o 1º período letivo de 2028, pelos estudantes de Pós-Graduação stricto sensu, no Sistema de Matrícula da Pós-Graduação."]}, {"data": "2028-01-07", "data_exibicao": "07/01/2028", "mes_label": "JAN 2028", "dia_semana": "sexta-feira", "itens": ["Data-limite para a efetivação da matrícula (regular e eletiva) em atividades acadêmicas de Pós-Graduação stricto sensu para o 1º período letivo de 2028, pelos Colegiados de Cursos de Pós-Graduação, no Sistema de Matrícula da Pós-Graduação."]}, {"data": "2028-01-21", "data_exibicao": "21/01/2028", "mes_label": "JAN 2028", "dia_semana": "sexta-feira", "itens": ["Término do período para requerimento de matrícula antecipada em atividades a serem ofertadas entre o 2º período letivo de 2027 e o 1º período letivo de 2028, nos Colegiados de Cursos de Graduação."]}, {"data": "2028-01-24", "data_exibicao": "24/01/2028", "mes_label": "JAN 2028", "dia_semana": "segunda-feira", "itens": ["Requerimento de matrícula (1ª fase) para o 1º período letivo de 2028, pelos estudantes veteranos de Graduação, exclusivamente no SiGA Mobile pelos estudantes veteranos de Graduação."]}, {"data": "2028-01-25", "data_exibicao": "25 e 26/01/2028", "mes_label": "JAN 2028", "dia_semana": "terça e quarta-feira", "itens": ["Período para requerimento de matrícula (1ª fase) para o 1º período letivo de 2028, no Sistema Acadêmico de Graduação (SiGA) e no SiGA Mobile pelos estudantes veteranos de Graduação."], "data_fim": "2028-01-26"}]};
+    (function initCalendarTicker() {
+      const ticker = document.getElementById('calTicker');
+      const dias = (CALENDAR_DATA && Array.isArray(CALENDAR_DATA.dias))
+        ? CALENDAR_DATA.dias.filter(d => Array.isArray(d.itens) && d.itens.length > 0)
+        : [];
+      if (!ticker || dias.length === 0) return;
+
+      const now = new Date();
+      const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+      // Seleciona o dia atual (se tiver informacao) + os proximos 3 dias com informacao (pulando dias sem evento)
+      function selectWindowDays(allDays, refIso) {
+        const isTodayEntry = (d) => d.data === refIso || (d.data_fim && d.data <= refIso && refIso <= d.data_fim);
+        const todayEntries = allDays.filter(isTodayEntry);
+        const futureEntries = allDays.filter(d => d.data > refIso && !isTodayEntry(d));
+        const selected = [];
+        todayEntries.forEach(d => selected.push({ ...d, _isToday: true }));
+        // Pega os proximos 3 dias distintos com informacao
+        const seenFutureDates = new Set();
+        for (const d of futureEntries) {
+          if (!seenFutureDates.has(d.data) && seenFutureDates.size >= 3) break;
+          seenFutureDates.add(d.data);
+          selected.push({ ...d, _isToday: false });
+        }
+        if (selected.length === 0) {
+          const last = allDays[allDays.length - 1];
+          selected.push({ ...last, _isToday: false });
+        }
+        return selected;
+      }
+
+      const windowDays = selectWindowDays(dias, todayIso);
+      const dayTagEl = document.getElementById('calDayTag');
+      const dateNumEl = document.getElementById('calDateNum');
+      const monthSubEl = document.getElementById('calMonthSub');
+      const weekdayEl = document.getElementById('calWeekday');
+      const counterEl = document.getElementById('calCounter');
+      const eventTextEl = document.getElementById('calEventText');
+      const progressBarEl = document.getElementById('calProgressBar');
+      const prevBtn = document.getElementById('calPrevBtn');
+      const pauseBtn = document.getElementById('calPauseBtn');
+      const nextBtn = document.getElementById('calNextBtn');
+
+      const INTERVAL_MS = 20000; // 20 segundos estaticos por informacao
+      let dayIdx = 0;
+      let itemIdx = 0;
+      let paused = false;
+      let timerId = null;
+
+      function restartProgress() {
+        progressBarEl.style.transition = 'none';
+        progressBarEl.style.width = '0%';
+        if (paused) return;
+        // Forca reflow para reiniciar animacao de 20s
+        void progressBarEl.offsetWidth;
+        progressBarEl.style.transition = 'width ' + INTERVAL_MS + 'ms linear';
+        progressBarEl.style.width = '100%';
+      }
+
+      function abbrSingleDay(part) {
+        const p = (part || '').trim().toLowerCase();
+        if (p.startsWith('dom')) return 'DOM';
+        if (p.startsWith('seg')) return 'SEG';
+        if (p.startsWith('ter')) return 'TER';
+        if (p.startsWith('qua')) return 'QUA';
+        if (p.startsWith('qui')) return 'QUI';
+        if (p.startsWith('sex')) return 'SEX';
+        if (p.startsWith('sáb') || p.startsWith('sab')) return 'SÁB';
+        return p.slice(0, 3).toUpperCase();
+      }
+
+      function abbrWeekday(w) {
+        const raw = (w || '').trim().toLowerCase();
+        if (raw.includes(' a ')) {
+          const [a, b] = raw.split(' a ');
+          return abbrSingleDay(a) + '–' + abbrSingleDay(b);
+        }
+        if (raw.includes(' e ')) {
+          const [a, b] = raw.split(' e ');
+          return abbrSingleDay(a) + '/' + abbrSingleDay(b);
+        }
+        return abbrSingleDay(raw);
+      }
+
+      function shortDayNum(curDay) {
+        const ex = curDay.data_exibicao || '';
+        const mRangeA = ex.match(/^(\d{1,2})\s*a\s*(\d{1,2})/);
+        if (mRangeA) return mRangeA[1] + '–' + mRangeA[2];
+        const mRangeE = ex.match(/^(\d{1,2})\s*e\s*(\d{1,2})/);
+        if (mRangeE) return mRangeE[1] + '/' + mRangeE[2];
+        const mSingle = ex.match(/^(\d{1,2})/);
+        if (mSingle) return mSingle[1];
+        return (curDay.data || '').slice(-2);
+      }
+
+      function renderCurrent(animateText = true) {
+        const curDay = windowDays[dayIdx];
+        const totalItems = curDay.itens.length;
+
+        // A data permanece estatica enquanto rodam os itens do mesmo dia
+        ticker.classList.toggle('theme-today', Boolean(curDay._isToday));
+        dayTagEl.textContent = curDay._isToday ? 'HOJE' : 'PRÓXIMO';
+        const dStr = shortDayNum(curDay);
+        dateNumEl.textContent = dStr;
+        dateNumEl.style.fontSize = dStr.length > 2 ? '1.75rem' : '2.5rem';
+        if (monthSubEl) monthSubEl.textContent = curDay.mes_label || (curDay.data || '').slice(0, 7);
+        const wAbbr = abbrWeekday(curDay.dia_semana);
+        weekdayEl.textContent = wAbbr;
+        weekdayEl.style.fontSize = wAbbr.length > 3 ? '1.15rem' : '1.75rem';
+
+        const dayLabel = windowDays.length > 1 ? ('Dia ' + (dayIdx + 1) + '/' + windowDays.length + ' • ') : '';
+        counterEl.textContent = dayLabel + 'Info ' + (itemIdx + 1) + '/' + totalItems;
+
+        if (animateText) {
+          eventTextEl.style.opacity = '0.2';
+          setTimeout(() => {
+            eventTextEl.textContent = curDay.itens[itemIdx];
+            eventTextEl.style.opacity = '1';
+          }, 150);
+        } else {
+          eventTextEl.textContent = curDay.itens[itemIdx];
+        }
+        restartProgress();
+      }
+
+      function stepNext() {
+        const curDay = windowDays[dayIdx];
+        if (itemIdx + 1 < curDay.itens.length) {
+          // Ainda ha informacoes no mesmo dia -> mantem o dia estatico e gira so o texto
+          itemIdx++;
+        } else {
+          // Acabaram todas as informacoes do dia -> avanca para o proximo dia com informacao
+          itemIdx = 0;
+          dayIdx = (dayIdx + 1) % windowDays.length;
+        }
+        renderCurrent(true);
+      }
+
+      function stepPrev() {
+        if (itemIdx > 0) {
+          itemIdx--;
+        } else {
+          dayIdx = (dayIdx - 1 + windowDays.length) % windowDays.length;
+          itemIdx = windowDays[dayIdx].itens.length - 1;
+        }
+        renderCurrent(true);
+      }
+
+      function scheduleTick() {
+        if (timerId) clearInterval(timerId);
+        if (!paused) {
+          timerId = setInterval(stepNext, INTERVAL_MS);
+        }
+      }
+
+      prevBtn.addEventListener('click', () => {
+        stepPrev();
+        scheduleTick();
+      });
+      nextBtn.addEventListener('click', () => {
+        stepNext();
+        scheduleTick();
+      });
+      pauseBtn.addEventListener('click', () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? '▶' : '⏸';
+        if (paused) {
+          if (timerId) clearInterval(timerId);
+          progressBarEl.style.transition = 'none';
+        } else {
+          restartProgress();
+          scheduleTick();
+        }
+      });
+
+      ticker.style.display = 'flex';
+      renderCurrent(false);
+      scheduleTick();
+    })();
+  </script>
+</body>
+</html>
