@@ -1,0 +1,439 @@
+{
+  "atualizado_em": "2026-12-20 19:20:00",
+  "modelo": "gemini-2.5-flash (revisão inicial verificada)",
+  "erros_pagina": {
+    "ebap": [
+      {
+        "processo": "Centro pedagáogico (CP) 4º E 7º ANO",
+        "trecho": "Centro pedagáogico (CP) 4º E 7º ANO",
+        "tipo": "Digitação no título da página",
+        "sugestao": "Centro Pedagógico (CP) 4º E 7º ANO"
+      }
+    ],
+    "graduacao": [
+      {
+        "processo": "Concurso Vestibuar Habilidades – 2027",
+        "trecho": "Concurso Vestibuar Habilidades – 2027",
+        "tipo": "Digitação no título da página",
+        "sugestao": "Concurso Vestibular Habilidades – 2027"
+      }
+    ],
+    "sisu": []
+  },
+  "pdfs": {
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO.pdf": {
+      "hash": "dbad8f2c7b11cccd",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "para ingressar na quarta e sétima série do Ensino Fundamental",
+          "tipo": "Erro de conteúdo (copia-e-cola)",
+          "sugestao": "A instrução é do 1º ano — corrigir para 'para ingressar no 1º ano do Ensino Fundamental'."
+        },
+        {
+          "pagina": "1",
+          "trecho": "TODOS(AS) os(as) candidatos(as) classificados(a)",
+          "tipo": "Flexão incompleta",
+          "sugestao": "classificados(as)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "A etapa 3 são para os candidatos(as) que irão submeter Banca...",
+          "tipo": "Concordância e regência",
+          "sugestao": "A etapa 3 é para os(as) candidatos(as) que irão se submeter à Banca..."
+        },
+        {
+          "pagina": "1",
+          "trecho": "relacionada a série",
+          "tipo": "Crase",
+          "sugestao": "relacionada à série"
+        },
+        {
+          "pagina": "1",
+          "trecho": "junto a seção de ensino",
+          "tipo": "Crase",
+          "sugestao": "junto à Seção de Ensino"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Obs:",
+          "tipo": "Abreviação",
+          "sugestao": "Obs.:"
+        },
+        {
+          "pagina": "1",
+          "trecho": "conforme escala divulgado",
+          "tipo": "Concordância",
+          "sugestao": "conforme escala divulgada"
+        },
+        {
+          "pagina": "1",
+          "trecho": "concorrer a vaga reservada",
+          "tipo": "Crase",
+          "sugestao": "concorrer à vaga reservada"
+        },
+        {
+          "pagina": "2",
+          "trecho": "o candidato no qual seu representante legal ou um dos pais incorrer",
+          "tipo": "Regência / pronome",
+          "sugestao": "o candidato cujo representante legal ou um dos pais incorrer"
+        },
+        {
+          "pagina": "2",
+          "trecho": "dos sorteados na 1ª Chamada do CP/UFMG 2026. (na Agenda)",
+          "tipo": "Ano errado",
+          "sugestao": "CP/UFMG 2027"
+        },
+        {
+          "pagina": "3",
+          "trecho": "usados no Processo seletivo CP/UFMG 2024. (item 1.1)",
+          "tipo": "Ano errado",
+          "sugestao": "Processo Seletivo CP/UFMG 2027"
+        },
+        {
+          "pagina": "4",
+          "trecho": "Uma fotografias 3x4(digitalizada) recente, tiradas há menos de um ano.",
+          "tipo": "Concordância e espaço",
+          "sugestao": "Uma fotografia 3x4 (digitalizada) recente, tirada há menos de um ano."
+        },
+        {
+          "pagina": "4",
+          "trecho": "O preenchimento das vagas não ocupadas será feita (item 3)",
+          "tipo": "Concordância",
+          "sugestao": "será feito"
+        },
+        {
+          "pagina": "4",
+          "trecho": "a partir do dia 07 de de dezembro de 2026. (item 4)",
+          "tipo": "Palavra repetida",
+          "sugestao": "07 de dezembro de 2026"
+        },
+        {
+          "pagina": "1–4",
+          "trecho": "email (alternando com e-mail)",
+          "tipo": "Grafia / padronização",
+          "sugestao": "Padronizar como 'e-mail' (com hífen)."
+        }
+      ]
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS.pdf": {
+      "hash": "673e57f82e1cc0b5",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "classificados(a)",
+          "tipo": "Flexão incompleta",
+          "sugestao": "classificados(as)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "relacionada a série",
+          "tipo": "Crase",
+          "sugestao": "relacionada à série"
+        },
+        {
+          "pagina": "1",
+          "trecho": "junto a seção de ensino",
+          "tipo": "Crase",
+          "sugestao": "junto à Seção de Ensino"
+        },
+        {
+          "pagina": "1",
+          "trecho": "às 08:00hs",
+          "tipo": "Símbolo de hora",
+          "sugestao": "às 08h ou às 08:00 (não se usa 'hs')"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Obs:",
+          "tipo": "Abreviação",
+          "sugestao": "Obs.:"
+        },
+        {
+          "pagina": "1",
+          "trecho": "o candidato no qual seu representante legal ou um dos pais incorrer",
+          "tipo": "Regência / pronome",
+          "sugestao": "o candidato cujo representante legal ou um dos pais incorrer"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Para realiza-lo",
+          "tipo": "Acentuação",
+          "sugestao": "Para realizá-lo"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Uma fotografias 3x4 recentes (digitalizada), tiradas há menos de um ano;",
+          "tipo": "Concordância",
+          "sugestao": "Uma fotografia 3x4 recente (digitalizada), tirada há menos de um ano;"
+        },
+        {
+          "pagina": "4",
+          "trecho": "O preenchimento das vagas não ocupadas será feita (item 3)",
+          "tipo": "Concordância",
+          "sugestao": "será feito"
+        },
+        {
+          "pagina": "4",
+          "trecho": "a partir do dia 07 de dezembro de 2027. (item 4)",
+          "tipo": "Ano errado",
+          "sugestao": "07 de dezembro de 2026 (a 1ª chamada ocorreu em dez/2026)"
+        },
+        {
+          "pagina": "1–4",
+          "trecho": "email (alternando com e-mail)",
+          "tipo": "Grafia / padronização",
+          "sugestao": "Padronizar como 'e-mail' (com hífen)."
+        }
+      ]
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCAO2.pdf": {
+      "hash": "4bcdf010756a7f8c",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "é um ato acadêmico obrigatório ... que envolvem duas etapas",
+          "tipo": "Concordância verbal",
+          "sugestao": "que envolve duas etapas"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Convenção da Convenção da Apostila de Haia (repetido 3x no item 1.1)",
+          "tipo": "Expressão duplicada",
+          "sugestao": "Convenção da Apostila de Haia"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Termo(s) de Responsabilidade Financeira (TRF)... devidamente apostiladas ... ou legalizadas",
+          "tipo": "Concordância nominal",
+          "sugestao": "devidamente apostilados ... ou legalizados"
+        },
+        {
+          "pagina": "1",
+          "trecho": "TRF Pessoa J urídica",
+          "tipo": "Digitação (espaço)",
+          "sugestao": "TRF Pessoa Jurídica"
+        },
+        {
+          "pagina": "2",
+          "trecho": "será pedido a tradução dos documentos.",
+          "tipo": "Concordância nominal",
+          "sugestao": "será pedida a tradução dos documentos."
+        },
+        {
+          "pagina": "2",
+          "trecho": "Após este comunicado, Clique aqui",
+          "tipo": "Maiúscula indevida",
+          "sugestao": "Após este comunicado, clique aqui"
+        },
+        {
+          "pagina": "4",
+          "trecho": "“ACESSOS AOS SITEMAS UFMG’’",
+          "tipo": "Digitação e aspas",
+          "sugestao": "“ACESSOS AOS SISTEMAS UFMG”"
+        },
+        {
+          "pagina": "4",
+          "trecho": "“MEUS PRIMEIROS PASSOS’’ e “ CARTEIRINHA DA UFMG”",
+          "tipo": "Aspas / espaço",
+          "sugestao": "Usar aspas duplas padronizadas sem espaço interno."
+        },
+        {
+          "pagina": "4",
+          "trecho": "preencher o requerimento. (clique aqui para acessar o formulário) e encaminhá-lo",
+          "tipo": "Pontuação",
+          "sugestao": "Remover o ponto antes dos parênteses."
+        },
+        {
+          "pagina": "1–4",
+          "trecho": "email (alternando com e-mail)",
+          "tipo": "Grafia / padronização",
+          "sugestao": "Padronizar como 'e-mail'."
+        }
+      ]
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/11/INSTRUCAO.pdf": {
+      "hash": "60a8ea139516c83a",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "é um ato acadêmico obrigatório ... que envolvem duas etapas",
+          "tipo": "Concordância verbal",
+          "sugestao": "que envolve duas etapas"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Convenção da Convenção da Apostila de Haia (repetido 3x no item 1.1)",
+          "tipo": "Expressão duplicada",
+          "sugestao": "Convenção da Apostila de Haia"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Termo(s) de Responsabilidade Financeira (TRF)... devidamente apostiladas ... ou legalizadas",
+          "tipo": "Concordância nominal",
+          "sugestao": "devidamente apostilados ... ou legalizados"
+        },
+        {
+          "pagina": "1",
+          "trecho": "TRF Pessoa J urídica",
+          "tipo": "Digitação (espaço)",
+          "sugestao": "TRF Pessoa Jurídica"
+        },
+        {
+          "pagina": "2",
+          "trecho": "será pedido a tradução dos documentos.",
+          "tipo": "Concordância nominal",
+          "sugestao": "será pedida a tradução dos documentos."
+        },
+        {
+          "pagina": "3",
+          "trecho": "Após este comunicado, Clique aqui",
+          "tipo": "Maiúscula indevida",
+          "sugestao": "Após este comunicado, clique aqui"
+        },
+        {
+          "pagina": "5",
+          "trecho": "“ACESSOS AOS SITEMAS UFMG’’",
+          "tipo": "Digitação e aspas",
+          "sugestao": "“ACESSOS AOS SISTEMAS UFMG”"
+        },
+        {
+          "pagina": "5",
+          "trecho": "“MEUS PRIMEIROS PASSOS’’ e “ CARTEIRINHA DA UFMG”",
+          "tipo": "Aspas / espaço",
+          "sugestao": "Usar aspas duplas padronizadas sem espaço interno."
+        },
+        {
+          "pagina": "5",
+          "trecho": "preencher o requerimento. (clique aqui para acessar o formulário) e encaminhá-lo",
+          "tipo": "Pontuação",
+          "sugestao": "Remover o ponto antes dos parênteses."
+        },
+        {
+          "pagina": "1–5",
+          "trecho": "email (alternando com e-mail)",
+          "tipo": "Grafia / padronização",
+          "sugestao": "Padronizar como 'e-mail'."
+        }
+      ]
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/11/PEC-G-Transferencia-Regulamento.pdf": {
+      "hash": "391c2e3f70b5a8c9",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "Transferência Externa de Alunos(a) (título e item III)",
+          "tipo": "Flexão incompleta",
+          "sugestao": "Alunos(as)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "vinculado à Instituição ... a pelo menos um SEMESTRE. (item 1.3)",
+          "tipo": "Uso de a / há",
+          "sugestao": "há pelo menos um semestre"
+        },
+        {
+          "pagina": "1",
+          "trecho": "(A PARTIR DO DIA 15/02/20027) (item 3.1)",
+          "tipo": "Digitação em data",
+          "sugestao": "(A PARTIR DO DIA 15/02/2027)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "o(a) aluno(a) de escolher um dos cursos (nota *)",
+          "tipo": "Palavra faltando",
+          "sugestao": "o(a) aluno(a) deve escolher um dos cursos"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Para maiores esclarecimentos à respeito (nota *)",
+          "tipo": "Crase indevida",
+          "sugestao": "a respeito (não há crase antes de palavra masculina)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Acesso aqui para obter os contatos (nota *)",
+          "tipo": "Digitação / verbo",
+          "sugestao": "Acesse aqui para obter os contatos"
+        },
+        {
+          "pagina": "2",
+          "trecho": "arquivo ÚNICO em formato PDF de boa qualidade a documentação listada (item 4.3)",
+          "tipo": "Coesão / preposição",
+          "sugestao": "em arquivo único em formato PDF de boa qualidade, contendo a documentação listada..."
+        },
+        {
+          "pagina": "2",
+          "trecho": "Numeração pula de 5.1.2 para 5.1.4; seção VIII começa em 8.3; seção IX usa 8.5",
+          "tipo": "Numeração inconsistente",
+          "sugestao": "Corrigir sequência (5.1.3, 8.1, 9.1)."
+        },
+        {
+          "pagina": "2",
+          "trecho": "condições de participação expressos ... documentação e condição analisada (item 6.1)",
+          "tipo": "Concordância",
+          "sugestao": "expressas ... analisadas"
+        },
+        {
+          "pagina": "2",
+          "trecho": "lista de selecionados(a) (item 7.1)",
+          "tipo": "Flexão incompleta",
+          "sugestao": "selecionados(as)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "tiverem seu pedido de Transferência homologados (item 8.3)",
+          "tipo": "Concordância",
+          "sugestao": "seu pedido de Transferência homologado (ou seus pedidos ... homologados)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "os(as) candidatos(as) ... para o qual foi classificado(a) (item 8.4)",
+          "tipo": "Concordância",
+          "sugestao": "para o qual foram classificados(as)"
+        },
+        {
+          "pagina": "2–3",
+          "trecho": "03 de Março de 2027",
+          "tipo": "Maiúscula em mês",
+          "sugestao": "03 de março de 2027"
+        },
+        {
+          "pagina": "3",
+          "trecho": "com indicação de carga horário (item 8.5)",
+          "tipo": "Concordância / digitação",
+          "sugestao": "carga horária"
+        },
+        {
+          "pagina": "3",
+          "trecho": "“ ACESSOS AOS SISTEMAS UFMG (item 10.1)",
+          "tipo": "Aspas não fechadas",
+          "sugestao": "“ACESSOS AOS SISTEMAS UFMG”"
+        },
+        {
+          "pagina": "2–3",
+          "trecho": "email (alternando com e-mail)",
+          "tipo": "Grafia / padronização",
+          "sugestao": "Padronizar como 'e-mail'."
+        }
+      ]
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/04/Transferencia-Especial-2.pdf": {
+      "hash": "4ca5c6db0a4580cf",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "o requerimento deverá ser solicitado através do e-mail info@drca.ufmg.br",
+          "tipo": "Regência e pontuação",
+          "sugestao": "Preferível 'por meio do e-mail info@drca.ufmg.br.' (com ponto final)."
+        },
+        {
+          "pagina": "2",
+          "trecho": "no email cadastrado",
+          "tipo": "Grafia / padronização",
+          "sugestao": "no e-mail cadastrado (na pág. 1 está 'e-mail')."
+        }
+      ]
+    }
+  }
+}
