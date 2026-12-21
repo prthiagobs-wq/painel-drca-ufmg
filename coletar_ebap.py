@@ -1172,8 +1172,9 @@ def atualizar_revisao_gemini(out_dir: Path, data: dict[str, Any]) -> dict[str, A
                     "NÃO acuse siglas oficiais (UFMG, DRCA, EBAP, CP, Coltec, PEC-G, CEPE, SISU, "
                     "CRNM, CPF, PDF, IES, ABI) nem quebras de linha de PDF.\n"
                     'Retorne EXCLUSIVAMENTE um JSON no formato: '
-                    '[{"pagina":"1","trecho":"...","erro_exato":["palavra_errada"],"tipo":"...","sugestao":"...",'
+                    '[{"pagina":"1","trecho":"...","erro_exato":["palavra_errada"],"tipo":"Concordância","sugestao":"...",'
                     '"substituicoes":[{"de":"trecho literal curto no PDF com erro","para":"mesmo trecho corrigido"}]}]. '
+                    "Em 'tipo', use um rótulo curto (2 a 4 palavras, ex.: 'Ortografia', 'Concordância', 'Crase', 'Pontuação', 'Digitação'). "
                     "Em 'erro_exato', informe exatamente a(s) palavra(s) ou trecho(s) errado(s) dentro de 'trecho' para destaque em vermelho. "
                     "Em 'substituicoes', informe SOMENTE trechos literais curtos exatamente como aparecem no PDF e sua versão corrigida, "
                     "mantendo todo o resto do documento intacto. Se não houver erros reais, retorne [].\n\n"
@@ -1591,23 +1592,9 @@ def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_pa
                 box_x1 = min(page.rect.width - 36.0, max(x1 + 24.0, x1 * 1.05))
             box_y1 = min(next_y0, y1 + max(4.0, dom_size * 0.45))
 
-            # Amostra cor de fundo local (preserva celulas coloridas)
-            bg_rgb = (1.0, 1.0, 1.0)
-            try:
-                s_rect = pymupdf.Rect(
-                    max(0, x0 - 1), max(0, y0 - 1),
-                    min(page.rect.width, x0 + 2), min(page.rect.height, y0 + 2),
-                )
-                pix = page.get_pixmap(clip=s_rect, alpha=False)
-                if pix.width > 0 and pix.height > 0:
-                    px = pix.pixel(0, 0)
-                    if px[0] > 180 and px[1] > 180 and px[2] > 180:
-                        bg_rgb = (px[0] / 255.0, px[1] / 255.0, px[2] / 255.0)
-            except Exception:
-                pass
-
+            # Redige SOMENTE os glifos de texto (fill=False preserva 100% marca-texto amarelo, fundos coloridos e bordas!)
             redact_rect = pymupdf.Rect(x0 - 0.8, y0 - 0.6, x1 + 0.8, y1 + 0.6)
-            page.add_redact_annot(redact_rect, fill=bg_rgb)
+            page.add_redact_annot(redact_rect, fill=False)
 
             font_family = "Times, serif" if font_is_serif else "Helvetica, Arial, sans-serif"
             html_inner = _styled_text_to_html(new_text, new_styles)
@@ -1698,7 +1685,7 @@ def gerar_pdfs_corrigidos(
                     sort_keys=True,
                 )
                 corr_hash = hashlib.sha256(
-                    f"{rec.get('hash', '')}|{subs_sig}".encode("utf-8")
+                    f"v2-fillnone|{rec.get('hash', '')}|{subs_sig}".encode("utf-8")
                 ).hexdigest()[:16]
 
                 # Preenche numero exato da linha de cada erro se ainda nao estiver salvo
@@ -4884,6 +4871,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     .errors-table {{
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
     }}
     .errors-table th {{
       background: #f8fafc;
@@ -4902,6 +4890,15 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       color: #0f172a;
       vertical-align: top;
       line-height: 1.45;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }}
+    .errors-table td code {{
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.84rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }}
     .err-type-badge {{
       display: inline-block;
@@ -4910,7 +4907,9 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       color: #0f172a;
       font-size: 0.82rem;
       font-weight: 800;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }}
     .err-wrong-mark {{
       color: #dc2626;
@@ -7238,7 +7237,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
             + '<td><span class="err-type-badge">' + escH(e.tipo || 'Erro') + '</span></td>'
             + '<td>' + escH(e.sugestao) + '</td></tr>'
           ).join('');
-          pageBodyHtml = '<table class="errors-table"><thead><tr><th>Trecho na página</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + prows + '</tbody></table>';
+          pageBodyHtml = '<table class="errors-table"><colgroup><col style="width:38%;"><col style="width:24%;"><col style="width:38%;"></colgroup><thead><tr><th>Trecho na página</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + prows + '</tbody></table>';
         }}
         blocks.push(
           '<div class="errors-block-card">'
@@ -7262,12 +7261,12 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                 let innerTbl = '<p class="muted" style="margin:0;">Nenhum erro de português identificado neste PDF.</p>';
                 if (errs.length > 0) {{
                   const rows = errs.map(e =>
-                    '<tr><td style="width:128px;text-align:center;font-weight:800;white-space:nowrap;">' + escH(e.localizacao || e.pagina || '-') + '</td>'
+                    '<tr><td style="text-align:center;font-weight:800;">' + escH(e.localizacao || e.pagina || '-') + '</td>'
                     + '<td><code>' + highlightErrorText(e.trecho, e) + '</code></td>'
                     + '<td><span class="err-type-badge">' + escH(e.tipo || 'Erro') + '</span></td>'
                     + '<td>' + escH(e.sugestao) + '</td></tr>'
                   ).join('');
-                  innerTbl = '<table class="errors-table"><thead><tr><th>Pág.</th><th>Trecho original</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + rows + '</tbody></table>';
+                  innerTbl = '<table class="errors-table"><colgroup><col style="width:15%;"><col style="width:34%;"><col style="width:20%;"><col style="width:31%;"></colgroup><thead><tr><th>Pág.</th><th>Trecho original</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + rows + '</tbody></table>';
                 }}
                 const corrBtnHtml = inst.pdf_corrigido
                   ? '<a class="btn-link btn-secondary jelly-chip btn-pdf-corrected" href="' + escH(inst.pdf_corrigido) + '" target="_blank" download><span class="jelly-dot" aria-hidden="true"></span><span>📄 PDF Corrigido</span></a>'
