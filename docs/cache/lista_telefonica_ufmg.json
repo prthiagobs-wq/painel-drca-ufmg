@@ -1,0 +1,1296 @@
+[
+  {
+    "id": "sec_1",
+    "titulo": "FAFICH — Faculdade de Filosofia e Ciências Humanas (Graduação) — Atendimento Geral da Graduação",
+    "origem": {
+      "label": "Catálogo de salas e contatos – Fafich",
+      "url": "https://www.fafich.ufmg.br/?page_id=31"
+    },
+    "tem_sala": true,
+    "itens": [
+      {
+        "nome": "Central de Atendimento da Graduação",
+        "sala": "2º andar — 2033",
+        "telefones": "(31) 3409-5088",
+        "emails": "ceag@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/?page_id=14533"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Ciclo Introdutório em Ciências Humanas (CICH)",
+        "sala": "2º andar — 2035",
+        "telefones": "(31) 3409-6324",
+        "emails": "cich@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/cich"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sec_2",
+    "titulo": "FAFICH — Faculdade de Filosofia e Ciências Humanas (Graduação) — Colegiados de Graduação",
+    "origem": {
+      "label": "Catálogo de salas e contatos – Fafich",
+      "url": "https://www.fafich.ufmg.br/?page_id=31"
+    },
+    "tem_sala": true,
+    "itens": [
+      {
+        "nome": "Antropologia e Arqueologia",
+        "sala": "4º andar — 4206",
+        "telefones": "(31) 3409-3789",
+        "emails": "cgradant@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/cgradant"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Ciências Sociais",
+        "sala": "3º andar — 3080, 3082",
+        "telefones": "(31) 3409-5017",
+        "emails": "colcs@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/colcs"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Ciências Socioambientais",
+        "sala": "1º andar — 1033",
+        "telefones": "(31) 3409-3801",
+        "emails": "csocioambientais@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/socioambientais/"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Comunicação Social",
+        "sala": "1º andar — 1038 C",
+        "telefones": "(31) 3409-5043",
+        "emails": "colgradcom-soc@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/comunicacaosocial/"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Filosofia",
+        "sala": "3º andar — 3076",
+        "telefones": "(31) 3409-5168",
+        "emails": "colgradfil@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/dfi/"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Gestão Pública",
+        "sala": "2º andar — 2039",
+        "telefones": "(31) 3409-3826",
+        "emails": "gestaopublica@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/gestaopublica/"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "História",
+        "sala": "3º andar — 3072, 3074",
+        "telefones": "(31) 3409-6282 e (31) 3409-5056",
+        "emails": "colgradhis@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/colhis"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Jornalismo",
+        "sala": "1º andar — 1040",
+        "telefones": "(31) 3409-5096",
+        "emails": "jornalismo@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/jornalismo/"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Psicologia",
+        "sala": "1º andar — 1038A e B",
+        "telefones": "(31) 3409-5013 e (31) 3409-5033",
+        "emails": "colgradpsi@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/colpsi/"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Publicidade e Propaganda",
+        "sala": "1º andar — 1042",
+        "telefones": "(31) 3409-5094",
+        "emails": "col-publicidadeepropaganda@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/publicidadeepropaganda/"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Relações Públicas",
+        "sala": "1º andar — 1042",
+        "telefones": "(31) 3409-5094 e (31) 3409-5043",
+        "emails": "relacoespublicas@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/relacoespublicas/"
+        },
+        "fonte": {
+          "label": "Catálogo",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sec_3",
+    "titulo": "Colegiados de Graduação da UFMG (Todos os Cursos)",
+    "origem": {
+      "label": "Colegiados de Curso – UFMG",
+      "url": "https://www.ufmg.br/a-universidade/estrutura-organizacional/colegiados-de-curso/"
+    },
+    "tem_sala": false,
+    "itens": [
+      {
+        "nome": "Administração (Belo Horizonte)",
+        "telefones": "(31) 3409-7170",
+        "emails": "—",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.face.ufmg.br/graduacao/administracao/colegiado.html"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.face.ufmg.br/graduacao/administracao/colegiado.html"
+        }
+      },
+      {
+        "nome": "Administração (Montes Claros)",
+        "telefones": "(38) 2101-7744, (38) 2101-7957",
+        "emails": "colgradadm@ica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        }
+      },
+      {
+        "nome": "Agronomia",
+        "telefones": "(38) 2101-7918, (38) 2101-7766, (38) 2101-7746",
+        "emails": "colgradagro@ica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        }
+      },
+      {
+        "nome": "Antropologia",
+        "telefones": "(31) 3409-3789",
+        "emails": "cgradant@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/cgradant/fale-conosco/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Aquacultura",
+        "telefones": "(31) 3409-2155, (31) 3409-2001, (31) 98661-8229, (31) 3409-2000",
+        "emails": "comunica@vet.ufmg.br, colgradaq@vet.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://vet.ufmg.br/contato/colegiado-de-graduacao-em-aquacultura/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://vet.ufmg.br/contato/colegiado-de-graduacao-em-aquacultura/"
+        }
+      },
+      {
+        "nome": "Arqueologia",
+        "telefones": "(31) 3409-3789",
+        "emails": "cgradant@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/cgradant/fale-conosco/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Arquitetura e Urbanismo",
+        "telefones": "(31) 3409-8840, (31) 3409-8815",
+        "emails": "colgrad@arq.ufmg.br, centralestagios@arq.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.arq.ufmg.br/ea/ensino/cursos/au/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.arq.ufmg.br/ea/ensino/cursos/au/"
+        }
+      },
+      {
+        "nome": "Arquivologia",
+        "telefones": "(31) 3409-5210",
+        "emails": "centralgrad@eci.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://graduacoes.eci.ufmg.br/arquivologia/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://graduacoes.eci.ufmg.br/arquivologia/"
+        }
+      },
+      {
+        "nome": "Artes Visuais",
+        "telefones": "(31) 3409-5385, (31) 3409-5269, (31) 3409-5265, (31) 3409-5261",
+        "emails": "colarte@eba.ufmg.br, sensino@eba.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://grad.eba.ufmg.br/artesvisuais/index.php/contato/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://grad.eba.ufmg.br/artesvisuais/index.php/contato/"
+        }
+      },
+      {
+        "nome": "Biblioteconomia",
+        "telefones": "(31) 3409-5210",
+        "emails": "centralgrad@eci.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://graduacoes.eci.ufmg.br/biblioteconomia/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://graduacoes.eci.ufmg.br/biblioteconomia/"
+        }
+      },
+      {
+        "nome": "Biomedicina",
+        "telefones": "(31) 3409-7451",
+        "emails": "biomedicina@farmacia.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.farmacia.ufmg.br/contato-13/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.farmacia.ufmg.br/contato-13/"
+        }
+      },
+      {
+        "nome": "Ciência da Computação",
+        "telefones": "(31) 3409-7547",
+        "emails": "colgradcc@icex.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        }
+      },
+      {
+        "nome": "Ciência de Dados",
+        "telefones": "(31) 3409-1405",
+        "emails": "colgradcd@icex.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://dcc.ufmg.br/contatos/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        }
+      },
+      {
+        "nome": "Ciências Atuariais",
+        "telefones": "(31) 3409-5691",
+        "emails": "colgradatuariais@icex.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        }
+      },
+      {
+        "nome": "Ciências Biológicas",
+        "telefones": "— *(não encontrado / site fora do ar)*",
+        "emails": "—",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.icb.ufmg.br/graduacao/colegiados/colegiado-de-ciencias-biologicas"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.icb.ufmg.br/graduacao/colegiados/colegiado-de-ciencias-biologicas"
+        }
+      },
+      {
+        "nome": "Ciências Contábeis",
+        "telefones": "(31) 3409-7016",
+        "emails": "—",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.face.ufmg.br/graduacao/ciencias-contabeis/colegiado.html"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.face.ufmg.br/graduacao/ciencias-contabeis/colegiado.html"
+        }
+      },
+      {
+        "nome": "Ciências da Natureza",
+        "telefones": "(38) 2101-7917, (38) 2101-7790, (38) 2101-7779",
+        "emails": "colgradlcnm@ica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        }
+      },
+      {
+        "nome": "Ciências do Estado",
+        "telefones": "(31) 3409-8705, (31) 3409-8653",
+        "emails": "colgradce@direito.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://cienciasdoestado.direito.ufmg.br/?page_id=11"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://cienciasdoestado.direito.ufmg.br/?page_id=11"
+        }
+      },
+      {
+        "nome": "Ciências Econômicas",
+        "telefones": "(31) 3409-7016",
+        "emails": "—",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.face.ufmg.br/graduacao/ciencias-economicas/colegiado.html"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.face.ufmg.br/graduacao/ciencias-economicas/colegiado.html"
+        }
+      },
+      {
+        "nome": "Ciências Sociais",
+        "telefones": "(31) 3409-5017",
+        "emails": "colcs@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/colcs/colegiado/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Ciências Socioambientais",
+        "telefones": "(31) 3409-3801",
+        "emails": "csocioambientais@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/socioambientais/secretariadocolegiado/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Cinema de Animação e Artes Digitais",
+        "telefones": "(31) 3409-5377, (31) 3409-5385",
+        "emails": "caad@eba.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://grad.eba.ufmg.br/caad/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://grad.eba.ufmg.br/caad/"
+        }
+      },
+      {
+        "nome": "Conservação e Restauração de Bens Culturais Móveis",
+        "telefones": "(31) 3409-5385",
+        "emails": "colconserv@eba.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://grad.eba.ufmg.br/conservacao/?page_id=222"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://grad.eba.ufmg.br/conservacao/?page_id=222"
+        }
+      },
+      {
+        "nome": "Controladoria e Finanças",
+        "telefones": "(31) 3409-7320",
+        "emails": "—",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.face.ufmg.br/graduacao/controladoria-e-financas/colegiado.html"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.face.ufmg.br/graduacao/controladoria-e-financas/colegiado.html"
+        }
+      },
+      {
+        "nome": "Dança",
+        "telefones": "(31) 3409-5385",
+        "emails": "coldanca@eba.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://dancaebaufmg.wixsite.com/dancaufmg"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://dancaebaufmg.wixsite.com/dancaufmg"
+        }
+      },
+      {
+        "nome": "Design",
+        "telefones": "(31) 3409-8832, (31) 3409-8815",
+        "emails": "labexp3d@gmail.com, colgraddesign@arq.ufmg.br, centralestagios@arq.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.arq.ufmg.br/ea/ensino/cursos/design/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.arq.ufmg.br/ea/ensino/cursos/design/"
+        }
+      },
+      {
+        "nome": "Design de Moda",
+        "telefones": "(31) 3409-5385, (31) 3409-5269, (31) 3492-5294",
+        "emails": "designdemoda@eba.ufmg.br, sensino@eba.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://grad.eba.ufmg.br/designdemoda/index.php/composicao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://grad.eba.ufmg.br/designdemoda/index.php/composicao/"
+        }
+      },
+      {
+        "nome": "Direito",
+        "telefones": "(31) 3409-8616, (31) 3409-8631, (31) 3409-8642",
+        "emails": "reconhecimentonpj@direito.ufmg.br, npj@direito.ufmg.br, enade@direito.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://colgrad.direito.ufmg.br/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://colgrad.direito.ufmg.br/"
+        }
+      },
+      {
+        "nome": "Educação do Campo",
+        "telefones": "(31) 3409-5320, (31) 3409-5346, (31) 3409-5318, (31) 3409-6147",
+        "emails": "contabil@fae.ufmg.br, dae@fae.ufmg.br, secdecae@gmail.com",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fae.ufmg.br/lecampo1/colegiado-nde-lecampo/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fae.ufmg.br/contatos/"
+        }
+      },
+      {
+        "nome": "Educação Física",
+        "telefones": "(31) 3409-2336, (31) 3409-2339, (31) 3409-2312, (31) 3409-7454",
+        "emails": "comunicaeeffto@gmail.com",
+        "link": {
+          "label": "Acessar",
+          "url": "http://www.eeffto.ufmg.br/eeffto/graduacao/educacao_fasica_graduacao/exibe/24/colegiado"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.eeffto.ufmg.br/eeffto/institucional/contatos/"
+        }
+      },
+      {
+        "nome": "Enfermagem",
+        "telefones": "(31) 3409-8035",
+        "emails": "colgrad@enf.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.enf.ufmg.br/index.php/colegiadoenf"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.enf.ufmg.br/contatos/"
+        }
+      },
+      {
+        "nome": "Engenharia Aeroespacial",
+        "telefones": "(31) 3409-3553, (31) 3409-3665",
+        "emails": "aeroespacial@eng.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engaer/categoria/inicial/view/2759877c-0c4b-4b28-ac9b-b99aa174d1a0"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engaer/categoria/inicial/view/2759877c-0c4b-4b28-ac9b-b99aa174d1a0"
+        }
+      },
+      {
+        "nome": "Engenharia Agrícola e Ambiental",
+        "telefones": "(38) 2101-7923, (38) 2101-7705, (38) 2101-7779",
+        "emails": "colgradengamb@ica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        }
+      },
+      {
+        "nome": "Engenharia Ambiental",
+        "telefones": "(31) 3409-3552, (31) 3409-3665",
+        "emails": "ambiental@eng.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engamb/categoria/inicial/view/7670da88-9e07-4e3f-9bdc-8a9b742d06a1"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engamb/categoria/inicial/view/7670da88-9e07-4e3f-9bdc-8a9b742d06a1"
+        }
+      },
+      {
+        "nome": "Engenharia Civil",
+        "telefones": "(31) 3409-1758",
+        "emails": "colcivil@eng.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://colcivil.eng.ufmg.br/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://colcivil.eng.ufmg.br/colegiado/"
+        }
+      },
+      {
+        "nome": "Engenharia de Alimentos",
+        "telefones": "(38) 2101-7957",
+        "emails": "colgradcal@ica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        }
+      },
+      {
+        "nome": "Engenharia de Computação",
+        "telefones": "(31) 3409-5858, (31) 3409-5860",
+        "emails": "colgradec@icex.ufmg.br, colgradec@reitoria.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://dcc.ufmg.br/bacharelado-em-engenharia-de-computacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://dcc.ufmg.br/bacharelado-em-engenharia-de-computacao/"
+        }
+      },
+      {
+        "nome": "Engenharia de Controle e Automação",
+        "telefones": "(31) 3409-4847",
+        "emails": "colca@eng.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://controle.eng.ufmg.br/o-curso/colegiado/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://controle.eng.ufmg.br/o-curso/colegiado/"
+        }
+      },
+      {
+        "nome": "Engenharia de Materiais",
+        "telefones": "(31) 3409-1807",
+        "emails": "colgrad@demet.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.eng.ufmg.br/portal/graduacao/cursos/engenharia-metalurgica-e-de-materiais/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.eng.ufmg.br/portal/graduacao/cursos/engenharia-metalurgica-e-de-materiais/"
+        }
+      },
+      {
+        "nome": "Engenharia de Minas",
+        "telefones": "(31) 3409-1865, (31) 3409-3665",
+        "emails": "colegiadominas@demin.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmin/categoria/inicial/view/7a45bbe0-844f-44e5-97f6-7bea63d0bb41"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmin/categoria/inicial/view/7a45bbe0-844f-44e5-97f6-7bea63d0bb41"
+        }
+      },
+      {
+        "nome": "Engenharia de Produção",
+        "telefones": "(31) 3409-4886, (31) 3409-3665",
+        "emails": "cgep@eng.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engpro/categoria/inicial/view/a295ab1d-7629-4e9b-b530-58e896cf1d74"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engpro/categoria/inicial/view/a295ab1d-7629-4e9b-b530-58e896cf1d74"
+        }
+      },
+      {
+        "nome": "Engenharia de Sistemas",
+        "telefones": "(31) 3409-3556",
+        "emails": "eng-colgradsis@ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://geesufmg.com/contato/contato"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://geesufmg.com/contato/contato"
+        }
+      },
+      {
+        "nome": "Engenharia Elétrica",
+        "telefones": "(31) 3409-4844, (31) 3409-3665",
+        "emails": "colgradee@cpdee.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engele/categoria/inicial/view/ea529860-6cd8-4aa6-b7cb-eeb179c0d3b4"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engele/categoria/inicial/view/ea529860-6cd8-4aa6-b7cb-eeb179c0d3b4"
+        }
+      },
+      {
+        "nome": "Engenharia Florestal",
+        "telefones": "(38) 2101-7936, (38) 2101-7916, (38) 2101-7779",
+        "emails": "colgradengf@ica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        }
+      },
+      {
+        "nome": "Engenharia Mecânica",
+        "telefones": "(31) 3409-5065, (31) 3409-3665",
+        "emails": "colmec@demec.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmec/categoria/inicial/view/b4d5cfeb-08f2-49d6-af72-8d51bde4f8a4"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmec/categoria/inicial/view/b4d5cfeb-08f2-49d6-af72-8d51bde4f8a4"
+        }
+      },
+      {
+        "nome": "Engenharia Metalúrgica",
+        "telefones": "(31) 3409-1807, (31) 3409-3665",
+        "emails": "colgrad@demet.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmet/categoria/inicial/view/0af37b6d-04d6-464d-821b-d3f2d51dd139"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmet/categoria/inicial/view/0af37b6d-04d6-464d-821b-d3f2d51dd139"
+        }
+      },
+      {
+        "nome": "Engenharia Química",
+        "telefones": "(31) 3409-1787, (31) 3409-3665",
+        "emails": "andreacharbel@gmail.com, graduacao@deq.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.deq.ufmg.br/graduacao/cooderna%C3%A7%C3%A3o-e-contatos"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.deq.ufmg.br/graduacao/cooderna%C3%A7%C3%A3o-e-contatos"
+        }
+      },
+      {
+        "nome": "Estatística",
+        "telefones": "(31) 3409-5691",
+        "emails": "colgradest@icex.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.est.ufmg.br/portal/contato/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        }
+      },
+      {
+        "nome": "Farmácia",
+        "telefones": "(31) 3409-6743, (31) 3409-6738, (31) 3409-6940, (31) 3409-6954",
+        "emails": "cografar@farmacia.ufmg.br, jedu.colegiado@gmail.com, diego.coleg@gmail.com",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.farmacia.ufmg.br/contatocol/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.farmacia.ufmg.br/contatocol/"
+        }
+      },
+      {
+        "nome": "Filosofia",
+        "telefones": "(31) 3409-5168",
+        "emails": "colgradfil@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://filosofia.fafich.ufmg.br/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Física",
+        "telefones": "(31) 3409-1405",
+        "emails": "colgradfis@icex.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        }
+      },
+      {
+        "nome": "Fisioterapia",
+        "telefones": "(31) 3409-4783, (31) 3409-2355",
+        "emails": "marimfo@gmail.com, patricia_trevizan@yahoo.com.br, comunicaeeffto@gmail.com",
+        "link": {
+          "label": "Acessar",
+          "url": "http://www.eeffto.ufmg.br/eeffto/graduacao/fisioterapia_graduacao/exibe/55/colegiado"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "http://www.eeffto.ufmg.br/eeffto/graduacao/fisioterapia_graduacao/exibe/55/colegiado"
+        }
+      },
+      {
+        "nome": "Fonoaudiologia",
+        "telefones": "(31) 3409-9950",
+        "emails": "colfono@medicina.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.medicina.ufmg.br/cegrad/fonoaudiologia/colegiado/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.medicina.ufmg.br/cegrad/fonoaudiologia/colegiado/"
+        }
+      },
+      {
+        "nome": "Formação Intercultural para Educadores Indígenas",
+        "telefones": "(31) 3409-6371",
+        "emails": "colfiei@gmail.com",
+        "link": {
+          "label": "Acessar",
+          "url": "https://fiei.fae.ufmg.br/colegiado/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://fiei.fae.ufmg.br/colegiado/"
+        }
+      },
+      {
+        "nome": "Geografia",
+        "telefones": "(31) 3409-6233, (31) 3409-5432, (31) 3409-5403, (31) 3409-5407",
+        "emails": "colegiadodegeografia@igc.ufmg.br, sensino@igc.ufmg.br, coordgradgeog@igc.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.igc.ufmg.br/graduacao-em-geografia/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.igc.ufmg.br/graduacao-em-geografia/"
+        }
+      },
+      {
+        "nome": "Gestão de Serviços de Saúde",
+        "telefones": "(31) 3409-9833",
+        "emails": "gestaosaude@enf.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.enf.ufmg.br/index.php/colegiado-gestao"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.enf.ufmg.br/contatos/"
+        }
+      },
+      {
+        "nome": "Gestão Pública",
+        "telefones": "(31) 3409-3826",
+        "emails": "gestaopublica@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/gestaopublica/sobre-o-colegiado/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "História",
+        "telefones": "(31) 3409-6282, (31) 3409-5056",
+        "emails": "colgradhis@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/colhis/colegiado/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Jornalismo",
+        "telefones": "(31) 3409-5096",
+        "emails": "jornalismo@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/jornalismo/o-colegiado/sobre-o-colegiado/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Letras",
+        "telefones": "(31) 3409-5114",
+        "emails": "—",
+        "link": {
+          "label": "Acessar",
+          "url": "https://grad.letras.ufmg.br/institucional/sobre-o-colegiado"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://grad.letras.ufmg.br/institucional/sobre-o-colegiado"
+        }
+      },
+      {
+        "nome": "Letras-Libras",
+        "telefones": "(31) 3409-6040",
+        "emails": "colgradlibras@letras.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://libras.letras.ufmg.br/institucional/colegiado"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://libras.letras.ufmg.br/institucional/colegiado"
+        }
+      },
+      {
+        "nome": "Matemática (Belo Horizonte)",
+        "telefones": "(31) 3409-5987, (31) 3409-5806",
+        "emails": "colgradmat@icex.ufmg.br, mat@mat.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.mat.ufmg.br/contato-graducao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.mat.ufmg.br/contato-graducao/"
+        }
+      },
+      {
+        "nome": "Matemática (Montes Claros)",
+        "telefones": "(38) 2101-7917, (38) 2101-7790, (38) 2101-7779",
+        "emails": "colgradlcnm@ica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        }
+      },
+      {
+        "nome": "Matemática Computacional",
+        "telefones": "(31) 3409-1405",
+        "emails": "matcomp@icex.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://dcc.ufmg.br/bacharelado-em-matematica-computacional/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        }
+      },
+      {
+        "nome": "Medicina",
+        "telefones": "(31) 3409-9660, (31) 3409-9950, (31) 3409-8063",
+        "emails": "colgradmed@medicina.ufmg.br, colfono@medicina.ufmg",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.medicina.ufmg.br/cegrad/contatos-2/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.medicina.ufmg.br/cegrad/contatos-2/"
+        }
+      },
+      {
+        "nome": "Medicina Veterinária",
+        "telefones": "(31) 3409-2001, (31) 98661-8229, (31) 3409-2000, (31) 3409-2276",
+        "emails": "comunica@vet.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://vet.ufmg.br/pagina/colegiado-med-vet/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://vet.ufmg.br/pagina/colegiado-med-vet/"
+        }
+      },
+      {
+        "nome": "Museologia",
+        "telefones": "(31) 3409-5210",
+        "emails": "centralgrad@eci.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://graduacoes.eci.ufmg.br/membros-do-colegiado-de-museologia/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://graduacoes.eci.ufmg.br/membros-do-colegiado-de-museologia/"
+        }
+      },
+      {
+        "nome": "Música",
+        "telefones": "(31) 3409-4716",
+        "emails": "anaclaudia@ufmg.br, freitas.stefanie@gmail.com, colgradmus@musica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://musica.ufmg.br/graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://musica.ufmg.br/graduacao/"
+        }
+      },
+      {
+        "nome": "Nutrição",
+        "telefones": "(31) 3409-9833",
+        "emails": "nutricao@enf.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.enf.ufmg.br/index.php/colegiado-nutricao-graduacao"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.enf.ufmg.br/contatos/"
+        }
+      },
+      {
+        "nome": "Odontologia",
+        "telefones": "(31) 3409-2405",
+        "emails": "grad@odonto.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.odonto.ufmg.br/colgrad/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.odonto.ufmg.br/contato/"
+        }
+      },
+      {
+        "nome": "Pedagogia",
+        "telefones": "(31) 3409-5305",
+        "emails": "colped@fae.ufmg.br, coord.colped@gmail.com",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fae.ufmg.br/colegiado-de-pedagogia/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.fae.ufmg.br/colegiado-de-pedagogia/"
+        }
+      },
+      {
+        "nome": "Psicologia",
+        "telefones": "(31) 3409-5013",
+        "emails": "colpsiufmg2@gmail.com, cgradpsi@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "http://www.fafich.ufmg.br/colpsi/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/colpsi/?page_id=441"
+        }
+      },
+      {
+        "nome": "Publicidade e Propaganda",
+        "telefones": "(31) 3409-5094",
+        "emails": "col-publicidadeepropaganda@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/publicidadeepropaganda/o-colegiado/sobre-o-colegiado/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Química",
+        "telefones": "(31) 3409-5720, (31) 3409-5732, (31) 3409-5799, (31) 3409-6386",
+        "emails": "dqui@qui.ufmg.br, pgquimic@qui.ufmg.br, icex-colgradqui@ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.qui.ufmg.br/academico/graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.qui.ufmg.br/academico/graduacao/"
+        }
+      },
+      {
+        "nome": "Química Tecnológica",
+        "telefones": "(31) 3409-5799",
+        "emails": "colgradqui@icex.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        }
+      },
+      {
+        "nome": "Radiologia",
+        "telefones": "(31) 3409-8063",
+        "emails": "coltecrad@medicina.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.medicina.ufmg.br/cegrad/radiologia/colegiado/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.medicina.ufmg.br/cegrad/radiologia/colegiado/"
+        }
+      },
+      {
+        "nome": "Relações Econômicas Internacionais",
+        "telefones": "(31) 3409-7016",
+        "emails": "—",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.face.ufmg.br/graduacao/relacoes-economicas-internacionais/colegiado.html"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.face.ufmg.br/graduacao/relacoes-economicas-internacionais/colegiado.html"
+        }
+      },
+      {
+        "nome": "Relações Públicas",
+        "telefones": "(31) 3409-5094, (31) 3409-5043",
+        "emails": "relacoespublicas@fafich.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.fafich.ufmg.br/relacoespublicas/o-colegiado/sobre-o-colegiado/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.fafich.ufmg.br/?page_id=31"
+        }
+      },
+      {
+        "nome": "Sistemas de Informação",
+        "telefones": "(31) 3409-5380",
+        "emails": "colgradsi@icex.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://dcc.ufmg.br/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://www.icex.ufmg.br/icex_novo/colegiados-2/"
+        }
+      },
+      {
+        "nome": "Teatro",
+        "telefones": "(31) 3409-5385",
+        "emails": "colteatro@eba.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://grad.eba.ufmg.br/teatro/"
+        },
+        "fonte": {
+          "label": "Página de contato",
+          "url": "https://grad.eba.ufmg.br/teatro/?page_id=884"
+        }
+      },
+      {
+        "nome": "Terapia Ocupacional",
+        "telefones": "(31) 3409-4789",
+        "emails": "comunicaeeffto@gmail.com, tomasi@eeffto.ufmg.br, fernandaviotti@gmail.com",
+        "link": {
+          "label": "Acessar",
+          "url": "http://www.eeffto.ufmg.br/eeffto/graduacao/terapia_ocupacional_graduacao/exibe/62/colegiado"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "http://www.eeffto.ufmg.br/eeffto/graduacao/terapia_ocupacional_graduacao/exibe/62/colegiado"
+        }
+      },
+      {
+        "nome": "Turismo",
+        "telefones": "(31) 3409-4162, (31) 3409-5361, (31) 3409-5407, (31) 3409-4009",
+        "emails": "info@drca.ufmg.br, diretorioacademicoigc@gmail.com, igc.diretorioacademico@gmail.com",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.igc.ufmg.br/graduacao-em-turismo/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.igc.ufmg.br/graduacao-em-turismo/"
+        }
+      },
+      {
+        "nome": "Zootecnia",
+        "telefones": "(38) 2101-7924, (38) 2101-7914, (38) 2101-7746",
+        "emails": "colgradzootec@ica.ufmg.br",
+        "link": {
+          "label": "Acessar",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        },
+        "fonte": {
+          "label": "Mesma página",
+          "url": "https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/"
+        }
+      }
+    ]
+  }
+]
