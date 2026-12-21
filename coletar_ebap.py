@@ -994,8 +994,9 @@ def collect_all(
     return result
 
 
-def _call_gemini_json(api_key: str, prompt: str) -> Any:
-    """Chama a API do Gemini (gemini-3.5-flash-lite) esperando retorno em JSON."""
+def _call_gemini_json(api_key: str, prompt: str, retries: int = 3) -> Any:
+    """Chama a API do Gemini (gemini-3.5-flash-lite) esperando retorno em JSON, com retry para 503/429."""
+    import time
     endpoint = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"gemini-3.5-flash-lite:generateContent?key={api_key}"
@@ -1007,21 +1008,30 @@ def _call_gemini_json(api_key: str, prompt: str) -> Any:
             "responseMimeType": "application/json",
         },
     }
-    req = urllib.request.Request(
-        endpoint,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=45) as resp:
-        raw = json.loads(resp.read().decode("utf-8"))
-    parts = (
-        raw.get("candidates", [{}])[0]
-        .get("content", {})
-        .get("parts", [])
-    )
-    txt = "".join(p.get("text", "") for p in parts).strip()
-    return json.loads(txt)
+    last_exc: Exception | None = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            parts = (
+                raw.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [])
+            )
+            txt = "".join(p.get("text", "") for p in parts).strip()
+            return json.loads(txt)
+        except Exception as exc:
+            last_exc = exc
+            if attempt < retries:
+                time.sleep(3 * attempt)
+    assert last_exc is not None
+    raise last_exc
 
 
 def atualizar_revisao_gemini(out_dir: Path, data: dict[str, Any]) -> dict[str, Any]:
@@ -1592,10 +1602,16 @@ def gerar_pdfs_corrigidos(
                 if not erros or not has_subs:
                     continue
 
-                # Nome limpo baseado no nome do PDF original da UFMG
+                # Nome unico por chamada + hash curto da URL (evita 2a Chamada sobrescrever 1a Chamada)
                 raw_stem = Path(urlparse(url).path).stem or slugify(inst.get("titulo_link", "instrucao"))
                 safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_stem).strip("_") or "instrucao"
-                corr_filename = f"{safe_stem}_corrigido.pdf"
+                ch_tag = slugify(ch.get("nome", ""))
+                url_tag = hashlib.sha256(url.encode("utf-8")).hexdigest()[:6]
+                corr_filename = (
+                    f"{safe_stem}__{ch_tag}_{url_tag}_corrigido.pdf"
+                    if ch_tag and ch_tag != "geral"
+                    else f"{safe_stem}_{url_tag}_corrigido.pdf"
+                )
                 rel_path = f"pdfs_corrigidos/{corr_filename}"
                 out_pdf = out_dir / rel_path
 
