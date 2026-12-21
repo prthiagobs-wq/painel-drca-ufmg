@@ -79,10 +79,37 @@ def slugify(text: str) -> str:
     return slug or "item"
 
 
-def fetch_bytes(url: str, timeout: int = 25) -> bytes:
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+def _enable_ipv4_preference() -> None:
+    """Prefere IPv4 em servidores sem roteamento IPv6 (ex: GitHub Actions)."""
+    import socket
+    orig_getaddrinfo = socket.getaddrinfo
+    if getattr(orig_getaddrinfo, "_drca_ipv4_patched", False):
+        return
+
+    def _ipv4_first(host, port, family=0, type=0, proto=0, flags=0):
+        res = orig_getaddrinfo(host, port, family, type, proto, flags)
+        v4 = [r for r in res if r[0] == socket.AF_INET]
+        return v4 if v4 else res
+
+    _ipv4_first._drca_ipv4_patched = True  # type: ignore[attr-defined]
+    socket.getaddrinfo = _ipv4_first
+
+
+def fetch_bytes(url: str, timeout: int = 25, retries: int = 3) -> bytes:
+    import time
+    _enable_ipv4_preference()
+    last_exc: Exception | None = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as exc:
+            last_exc = exc
+            if attempt < retries:
+                time.sleep(2 * attempt)
+    assert last_exc is not None
+    raise last_exc
 
 
 def fetch_html(url: str, timeout: int = 25) -> str:
@@ -895,7 +922,7 @@ def collect_all(
             main_html = fetch_html(src_url)
             process_entries = extract_process_entries(main_html, src_url)
         except Exception as exc:
-            print(f"[ERRO ao acessar {src_url}] {exc}")
+            print(f"[ERRO] Falha ao acessar {src_url} — {exc}")
             continue
 
         for pinfo in process_entries:
