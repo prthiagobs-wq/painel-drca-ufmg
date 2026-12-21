@@ -2024,6 +2024,16 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         }
     revisao_erros_json = json.dumps(rev_by_sector, ensure_ascii=False).replace("</", "<\\/")
 
+    # Carrega base da Lista Telefonica UFMG (salva em cache/lista_telefonica_ufmg.json)
+    phones_file = out_dir / "cache" / "lista_telefonica_ufmg.json"
+    phones_data_json = "[]"
+    if phones_file.exists():
+        try:
+            phones_obj = json.loads(phones_file.read_text(encoding="utf-8"))
+            phones_data_json = json.dumps(phones_obj, ensure_ascii=False).replace("</", "<\\/")
+        except Exception:
+            phones_data_json = "[]"
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -2875,14 +2885,470 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }}
+    .top-filter-main-grid {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }}
+    .top-tabs-and-status-col {{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .cal-phone-stack {{
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+    }}
+    .cal-phone-stack .cal-full-btn,
+    .cal-phone-stack .phone-full-btn {{
+      justify-content: flex-start;
+      min-width: 172px;
+    }}
+    /* Botao fixo TELEFONES logo abaixo de CALENDARIO */
+    .phone-full-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 18px 8px 10px;
+      border-radius: 18px 4px 18px 4px;
+      border: 2.5px solid #4338ca;
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #312e81, 0 6px 16px rgba(79, 70, 229, 0.28);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+      white-space: nowrap;
+      user-select: none;
+    }}
+    .phone-full-btn .phone-btn-icon {{
+      width: 26px;
+      height: 26px;
+      border-radius: 8px 2px 8px 2px;
+      background: #ffffff;
+      color: #4338ca;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+    }}
+    .phone-full-btn:hover {{
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      border-color: #6366f1;
+      box-shadow: 0 6px 0 #312e81, 0 10px 20px rgba(99, 102, 241, 0.38);
+    }}
+    .phone-full-btn.is-active {{
+      transform: translateY(1px);
+      background: linear-gradient(135deg, #3730a3 0%, #1e1b4b 100%);
+      border-color: #a5b4fc;
+      box-shadow: 0 2px 0 #1e1b4b, 0 0 0 3px rgba(129, 140, 248, 0.42);
+    }}
+    body.dark-mode .phone-full-btn {{
+      border-color: #818cf8;
+      background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+      box-shadow: 0 4px 0 #1e1b4b, 0 6px 18px rgba(129, 140, 248, 0.24);
+    }}
+    body.dark-mode .phone-full-btn:hover {{
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      box-shadow: 0 6px 0 #1e1b4b, 0 10px 22px rgba(129, 140, 248, 0.38);
+    }}
+    body.dark-mode .phone-full-btn.is-active {{
+      border-color: #c7d2fe;
+      background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);
+      box-shadow: 0 2px 0 #1e1b4b, 0 0 0 3px rgba(165, 180, 252, 0.4);
+    }}
+
+    /* Visao completa da Lista Telefonica UFMG */
+    .phones-full-view {{
+      display: none;
+      max-width: 1180px;
+      margin: 18px auto 48px;
+      padding: 0 20px;
+      flex-direction: column;
+      gap: 18px;
+    }}
+    .phones-full-view.is-visible {{
+      display: flex;
+    }}
+    .phones-hero {{
+      background: #ffffff;
+      border: 2.5px solid #4338ca;
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }}
+    .phones-hero-top {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }}
+    .phones-hero h2 {{
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }}
+    .phones-hero-sub {{
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: #475569;
+      font-weight: 600;
+    }}
+    .phones-search-box {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 440px;
+    }}
+    .phones-search-input {{
+      width: 100%;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 2px solid #94a3b8;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }}
+    .phones-search-input:focus {{
+      border-color: #4f46e5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+    }}
+    .phones-sector-bar {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 22px;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.05);
+    }}
+    .phones-master-col {{
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }}
+    .phone-master-all-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 2.5px solid #0c223f;
+      background: linear-gradient(180deg, #1b3a6b 0%, #0f294a 100%);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(15, 41, 74, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+      user-select: none;
+    }}
+    .phone-master-all-btn .p-dot {{
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3);
+      flex-shrink: 0;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+    }}
+    .phone-master-all-btn:hover {{
+      background: linear-gradient(180deg, #224a87 0%, #143662 100%);
+      transform: scale(1.045, 1.03);
+      box-shadow: 0 7px 16px rgba(15, 41, 74, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }}
+    .phone-master-all-btn:hover .p-dot {{
+      transform: scale(1.3);
+      background: #93c5fd;
+      box-shadow: 0 0 0 5px rgba(147, 197, 253, 0.36);
+    }}
+    .phone-master-all-btn.active {{
+      border: 3px solid transparent;
+      background:
+        linear-gradient(180deg, #0d9488 0%, #0f766e 100%) padding-box,
+        conic-gradient(
+          from var(--cn-glow-angle),
+          #115e59 0deg,
+          #115e59 235deg,
+          #5eead4 285deg,
+          #ffffff 330deg,
+          #2dd4bf 348deg,
+          #115e59 360deg
+        ) border-box;
+      animation: cnBorderSpin 3s linear infinite;
+      color: #ffffff;
+      box-shadow: 0 5px 16px rgba(13, 148, 136, 0.36), 0 0 12px rgba(45, 212, 191, 0.28);
+    }}
+    .phone-master-all-btn.active .p-dot {{
+      background: #99f6e4;
+      box-shadow: 0 0 0 4px rgba(153, 246, 228, 0.35);
+    }}
+    .phones-sector-pills {{
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 9px;
+      align-items: stretch;
+    }}
+    .phone-sector-pill {{
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      border: 2px solid #93c5fd;
+      background: linear-gradient(180deg, #f8fbff 0%, #dbeafe 100%);
+      color: #0f294a;
+      padding: 9px 16px 9px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, color 0.2s ease;
+      user-select: none;
+    }}
+    .phone-sector-pill .p-dot {{
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+      flex-shrink: 0;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+    }}
+    .phone-sec-num {{
+      flex: 0 0 auto;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #bfdbfe;
+      color: #0f294a;
+      font-size: 0.75rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }}
+    .phone-sector-pill:hover {{
+      border-color: #2563eb;
+      background: linear-gradient(180deg, #ffffff 0%, #bfdbfe 100%);
+      color: #1e3a8a;
+      transform: scale(1.028, 1.02);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.2);
+    }}
+    .phone-sector-pill:hover .p-dot {{
+      transform: scale(1.3);
+      background: #1d4ed8;
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.28);
+    }}
+    .phone-sector-pill:hover .phone-sec-num {{
+      background: #93c5fd;
+      color: #0f294a;
+    }}
+    .phone-sector-pill.active {{
+      border: 3px solid transparent;
+      background:
+        linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%) padding-box,
+        conic-gradient(
+          from var(--cn-glow-angle),
+          #1e3a8a 0deg,
+          #1e3a8a 235deg,
+          #60a5fa 285deg,
+          #ffffff 330deg,
+          #38bdf8 348deg,
+          #1e3a8a 360deg
+        ) border-box;
+      animation: cnBorderSpin 3s linear infinite;
+      color: #ffffff;
+      box-shadow: 0 5px 16px rgba(37, 99, 235, 0.36), 0 0 12px rgba(96, 165, 250, 0.3);
+    }}
+    .phone-sector-pill.active .p-dot {{
+      background: #bfdbfe;
+      box-shadow: 0 0 0 4px rgba(191, 219, 254, 0.35);
+    }}
+    .phone-sector-pill.active .phone-sec-num {{
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }}
+    @media (max-width: 780px) {{
+      .phones-sector-bar {{ flex-direction: column; align-items: stretch; }}
+      .phones-master-col {{ flex: none; width: 100%; }}
+    }}
+    .phones-sectors-grid {{
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }}
+    .phone-sector-card {{
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }}
+    .phone-sector-head {{
+      background: linear-gradient(90deg, #0f294a 0%, #4338ca 100%);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
     }}
-    .top-filter-left {{
+    .phone-sector-head h3 {{
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }}
+    .phone-sector-meta {{
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }}
+    .phone-sector-count {{
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }}
+    .phone-sector-origin {{
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }}
+    .phone-sector-origin:hover {{
+      background: rgba(255, 255, 255, 0.28);
+    }}
+    .phone-table-wrap {{
+      width: 100%;
+      overflow-x: auto;
+    }}
+    .phone-table {{
+      width: 100%;
+      border-collapse: collapse;
+    }}
+    .phone-table th {{
+      background: #f1f5f9;
+      color: #0f294a;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2.5px solid #94a3b8;
+      border-right: 2px solid #cbd5e1;
+      white-space: nowrap;
+    }}
+    .phone-table th:last-child {{ border-right: none; }}
+    .phone-table td {{
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 2px solid #cbd5e1;
+      border-right: 2px solid #e2e8f0;
+      font-size: 0.86rem;
+      color: #0f172a;
+      line-height: 1.45;
+    }}
+    .phone-table td:last-child {{ border-right: none; }}
+    .phone-table tr:last-child td {{ border-bottom: none; }}
+    .phone-table tr:nth-child(even) td {{ background: #fafcff; }}
+    .phone-name-cell {{
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #0f294a;
+      letter-spacing: 0.015em;
+      min-width: 210px;
+    }}
+    .phone-num-chip {{
+      display: inline-block;
+      margin: 2px 4px 2px 0;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      color: #1e1b4b;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.83rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }}
+    .phone-email-link {{
+      display: inline-block;
+      margin: 2px 6px 2px 0;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: none;
+      word-break: break-all;
+    }}
+    .phone-email-link:hover {{ text-decoration: underline; }}
+    .phone-ext-link {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 2px 5px 2px 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0f294a;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }}
+    .phone-ext-link:hover {{ background: #4338ca; }}
+    .phone-ext-link.src-link {{
+      background: #f1f5f9;
+      color: #0f294a;
+      border: 1.5px solid #94a3b8;
+    }}
+    .phone-ext-link.src-link:hover {{
+      background: #e2e8f0;
+      border-color: #475569;
     }}
     /* Botao fixo CALENDARIO com formato diferenciado (chanfrado/folha) em destaque */
     .cal-full-btn {{
@@ -4640,20 +5106,37 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
 
   <section class="controls">
     <div class="top-filter-row">
-      <div class="top-filter-left">
-        <div class="cat-tabs" id="catTabs">
-          <button class="cat-tab cat-tab-limpar active" data-cat="all" type="button" title="Limpar todas as seleções e voltar para a visão geral">
-            <span class="limpar-icon" aria-hidden="true">↺</span>
-            <span>LIMPAR</span>
-          </button>
-          <button class="cat-tab" data-cat="ebap" type="button">🏫 Educação Básica (EBAP)</button>
-          <button class="cat-tab" data-cat="graduacao" type="button">🎓 Graduação</button>
-          <button class="cat-tab" data-cat="sisu" type="button">🎯 SISU</button>
+      <div class="top-filter-main-grid">
+        <div class="top-tabs-and-status-col">
+          <div class="cat-tabs" id="catTabs">
+            <button class="cat-tab cat-tab-limpar active" data-cat="all" type="button" title="Limpar todas as seleções e voltar para a visão geral">
+              <span class="limpar-icon" aria-hidden="true">↺</span>
+              <span>LIMPAR</span>
+            </button>
+            <button class="cat-tab" data-cat="ebap" type="button">🏫 Educação Básica (EBAP)</button>
+            <button class="cat-tab" data-cat="graduacao" type="button">🎓 Graduação</button>
+            <button class="cat-tab" data-cat="sisu" type="button">🎯 SISU</button>
+          </div>
+          <div class="status-and-collapse-row">
+            <div class="status-tabs" id="statusTabs">
+              <button class="status-tab active" data-status="all">Todos os status</button>
+              <button class="status-tab" data-status="disponivel">Vigentes</button>
+              <button class="status-tab" data-status="encerrado">Prazo encerrado</button>
+              <button class="status-tab" data-status="previsao">Com previsão</button>
+              <button class="status-tab" data-status="nao_publicado">Não publicados</button>
+            </div>
+          </div>
         </div>
-        <button id="calendarViewBtn" class="cal-full-btn" type="button" aria-pressed="false" title="Ver todas as datas e informações do Calendário Acadêmico UFMG (todos os meses)">
-          <span class="cal-btn-icon" aria-hidden="true">📅</span>
-          <span>CALENDÁRIO</span>
-        </button>
+        <div class="cal-phone-stack">
+          <button id="calendarViewBtn" class="cal-full-btn" type="button" aria-pressed="false" title="Ver todas as datas e informações do Calendário Acadêmico UFMG (todos os meses)">
+            <span class="cal-btn-icon" aria-hidden="true">📅</span>
+            <span>CALENDÁRIO</span>
+          </button>
+          <button id="phonesViewBtn" class="phone-full-btn" type="button" aria-pressed="false" title="Ver Lista Telefônica Completa da UFMG separada por setor">
+            <span class="phone-btn-icon" aria-hidden="true">📞</span>
+            <span>TELEFONES</span>
+          </button>
+        </div>
       </div>
       <button id="collapsePillsBtn" class="collapse-pills-btn" type="button" aria-expanded="true" title="Recolher ou expandir as seções de botões de processos seletivos">
         <span class="cn-toggle-icon" aria-hidden="true">
@@ -4666,15 +5149,6 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           <span class="cn-pill-closed">Abrir</span>
         </span>
       </button>
-    </div>
-    <div class="status-and-collapse-row">
-      <div class="status-tabs" id="statusTabs">
-        <button class="status-tab active" data-status="all">Todos os status</button>
-        <button class="status-tab" data-status="disponivel">Vigentes</button>
-        <button class="status-tab" data-status="encerrado">Prazo encerrado</button>
-        <button class="status-tab" data-status="previsao">Com previsão</button>
-        <button class="status-tab" data-status="nao_publicado">Não publicados</button>
-      </div>
     </div>
     <div class="cat-pills-rows" id="filterPills">
       <div class="cat-pills-rows-inner">
@@ -4718,6 +5192,25 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       <div class="cal-month-pills" id="calMonthPills"></div>
     </div>
     <div class="cal-months-grid" id="calMonthsGrid"></div>
+  </section>
+
+  <section id="phonesFullView" class="phones-full-view" aria-label="Lista Telefônica UFMG">
+    <div class="phones-hero">
+      <div class="phones-hero-top">
+        <div>
+          <h2>📞 Lista Telefônica — UFMG</h2>
+          <p class="phones-hero-sub" id="phonesSummary">Carregando setores e contatos...</p>
+        </div>
+        <div class="phones-search-box">
+          <input id="phonesSearchInput" class="phones-search-input" type="search" placeholder="Filtrar por curso, setor, telefone ou e-mail..." />
+        </div>
+      </div>
+      <div class="phones-sector-bar">
+        <div class="phones-master-col" id="phonesMasterCol"></div>
+        <div class="phones-sector-pills" id="phonesSectorPills"></div>
+      </div>
+    </div>
+    <div class="phones-sectors-grid" id="phonesSectorsGrid"></div>
   </section>
 
   <section id="errorsFullView" class="errors-full-view" aria-label="Relatório de Erros de Português do Setor">
@@ -5588,11 +6081,31 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         }});
       }}
 
+      function closeCalendarOnly() {{
+        calOpen = false;
+        calBtn.classList.remove('is-active');
+        calBtn.setAttribute('aria-pressed', 'false');
+        calView.classList.remove('is-visible');
+      }}
+
+      function restoreNormalProcessView() {{
+        if (statusRow) statusRow.style.display = '';
+        if (filterPillsBox) filterPillsBox.style.display = '';
+        if (cardsMain) cardsMain.style.display = '';
+        if (collapseBtn) collapseBtn.style.visibility = '';
+      }}
+
+      window.__drcaViews = window.__drcaViews || {{}};
+      window.__drcaViews.closeCalendar = closeCalendarOnly;
+      window.__drcaViews.restoreNormal = restoreNormalProcessView;
+
       function setCalendarOpen(open) {{
-        calOpen = open;
-        calBtn.classList.toggle('is-active', calOpen);
-        calBtn.setAttribute('aria-pressed', calOpen ? 'true' : 'false');
-        if (calOpen) {{
+        if (open) {{
+          if (window.__drcaViews.closePhones) window.__drcaViews.closePhones();
+          if (window.__drcaViews.closeErrors) window.__drcaViews.closeErrors();
+          calOpen = true;
+          calBtn.classList.add('is-active');
+          calBtn.setAttribute('aria-pressed', 'true');
           buildCalendarDom();
           calView.classList.add('is-visible');
           if (statusRow) statusRow.style.display = 'none';
@@ -5602,11 +6115,8 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           if (collapseBtn) collapseBtn.style.visibility = 'hidden';
           catTabs.forEach(b => b.classList.remove('active'));
         }} else {{
-          calView.classList.remove('is-visible');
-          if (statusRow) statusRow.style.display = '';
-          if (filterPillsBox) filterPillsBox.style.display = '';
-          if (cardsMain) cardsMain.style.display = '';
-          if (collapseBtn) collapseBtn.style.visibility = '';
+          closeCalendarOnly();
+          restoreNormalProcessView();
           applyFilters();
         }}
       }}
@@ -5615,12 +6125,223 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         setCalendarOpen(!calOpen);
       }});
 
-      // Fecha a visao de calendario automaticamente se o usuario clicar em qualquer aba de categoria ou buscar processo
-      catTabs.forEach(b => b.addEventListener('click', () => {{
-        if (calOpen) setCalendarOpen(false);
-      }}, true));
-      if (searchBtn) searchBtn.addEventListener('click', () => {{ if (calOpen) setCalendarOpen(false); }}, true);
-      if (searchInput) searchInput.addEventListener('keydown', (e) => {{ if (e.key === 'Enter' && calOpen) setCalendarOpen(false); }}, true);
+      // Fecha todas as visoes especiais ao clicar em LIMPAR, categorias ou buscar
+      function exitAllSpecialViews() {{
+        if (window.__drcaViews.closeCalendar) window.__drcaViews.closeCalendar();
+        if (window.__drcaViews.closePhones) window.__drcaViews.closePhones();
+        if (window.__drcaViews.closeErrors) window.__drcaViews.closeErrors();
+        restoreNormalProcessView();
+      }}
+      catTabs.forEach(b => b.addEventListener('click', exitAllSpecialViews, true));
+      if (searchBtn) searchBtn.addEventListener('click', exitAllSpecialViews, true);
+      if (searchInput) searchInput.addEventListener('keydown', (e) => {{ if (e.key === 'Enter') exitAllSpecialViews(); }}, true);
+    }})();
+
+    // Botao fixo TELEFONES: exibe a Lista Telefonica completa separada por setor
+    const PHONES_DATA = {phones_data_json};
+    (function initPhonesView() {{
+      const phoneBtn = document.getElementById('phonesViewBtn');
+      const phoneView = document.getElementById('phonesFullView');
+      const phoneSummary = document.getElementById('phonesSummary');
+      const phoneMasterCol = document.getElementById('phonesMasterCol');
+      const phonePills = document.getElementById('phonesSectorPills');
+      const phoneGrid = document.getElementById('phonesSectorsGrid');
+      const phoneSearch = document.getElementById('phonesSearchInput');
+      const statusRow = document.querySelector('.status-and-collapse-row');
+      const filterPillsBox = document.getElementById('filterPills');
+      const cardsMain = document.getElementById('cardsContainer');
+      const collapseBtn = document.getElementById('collapsePillsBtn');
+      if (!phoneBtn || !phoneView || !phoneGrid) return;
+
+      let phonesOpen = false;
+      let built = false;
+      let activeSectorId = 'ALL';
+
+      function escP(s) {{
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }}
+
+      function normP(s) {{
+        return String(s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+      }}
+
+      function renderPhoneChips(raw) {{
+        const txt = String(raw || '').trim();
+        if (!txt || txt === '—') return '<span class="muted">—</span>';
+        if (txt.includes('não encontrado')) return '<span class="muted">' + escP(txt) + '</span>';
+        const parts = txt.split(/\\s*(?:,|\\be\\b)\\s*/).map(x => x.trim()).filter(Boolean);
+        return parts.map(num => '<span class="phone-num-chip">' + escP(num) + '</span>').join('');
+      }}
+
+      function renderEmails(raw) {{
+        const txt = String(raw || '').trim();
+        if (!txt || txt === '—') return '<span class="muted">—</span>';
+        const parts = txt.split(/\\s*,\\s*/).map(x => x.trim()).filter(Boolean);
+        return parts.map(em => '<a class="phone-email-link" href="mailto:' + escP(em) + '">' + escP(em) + '</a>').join('');
+      }}
+
+      function renderLinks(item) {{
+        const out = [];
+        const normUrl = (u) => String(u || '').trim().replace(/\\/+$/, '').toLowerCase();
+        const mainUrl = (item.link && item.link.url) ? item.link.url.trim() : '';
+        const srcUrl = (item.fonte && item.fonte.url) ? item.fonte.url.trim() : '';
+        const srcLbl = (item.fonte && item.fonte.label) ? item.fonte.label.trim() : 'Fonte';
+        if (mainUrl) {{
+          out.push('<a class="phone-ext-link" href="' + escP(mainUrl) + '" target="_blank">🌐 Página</a>');
+        }}
+        const isRedundant = !srcUrl || normUrl(srcUrl) === normUrl(mainUrl) || normP(srcLbl) === 'mesma pagina';
+        if (!isRedundant) {{
+          out.push('<a class="phone-ext-link src-link" href="' + escP(srcUrl) + '" target="_blank">🔗 ' + escP(srcLbl) + '</a>');
+        }}
+        return out.length ? out.join('') : '<span class="muted">—</span>';
+      }}
+
+      function filterPhoneRows() {{
+        const q = normP(phoneSearch ? phoneSearch.value.trim() : '');
+        phoneGrid.querySelectorAll('.phone-sector-card').forEach(card => {{
+          const matchSector = (activeSectorId === 'ALL' || card.dataset.phoneSector === activeSectorId);
+          if (!matchSector) {{
+            card.style.display = 'none';
+            return;
+          }}
+          let visibleRows = 0;
+          card.querySelectorAll('tbody tr').forEach(tr => {{
+            const ok = !q || (tr.dataset.search || '').includes(q);
+            tr.style.display = ok ? '' : 'none';
+            if (ok) visibleRows++;
+          }});
+          card.style.display = visibleRows > 0 ? '' : 'none';
+        }});
+      }}
+
+      function buildPhonesDom() {{
+        if (built) return;
+        built = true;
+        const rawList = Array.isArray(PHONES_DATA) ? PHONES_DATA.slice() : [];
+        rawList.sort((a, b) => {{
+          const aIsMain = normP(a.titulo).includes('colegiados de graduacao da ufmg');
+          const bIsMain = normP(b.titulo).includes('colegiados de graduacao da ufmg');
+          if (aIsMain && !bIsMain) return -1;
+          if (!aIsMain && bIsMain) return 1;
+          return normP(a.titulo).localeCompare(normP(b.titulo));
+        }});
+        const list = rawList;
+        const total = list.reduce((acc, s) => acc + (s.itens ? s.itens.length : 0), 0);
+        if (phoneSummary) {{
+          phoneSummary.textContent = list.length + ' setores organizados • ' + total + ' contatos com telefones, e-mails e links oficiais';
+        }}
+
+        if (phoneMasterCol) {{
+          phoneMasterCol.innerHTML = '<button type="button" class="phone-master-all-btn active" data-phone-sec="ALL" title="Exibir todas as seções da lista telefônica"><span class="p-dot" aria-hidden="true"></span><span>Todos (' + list.length + ')</span></button>';
+        }}
+        const pillsHtml = [];
+        const cardsHtml = [];
+
+        list.forEach((sec, idx) => {{
+          const num = idx + 1;
+          pillsHtml.push(
+            '<button type="button" class="phone-sector-pill" data-phone-sec="' + escP(sec.id) + '">'
+            + '<span class="p-dot" aria-hidden="true"></span>'
+            + '<span class="phone-sec-num">' + num + '</span>'
+            + '<span>' + escP(sec.titulo) + ' (' + sec.itens.length + ')</span>'
+            + '</button>'
+          );
+          const originHtml = (sec.origem && sec.origem.url)
+            ? '<a class="phone-sector-origin" href="' + escP(sec.origem.url) + '" target="_blank">🔗 Origem: ' + escP(sec.origem.label || 'Página') + '</a>'
+            : '';
+
+          const thead = sec.tem_sala
+            ? '<tr><th>Nome / Setor</th><th>Sala</th><th>Telefone(s)</th><th>E-mail(s)</th><th>Links</th></tr>'
+            : '<tr><th>Nome / Colegiado</th><th>Telefone(s)</th><th>E-mail(s)</th><th>Links</th></tr>';
+
+          const rowsHtml = sec.itens.map(it => {{
+            const searchKey = normP([it.nome, it.sala, it.telefones, it.emails, sec.titulo].filter(Boolean).join(' '));
+            const salaTd = sec.tem_sala ? '<td style="white-space:nowrap;font-weight:700;color:#334155;">' + escP(it.sala || '—') + '</td>' : '';
+            return '<tr data-search="' + escP(searchKey) + '">'
+              + '<td class="phone-name-cell">' + escP(it.nome) + '</td>'
+              + salaTd
+              + '<td>' + renderPhoneChips(it.telefones) + '</td>'
+              + '<td>' + renderEmails(it.emails) + '</td>'
+              + '<td>' + renderLinks(it) + '</td>'
+              + '</tr>';
+          }}).join('');
+
+          cardsHtml.push(
+            '<article class="phone-sector-card" data-phone-sector="' + escP(sec.id) + '">'
+            + '<div class="phone-sector-head"><h3>' + num + ' — ' + escP(sec.titulo) + '</h3>'
+            + '<div class="phone-sector-meta"><span class="phone-sector-count">' + sec.itens.length + ' contato(s)</span>' + originHtml + '</div></div>'
+            + '<div class="phone-table-wrap"><table class="phone-table"><thead>' + thead + '</thead><tbody>' + rowsHtml + '</tbody></table></div>'
+            + '</article>'
+          );
+        }});
+
+        phonePills.innerHTML = pillsHtml.join('');
+        phoneGrid.innerHTML = cardsHtml.join('');
+
+        function selectSector(secId) {{
+          activeSectorId = secId || 'ALL';
+          const masterBtn = phoneMasterCol ? phoneMasterCol.querySelector('.phone-master-all-btn') : null;
+          if (masterBtn) masterBtn.classList.toggle('active', activeSectorId === 'ALL');
+          phonePills.querySelectorAll('.phone-sector-pill').forEach(b => {{
+            b.classList.toggle('active', b.dataset.phoneSec === activeSectorId);
+          }});
+          filterPhoneRows();
+        }}
+
+        if (phoneMasterCol) {{
+          phoneMasterCol.addEventListener('click', (e) => {{
+            const btn = e.target.closest('.phone-master-all-btn');
+            if (btn) selectSector('ALL');
+          }});
+        }}
+        phonePills.addEventListener('click', (e) => {{
+          const btn = e.target.closest('.phone-sector-pill');
+          if (!btn) return;
+          const target = btn.dataset.phoneSec || 'ALL';
+          selectSector(activeSectorId === target ? 'ALL' : target);
+        }});
+        if (phoneSearch) {{
+          phoneSearch.addEventListener('input', filterPhoneRows);
+        }}
+      }}
+
+      function closePhonesOnly() {{
+        phonesOpen = false;
+        phoneBtn.classList.remove('is-active');
+        phoneBtn.setAttribute('aria-pressed', 'false');
+        phoneView.classList.remove('is-visible');
+      }}
+
+      window.__drcaViews = window.__drcaViews || {{}};
+      window.__drcaViews.closePhones = closePhonesOnly;
+
+      function setPhonesOpen(open) {{
+        if (open) {{
+          if (window.__drcaViews.closeCalendar) window.__drcaViews.closeCalendar();
+          if (window.__drcaViews.closeErrors) window.__drcaViews.closeErrors();
+          phonesOpen = true;
+          phoneBtn.classList.add('is-active');
+          phoneBtn.setAttribute('aria-pressed', 'true');
+          buildPhonesDom();
+          phoneView.classList.add('is-visible');
+          if (statusRow) statusRow.style.display = 'none';
+          if (filterPillsBox) filterPillsBox.style.display = 'none';
+          if (cardsMain) cardsMain.style.display = 'none';
+          if (spBanner) spBanner.style.display = 'none';
+          if (collapseBtn) collapseBtn.style.visibility = 'hidden';
+          catTabs.forEach(b => b.classList.remove('active'));
+        }} else {{
+          closePhonesOnly();
+          if (window.__drcaViews.restoreNormal) window.__drcaViews.restoreNormal();
+          applyFilters();
+        }}
+      }}
+
+      phoneBtn.addEventListener('click', () => setPhonesOpen(!phonesOpen));
     }})();
 
     // Card Nav dropdown (Ver texto integral do PDF)
@@ -5712,20 +6433,24 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         activeErrorSector = null;
         errView.classList.remove('is-visible');
         errBtns.forEach(b => b.classList.remove('is-active'));
-        if (cardsMain && (!calView || !calView.classList.contains('is-visible'))) {{
+        const calVis = calView && calView.classList.contains('is-visible');
+        const phEl = document.getElementById('phonesFullView');
+        const phVis = phEl && phEl.classList.contains('is-visible');
+        if (cardsMain && !calVis && !phVis) {{
           cardsMain.style.display = '';
         }}
       }}
 
+      window.__drcaViews = window.__drcaViews || {{}};
+      window.__drcaViews.closeErrors = closeErrorsView;
+
       function openErrorsSector(secId) {{
         const sec = REVISAO_ERROS_DATA && REVISAO_ERROS_DATA[secId];
         if (!sec) return;
+        if (window.__drcaViews.closeCalendar) window.__drcaViews.closeCalendar();
+        if (window.__drcaViews.closePhones) window.__drcaViews.closePhones();
+        if (window.__drcaViews.restoreNormal) window.__drcaViews.restoreNormal();
         activeErrorSector = secId;
-
-        // Se calendario estava aberto, fecha calendario
-        if (calView && calView.classList.contains('is-visible') && calBtn) {{
-          calBtn.click();
-        }}
 
         errBtns.forEach(b => b.classList.toggle('is-active', b.dataset.errorsCat === secId));
         errTitle.textContent = '⚠ Revisão de Erros — ' + sec.nome;
