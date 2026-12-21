@@ -597,6 +597,30 @@ def extract_documentos_obrigatorios(text: str) -> list[dict[str, Any]]:
         if m_end:
             sub = sub[: m_end.start()]
 
+    # Padrao 1B: EBAP SEI — Coltec / Teatro Universitario ("1. DO ENVIO DA DOCUMENTAÇÃO" / "1.1.1 Documentação...")
+    if sub is None:
+        m1b = re.search(
+            r"(?:^|\n)\s*(?:1\.1\.1\s+Documenta[çc][ãa]o|1\.?\s+DO\s+ENVIO\s+DA\s+DOCUMENTA[ÇC][ÃA]O)",
+            clean,
+            flags=re.IGNORECASE,
+        )
+        if m1b:
+            sub = clean[m1b.start() :]
+            m_first_sub = re.search(
+                r"(?:^|\n)\s*1\.1\.1\s+Documenta[çc][ãa]o",
+                sub,
+                flags=re.IGNORECASE,
+            )
+            if m_first_sub:
+                sub = sub[m_first_sub.start() :]
+            m_end = re.search(
+                r"\n\s*(?:2\.?\s+DA\s+CONFIRMA[ÇC][ÃA]O|2\.?\s+CONFIRMA[ÇC][ÃA]O|2\.?\s+MATR[ÍI]CULA|3\.?\s+MATR[ÍI]CULA)",
+                sub,
+                flags=re.IGNORECASE,
+            )
+            if m_end:
+                sub = sub[: m_end.start()]
+
     # Padrao 2: PEC-G Regular ("1.1. APRESENTAÇÃO OBRIGATÓRIA DE DOCUMENTOS")
     if sub is None:
         m2 = re.search(
@@ -661,6 +685,7 @@ def extract_documentos_obrigatorios(text: str) -> list[dict[str, Any]]:
     grupos: list[dict[str, Any]] = []
     grupo_atual = {"grupo": "Documentação geral", "itens": []}
     item_atual: list[str] = []
+    in_mod_header = False
 
     def flush_item():
         nonlocal item_atual
@@ -671,40 +696,61 @@ def extract_documentos_obrigatorios(text: str) -> list[dict[str, Any]]:
                 grupo_atual["itens"].append(txt)
             item_atual = []
 
-    def start_group(nome: str):
-        nonlocal grupo_atual
+    def start_group(nome: str, is_mod: bool = False):
+        nonlocal grupo_atual, in_mod_header
         flush_item()
         if grupo_atual["itens"]:
             grupos.append(grupo_atual)
         grupo_atual = {"grupo": nome, "itens": []}
+        in_mod_header = is_mod
 
     for raw_line in sub.splitlines():
         line = clean_display_text(raw_line)
         if not line:
             continue
 
-        if re.match(r"^documenta[çc][ãa]o\s+espec[íi]fica", line, flags=re.IGNORECASE):
+        if re.match(r"^documenta[çc][ãa]o\s+espec[íi]fica$", line, flags=re.IGNORECASE):
             continue
         if re.match(r"^5\.1\s*[-–]?\s*DOCUMENTA[ÇC][ÃA]O\b", line, flags=re.IGNORECASE):
+            continue
+        # Subgrupos numerados do padrao SEI (1.1.1 Documentacao geral / 1.1.2 Reserva de vagas)
+        m_sei_grp = re.match(r"^(1\.1\.\d+)\s+(Documenta[çc][ãa]o.+)$", line, flags=re.IGNORECASE)
+        if m_sei_grp:
+            start_group(m_sei_grp.group(2).rstrip(":"))
+            continue
+        # Subgrupos de modalidades de reserva de vagas (a) LB_PPI - ..., b) LB_EP - ..., etc.)
+        m_mod_grp = re.match(r"^[a-z]\)\s+(L[BI]_[A-Z]+\s*[-–].+)$", line)
+        if m_mod_grp:
+            start_group(f"Modalidade {m_mod_grp.group(1).rstrip(':')}", is_mod=True)
             continue
         if re.match(r"^[►▶>]\s*", line) or re.match(r"^para\s+os\s+candidatos\s+", line, flags=re.IGNORECASE):
             titulo = re.sub(r"^[►▶>\s]+", "", line).rstrip(":")
             start_group(titulo)
             continue
 
-        # Novo item: letra "a) ", numerado "5.1.1 - ", ou bullet " ", "• ", "- "
+        # Novo item: letra "a) ", numerado "5.1.1 - ", "ATENÇÃO:", ou bullet " ", "• ", "- "
         m_letter = re.match(r"^([a-z])\)\s+(.+)$", line)
         m_num = re.match(r"^(\d+\.\d+\.\d+)\s*[-–]\s*(.+)$", line)
         m_bullet = re.match(r"^[•●▪\-–]\s+(.+)$", line)
+        m_atencao = re.match(r"^ATEN[ÇC][ÃA]O\s*:", line, flags=re.IGNORECASE)
         if m_letter:
+            in_mod_header = False
             flush_item()
             item_atual.append(m_letter.group(2))
         elif m_num:
+            in_mod_header = False
             flush_item()
             item_atual.append(f"{m_num.group(1)} - {m_num.group(2)}")
         elif m_bullet:
+            in_mod_header = False
             flush_item()
             item_atual.append(m_bullet.group(1))
+        elif m_atencao:
+            in_mod_header = False
+            flush_item()
+            item_atual.append(line)
+        elif in_mod_header:
+            grupo_atual["grupo"] = clean_display_text(f"{grupo_atual['grupo']} {line}").rstrip(":")
         else:
             item_atual.append(line)
 
