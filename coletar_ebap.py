@@ -961,6 +961,7 @@ def collect_all(
 
     save_cache(cache_file, result)
     atualizar_revisao_gemini(out_dir, result)
+    gerar_pdfs_corrigidos(out_dir, result, force=force)
     generate_markdown_reports(out_dir, result)
     generate_html_dashboard(out_dir, result)
     return result
@@ -1057,8 +1058,11 @@ def atualizar_revisao_gemini(out_dir: Path, data: dict[str, Any]) -> dict[str, A
                     "NÃO acuse siglas oficiais (UFMG, DRCA, EBAP, CP, Coltec, PEC-G, CEPE, SISU, "
                     "CRNM, CPF, PDF, IES, ABI) nem quebras de linha de PDF.\n"
                     'Retorne EXCLUSIVAMENTE um JSON no formato: '
-                    '[{"pagina":"1","trecho":"...","tipo":"...","sugestao":"..."}]. '
-                    "Se não houver erros reais, retorne [].\n\n"
+                    '[{"pagina":"1","trecho":"...","erro_exato":["palavra_errada"],"tipo":"...","sugestao":"...",'
+                    '"substituicoes":[{"de":"trecho literal curto no PDF com erro","para":"mesmo trecho corrigido"}]}]. '
+                    "Em 'erro_exato', informe exatamente a(s) palavra(s) ou trecho(s) errado(s) dentro de 'trecho' para destaque em vermelho. "
+                    "Em 'substituicoes', informe SOMENTE trechos literais curtos exatamente como aparecem no PDF e sua versão corrigida, "
+                    "mantendo todo o resto do documento intacto. Se não houver erros reais, retorne [].\n\n"
                     "TEXTO DO PDF:\n" + texto[:28000]
                 )
                 try:
@@ -1104,6 +1108,533 @@ def atualizar_revisao_gemini(out_dir: Path, data: dict[str, Any]) -> dict[str, A
         rev["atualizado_em"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         rev["modelo"] = "gemini-3.5-flash-lite"
         rev_file.parent.mkdir(parents=True, exist_ok=True)
+        rev_file.write_text(json.dumps(rev, ensure_ascii=False, indent=2), encoding="utf-8")
+    return rev
+
+
+def _parse_page_spec(page_spec: Any, total_pages: int) -> list[int]:
+    """Converte especificacao de pagina ('1', '2-3', '1–4') em indices 0-based."""
+    s = str(page_spec or "").strip()
+    nums = [int(n) for n in re.findall(r"\d+", s)]
+    if not nums:
+        return list(range(total_pages))
+    if len(nums) >= 2 and any(sep in s for sep in ("-", "–", "—", " a ")):
+        a, b = max(1, min(nums[0], total_pages)), max(1, min(nums[1], total_pages))
+        if a <= b:
+            return list(range(a - 1, b))
+    pages = [n - 1 for n in nums if 1 <= n <= total_pages]
+    return pages or list(range(total_pages))
+
+
+def _load_original_pdf_bytes(out_dir: Path, inst: dict[str, Any]) -> bytes | None:
+    """Localiza os bytes do PDF original (cache local ou download em memoria)."""
+    local_raw = inst.get("arquivo_local") or ""
+    if local_raw:
+        local_name = Path(local_raw).name
+        cand_in_out = out_dir / "cache" / "pdfs" / local_name
+        if cand_in_out.exists():
+            return cand_in_out.read_bytes()
+        cand_raw = Path(local_raw)
+        if cand_raw.exists():
+            return cand_raw.read_bytes()
+    url = inst.get("url") or ""
+    if url:
+        try:
+            return fetch_bytes(url, timeout=30)
+        except Exception as exc:
+            print(f"[PDF Corrigido] Aviso ao baixar PDF original {url}: {exc}")
+    return None
+
+
+def _build_visual_lines(page: Any) -> list[float]:
+    """Retorna as coordenadas Y centrais das linhas visuais de texto da pagina (1-based)."""
+    ys: list[float] = []
+    tdict = page.get_text("dict")
+    for blk in tdict.get("blocks", []):
+        if blk.get("type") != 0:
+            continue
+        for ln in blk.get("lines", []):
+            txt = "".join(sp.get("text", "") for sp in ln.get("spans", [])).strip()
+            if not txt:
+                continue
+            bbox = ln.get("bbox")
+            if not bbox:
+                continue
+            cy = (bbox[1] + bbox[3]) / 2.0
+            ys.append(cy)
+    ys.sort()
+    grouped: list[float] = []
+    for y in ys:
+        if not grouped or abs(y - grouped[-1]) > 4.5:
+            grouped.append(y)
+        else:
+            grouped[-1] = (grouped[-1] + y) / 2.0
+    return grouped
+
+
+def _locate_error_lines(pdf_bytes: bytes, erros: list[dict[str, Any]]) -> bool:
+    """
+    Calcula o numero exato da(s) linha(s) visual(is) de cada erro no PDF original
+    e grava em err['localizacao'] no formato '1 (linha 3)'.
+    """
+    import pymupdf
+
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    total_pages = len(doc)
+    page_lines = [_build_visual_lines(doc[i]) for i in range(total_pages)]
+    updated = False
+
+    for err in erros:
+        queries: list[str] = []
+        for sub in err.get("substituicoes") or []:
+            q = str(sub.get("de") or "").strip()
+            if q:
+                queries.append(q)
+        if not queries:
+            ee = err.get("erro_exato")
+            if isinstance(ee, list):
+                queries.extend(str(x).strip() for x in ee if str(x).strip())
+            elif isinstance(ee, str) and ee.strip():
+                queries.append(ee.strip())
+        if not queries and err.get("trecho"):
+            queries.append(str(err["trecho"]).strip()[:40])
+
+        target_pages = _parse_page_spec(err.get("pagina"), total_pages)
+        hits_by_page: dict[int, list[int]] = {}
+
+        def _search_on_pages(pages_to_check: list[int]) -> None:
+            for p_idx in pages_to_check:
+                page = doc[p_idx]
+                vlines = page_lines[p_idx]
+                if not vlines:
+                    continue
+                for q in queries:
+                    rects = page.search_for(q)
+                    for r in rects:
+                        if q.lower() == "email":
+                            ctx_r = pymupdf.Rect(
+                                max(0, r.x0 - 12), r.y0 - 1,
+                                min(page.rect.width, r.x1 + 12), r.y1 + 1,
+                            )
+                            ctx_t = page.get_text("text", clip=ctx_r).lower()
+                            if "e-mail" in ctx_t or "@" in ctx_t:
+                                continue
+                        cy = (r.y0 + r.y1) / 2.0
+                        best_ln = min(range(len(vlines)), key=lambda i: abs(vlines[i] - cy)) + 1
+                        lst = hits_by_page.setdefault(p_idx + 1, [])
+                        if best_ln not in lst:
+                            lst.append(best_ln)
+
+        _search_on_pages(target_pages)
+        if not hits_by_page and len(target_pages) < total_pages:
+            _search_on_pages(list(range(total_pages)))
+
+        if hits_by_page:
+            parts: list[str] = []
+            for pno in sorted(hits_by_page.keys()):
+                lns = sorted(hits_by_page[pno])
+                if len(lns) == 1:
+                    parts.append(f"{pno} (linha {lns[0]})")
+                elif len(lns) <= 3:
+                    parts.append(f"{pno} (linhas {', '.join(str(x) for x in lns)})")
+                else:
+                    parts.append(f"{pno} (linhas {', '.join(str(x) for x in lns[:3])}...)")
+            loc_str = ", ".join(parts) if len(parts) <= 2 else ", ".join(parts[:2]) + "..."
+            if err.get("localizacao") != loc_str:
+                err["localizacao"] = loc_str
+                updated = True
+
+    doc.close()
+    return updated
+
+
+def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_path: Path) -> int:
+    """
+    Aplica somente as substituicoes apontadas em um PDF usando realinhamento
+    (reflow) por paragrafo/linha afetada via insert_htmlbox, eliminando buracos
+    e sobreposicoes enquanto mantem brasao, tabelas, bordas e todo o restante intactos.
+    """
+    import html as _html
+    import pymupdf
+
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    total_pages = len(doc)
+    applied_count = 0
+
+    # Agrupa substituicoes por pagina
+    replacements_by_page: dict[int, list[tuple[str, str]]] = {}
+    for err in erros:
+        subs = err.get("substituicoes") or []
+        if not subs:
+            continue
+        target_pages = _parse_page_spec(err.get("pagina"), total_pages)
+        for sub in subs:
+            de_txt = str(sub.get("de") or "").strip()
+            para_txt = str(sub.get("para") or "").strip()
+            if not de_txt or de_txt == para_txt:
+                continue
+            for p_idx in target_pages:
+                pair = (de_txt, para_txt)
+                lst = replacements_by_page.setdefault(p_idx, [])
+                if pair not in lst:
+                    lst.append(pair)
+
+    def _split_block_into_paragraphs(lines: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+        """Divide um bloco de texto em sub-paragrafos (respeitando bullets, espacos verticais e colunas)."""
+        if not lines:
+            return []
+        # Se houver linhas na mesma coordenada Y (tabela multi-coluna), trata cada linha isoladamente
+        for i in range(len(lines) - 1):
+            y_a = lines[i]["bbox"][1]
+            y_b = lines[i + 1]["bbox"][1]
+            if abs(y_a - y_b) <= 3.0:
+                return [[ln] for ln in lines]
+
+        groups: list[list[dict[str, Any]]] = []
+        cur: list[dict[str, Any]] = []
+        for ln in lines:
+            txt = "".join(sp.get("text", "") for sp in ln.get("spans", [])).strip()
+            if not txt:
+                continue
+            if not cur:
+                cur.append(ln)
+                continue
+            prev = cur[-1]
+            prev_h = max(8.0, prev["bbox"][3] - prev["bbox"][1])
+            v_gap = ln["bbox"][1] - prev["bbox"][3]
+            starts_bullet = bool(re.match(r"^(?:[•●▪■◦\-–—*]|\d+(?:\.\d+)*\s*[\-–—.)])", txt))
+            indent_jump = abs(ln["bbox"][0] - prev["bbox"][0]) > 14.0
+            if starts_bullet or v_gap > prev_h * 0.65 or (indent_jump and len(cur) > 1):
+                groups.append(cur)
+                cur = [ln]
+            else:
+                cur.append(ln)
+        if cur:
+            groups.append(cur)
+        return groups
+
+    def _apply_subs_to_styled_text(
+        text: str,
+        styles: list[tuple[bool, bool, str]],
+        sub_list: list[tuple[str, str]],
+    ) -> tuple[str, list[tuple[bool, bool, str]], int]:
+        hits = 0
+        cur_txt = text
+        cur_sty = list(styles)
+        for de_txt, para_txt in sub_list:
+            if de_txt.lower() == "email":
+                pattern = re.compile(r"(?<![A-Za-zÀ-ÿ0-9\-])email(?![A-Za-zÀ-ÿ0-9\-@])", re.IGNORECASE)
+                matches = list(pattern.finditer(cur_txt))
+                if not matches:
+                    continue
+                for m in reversed(matches):
+                    s, e = m.start(), m.end()
+                    orig_word = cur_txt[s:e]
+                    rep = para_txt.upper() if orig_word.isupper() else (para_txt.capitalize() if orig_word[0].isupper() else para_txt)
+                    st = cur_sty[s] if s < len(cur_sty) else (False, False, "#000000")
+                    cur_txt = cur_txt[:s] + rep + cur_txt[e:]
+                    cur_sty = cur_sty[:s] + [st] * len(rep) + cur_sty[e:]
+                    hits += 1
+            else:
+                # Permite casar espacos multiplos ou quebras de linha entre palavras
+                parts = re.split(r"\s+", de_txt.strip())
+                pat_str = r"\s+".join(re.escape(p) for p in parts if p)
+                if not pat_str:
+                    continue
+                pattern = re.compile(pat_str, re.IGNORECASE)
+                matches = list(pattern.finditer(cur_txt))
+                if not matches:
+                    continue
+                for m in reversed(matches):
+                    s, e = m.start(), m.end()
+                    orig_chunk = cur_txt[s:e]
+                    rep_chunk = para_txt.upper() if orig_chunk.isupper() else para_txt
+                    st = cur_sty[s] if s < len(cur_sty) else (False, False, "#000000")
+                    cur_txt = cur_txt[:s] + rep_chunk + cur_txt[e:]
+                    cur_sty = cur_sty[:s] + [st] * len(rep_chunk) + cur_sty[e:]
+                    hits += 1
+        return cur_txt, cur_sty, hits
+
+    def _styled_text_to_html(text: str, styles: list[tuple[bool, bool, str]]) -> str:
+        if not text:
+            return ""
+        out_parts: list[str] = []
+        i = 0
+        n = len(text)
+        while i < n:
+            st = styles[i] if i < len(styles) else (False, False, "#000000")
+            j = i + 1
+            while j < n and (styles[j] if j < len(styles) else st) == st:
+                j += 1
+            chunk = _html.escape(text[i:j])
+            is_b, is_i, col = st
+            if col and col.lower() != "#000000":
+                chunk = f'<span style="color:{col};">{chunk}</span>'
+            if is_i:
+                chunk = f"<i>{chunk}</i>"
+            if is_b:
+                chunk = f"<b>{chunk}</b>"
+            out_parts.append(chunk)
+            i = j
+        return "".join(out_parts)
+
+    for p_idx, sub_list in replacements_by_page.items():
+        page = doc[p_idx]
+        tdict = page.get_text("dict")
+
+        # Coleta todos os sub-paragrafos da pagina ordenados de cima para baixo
+        all_paras: list[list[dict[str, Any]]] = []
+        for blk in tdict.get("blocks", []):
+            if blk.get("type") != 0:
+                continue
+            for grp in _split_block_into_paragraphs(blk.get("lines", [])):
+                all_paras.append(grp)
+        all_paras.sort(key=lambda g: (g[0]["bbox"][1], g[0]["bbox"][0]))
+
+        pending_htmlboxes: list[dict[str, Any]] = []
+
+        for idx_p, para_lines in enumerate(all_paras):
+            # Reconstroi texto continuo + estilo caractere a caractere
+            plain_chars: list[str] = []
+            char_styles: list[tuple[bool, bool, str]] = []
+            sizes: list[float] = []
+            font_is_serif = False
+
+            for ln_i, ln in enumerate(para_lines):
+                if ln_i > 0 and plain_chars and not plain_chars[-1].isspace():
+                    plain_chars.append(" ")
+                    char_styles.append(char_styles[-1] if char_styles else (False, False, "#000000"))
+                for sp in ln.get("spans", []):
+                    sp_txt = sp.get("text") or ""
+                    if not sp_txt:
+                        continue
+                    fsize = float(sp.get("size") or 10.5)
+                    sizes.append(fsize)
+                    fname_l = str(sp.get("font") or "").lower()
+                    if "times" in fname_l or "serif" in fname_l or "georgia" in fname_l or "cambria" in fname_l:
+                        font_is_serif = True
+                    flags = int(sp.get("flags") or 0)
+                    is_b = bool((flags & 16) or ("bold" in fname_l) or ("black" in fname_l))
+                    is_i = bool((flags & 2) or ("italic" in fname_l) or ("oblique" in fname_l))
+                    c_int = int(sp.get("color") or 0)
+                    col_hex = f"#{(c_int >> 16) & 255:02x}{(c_int >> 8) & 255:02x}{c_int & 255:02x}"
+                    st = (is_b, is_i, col_hex)
+                    for ch in sp_txt:
+                        plain_chars.append(ch)
+                        char_styles.append(st)
+
+            orig_text = "".join(plain_chars)
+            if not orig_text.strip():
+                continue
+
+            new_text, new_styles, hits = _apply_subs_to_styled_text(orig_text, char_styles, sub_list)
+            if hits == 0:
+                continue
+
+            applied_count += hits
+
+            # Calcula bounding box exato do paragrafo
+            x0 = min(ln["bbox"][0] for ln in para_lines)
+            y0 = min(ln["bbox"][1] for ln in para_lines)
+            x1 = max(ln["bbox"][2] for ln in para_lines)
+            y1 = max(ln["bbox"][3] for ln in para_lines)
+            para_rect = pymupdf.Rect(x0, y0, x1, y1)
+
+            # Espaco disponivel abaixo antes do proximo paragrafo
+            next_y0 = page.rect.height - 36.0
+            for nxt in all_paras[idx_p + 1:]:
+                ny = nxt[0]["bbox"][1]
+                if ny > y1 - 2.0:
+                    next_y0 = ny - 1.5
+                    break
+
+            dom_size = sorted(sizes)[len(sizes) // 2] if sizes else 10.5
+            if len(para_lines) >= 2:
+                gaps = [para_lines[i + 1]["bbox"][1] - para_lines[i]["bbox"][1] for i in range(len(para_lines) - 1)]
+                avg_step = sum(gaps) / len(gaps)
+                line_height = max(1.12, min(1.55, avg_step / max(6.0, dom_size)))
+            else:
+                line_height = 1.22
+
+            # Detecta alinhamento (centralizado, justificado ou esquerda)
+            page_cx = page.rect.width / 2.0
+            line_centers = [((ln["bbox"][0] + ln["bbox"][2]) / 2.0) for ln in para_lines]
+            is_centered = (
+                all(abs(c - page_cx) < 14.0 for c in line_centers)
+                and x0 > 68.0
+                and (x1 - x0) < (page.rect.width - 130.0)
+            )
+            if is_centered:
+                text_align = "center"
+            elif len(para_lines) >= 2 and all(abs(ln["bbox"][2] - x1) < 8.0 for ln in para_lines[:-1]):
+                text_align = "justify"
+            else:
+                text_align = "left"
+
+            # Se linha unica curta cresceu um pouco, aproveita largura disponivel ate a margem direita da pagina
+            box_x1 = x1
+            if len(para_lines) == 1 and not is_centered and len(new_text) > len(orig_text):
+                box_x1 = min(page.rect.width - 36.0, max(x1 + 24.0, x1 * 1.05))
+            box_y1 = min(next_y0, y1 + max(4.0, dom_size * 0.45))
+
+            # Amostra cor de fundo local (preserva celulas coloridas)
+            bg_rgb = (1.0, 1.0, 1.0)
+            try:
+                s_rect = pymupdf.Rect(
+                    max(0, x0 - 1), max(0, y0 - 1),
+                    min(page.rect.width, x0 + 2), min(page.rect.height, y0 + 2),
+                )
+                pix = page.get_pixmap(clip=s_rect, alpha=False)
+                if pix.width > 0 and pix.height > 0:
+                    px = pix.pixel(0, 0)
+                    if px[0] > 180 and px[1] > 180 and px[2] > 180:
+                        bg_rgb = (px[0] / 255.0, px[1] / 255.0, px[2] / 255.0)
+            except Exception:
+                pass
+
+            redact_rect = pymupdf.Rect(x0 - 0.8, y0 - 0.6, x1 + 0.8, y1 + 0.6)
+            page.add_redact_annot(redact_rect, fill=bg_rgb)
+
+            font_family = "Times, serif" if font_is_serif else "Helvetica, Arial, sans-serif"
+            html_inner = _styled_text_to_html(new_text, new_styles)
+            css = (
+                f"p {{ margin: 0; padding: 0; font-family: {font_family}; "
+                f"font-size: {dom_size:.2f}pt; line-height: {line_height:.2f}; "
+                f"text-align: {text_align}; color: #000000; }}"
+            )
+            pending_htmlboxes.append({
+                "rect": pymupdf.Rect(x0, y0 - 0.5, box_x1, box_y1),
+                "html": f"<p>{html_inner}</p>",
+                "css": css,
+            })
+
+        if pending_htmlboxes:
+            page.apply_redactions(
+                images=pymupdf.PDF_REDACT_IMAGE_NONE,
+                graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+            )
+            for item in pending_htmlboxes:
+                page.insert_htmlbox(item["rect"], item["html"], css=item["css"])
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(str(out_path), garbage=3, deflate=True)
+    doc.close()
+    return applied_count
+
+
+def gerar_pdfs_corrigidos(
+    out_dir: Path, data: dict[str, Any], force: bool = False
+) -> dict[str, Any]:
+    """
+    Gera PDFs corrigidos SOMENTE para instrucoes em PDF (nunca para erros de pagina),
+    uma unica vez por instrucao/revisao, e empacota um .zip por setor.
+    """
+    import zipfile
+
+    rev_file = out_dir / "cache" / "revisao_portugues.json"
+    if not rev_file.exists():
+        return {}
+    try:
+        rev = json.loads(rev_file.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+    try:
+        import pymupdf  # noqa: F401
+    except ImportError:
+        print("[PDF Corrigido] PyMuPDF nao instalado; pulando geracao de PDFs corrigidos.")
+        return rev
+
+    pdfs_cache = rev.setdefault("pdfs", {})
+    corr_dir = out_dir / "pdfs_corrigidos"
+    corr_dir.mkdir(parents=True, exist_ok=True)
+    changed = False
+
+    sector_pdfs: dict[str, list[Path]] = {"ebap": [], "graduacao": [], "sisu": []}
+
+    for proc in data.get("processos", []):
+        cat_id = proc.get("categoria_id", "ebap")
+        for ch in proc.get("chamadas", []):
+            for inst in ch.get("instrucoes", []):
+                url = inst.get("url", "")
+                if not url or url not in pdfs_cache:
+                    continue
+                rec = pdfs_cache[url]
+                erros = rec.get("erros") or []
+                has_subs = any(bool(e.get("substituicoes")) for e in erros)
+                if not erros or not has_subs:
+                    continue
+
+                # Nome limpo baseado no nome do PDF original da UFMG
+                raw_stem = Path(urlparse(url).path).stem or slugify(inst.get("titulo_link", "instrucao"))
+                safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_stem).strip("_") or "instrucao"
+                corr_filename = f"{safe_stem}_corrigido.pdf"
+                rel_path = f"pdfs_corrigidos/{corr_filename}"
+                out_pdf = out_dir / rel_path
+
+                subs_sig = json.dumps(
+                    [e.get("substituicoes") or [] for e in erros],
+                    ensure_ascii=False,
+                    sort_keys=True,
+                )
+                corr_hash = hashlib.sha256(
+                    f"{rec.get('hash', '')}|{subs_sig}".encode("utf-8")
+                ).hexdigest()[:16]
+
+                # Preenche numero exato da linha de cada erro se ainda nao estiver salvo
+                needs_lines = any(not e.get("localizacao") for e in erros)
+                pdf_bytes: bytes | None = None
+                if needs_lines:
+                    pdf_bytes = _load_original_pdf_bytes(out_dir, inst)
+                    if pdf_bytes:
+                        try:
+                            if _locate_error_lines(pdf_bytes, erros):
+                                changed = True
+                        except Exception as exc:
+                            print(f"[PDF Corrigido] Aviso ao localizar linhas de {corr_filename}: {exc}")
+
+                # Regra: gera apenas uma vez por instrucao (nao refaz se ja existe com o mesmo hash)
+                if not force and out_pdf.exists() and rec.get("corrigido_hash") == corr_hash:
+                    if rec.get("pdf_corrigido") != rel_path:
+                        rec["pdf_corrigido"] = rel_path
+                        changed = True
+                    sector_pdfs.setdefault(cat_id, []).append(out_pdf)
+                    continue
+
+                if pdf_bytes is None:
+                    pdf_bytes = _load_original_pdf_bytes(out_dir, inst)
+                if not pdf_bytes:
+                    continue
+                try:
+                    cnt = _apply_pdf_corrections(pdf_bytes, erros, out_pdf)
+                    rec["pdf_corrigido"] = rel_path
+                    rec["corrigido_hash"] = corr_hash
+                    rec["corrigido_substituicoes"] = cnt
+                    changed = True
+                    sector_pdfs.setdefault(cat_id, []).append(out_pdf)
+                    print(f"[PDF Corrigido] Gerado: {corr_filename} ({cnt} substituicoes aplicadas)")
+                except Exception as exc:
+                    print(f"[PDF Corrigido] Erro ao gerar {corr_filename}: {exc}")
+
+    # Gera um ZIP por setor contendo apenas os PDFs corrigidos das instrucoes daquele setor
+    zips_map = rev.setdefault("zips_corrigidos", {})
+    for cat_id, pdf_list in sector_pdfs.items():
+        unique_pdfs = list(dict.fromkeys(p for p in pdf_list if p.exists()))
+        zip_rel = f"pdfs_corrigidos/pdfs_corrigidos_{cat_id}.zip"
+        zip_path = out_dir / zip_rel
+        if not unique_pdfs:
+            if cat_id in zips_map:
+                zips_map.pop(cat_id, None)
+                changed = True
+            continue
+        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for p in unique_pdfs:
+                zf.write(p, arcname=p.name)
+        if zips_map.get(cat_id) != zip_rel:
+            zips_map[cat_id] = zip_rel
+            changed = True
+
+    if changed:
         rev_file.write_text(json.dumps(rev, ensure_ascii=False, indent=2), encoding="utf-8")
     return rev
 
@@ -1994,6 +2525,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     for sec_id, sec_label in sector_labels.items():
         sec_page_errs = page_err_map.get(sec_id, []) if isinstance(page_err_map, dict) else []
         sec_procs_out = []
+        sec_corrected_pdfs: list[str] = []
         total_err_count = len(sec_page_errs)
         for proc in sorted(
             [p for p in processos if p.get("categoria_id") == sec_id],
@@ -2006,10 +2538,16 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                     url = inst.get("url", "")
                     rec = pdfs_rev_map.get(url, {})
                     errs = rec.get("erros", []) if isinstance(rec, dict) else []
+                    pdf_corr = rec.get("pdf_corrigido") if isinstance(rec, dict) else None
+                    if pdf_corr and not (out_dir / pdf_corr).exists():
+                        pdf_corr = None
+                    if pdf_corr:
+                        sec_corrected_pdfs.append(pdf_corr)
                     total_err_count += len(errs)
                     insts_out.append({
                         "titulo_pdf": inst.get("titulo_link", "Instrução"),
                         "url": url,
+                        "pdf_corrigido": pdf_corr,
                         "num_paginas": inst.get("num_paginas", "?"),
                         "revisado": bool(url in pdfs_rev_map),
                         "erros": errs,
@@ -2025,12 +2563,17 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                     "url": proc.get("url", ""),
                     "chamadas": chamadas_out,
                 })
+        zip_rel = f"pdfs_corrigidos/pdfs_corrigidos_{sec_id}.zip"
+        zip_ok = zip_rel if (sec_corrected_pdfs and (out_dir / zip_rel).exists()) else None
         rev_by_sector[sec_id] = {
             "id": sec_id,
             "nome": sec_label,
             "atualizado_em": rev_raw.get("atualizado_em", atualizado_em),
-            "modelo": rev_raw.get("modelo", "gemini-2.5-flash"),
+            "modelo": rev_raw.get("modelo", "gemini-3.5-flash-lite"),
             "total_erros": total_err_count,
+            "qtd_pdfs_corrigidos": len(sec_corrected_pdfs),
+            "single_pdf_corrigido": sec_corrected_pdfs[0] if len(sec_corrected_pdfs) == 1 else None,
+            "zip_corrigidos": zip_ok,
             "erros_pagina": sec_page_errs,
             "processos": sec_procs_out,
         }
@@ -4124,6 +4667,18 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       border-color: #1d4ed8;
       transform: translateY(-1px);
     }}
+    .errors-action-btn.btn-pdf-ok {{
+      background: linear-gradient(120deg, #15803d, #059669);
+      color: #ffffff;
+      border-color: #166534;
+      text-decoration: none;
+    }}
+    .errors-action-btn.btn-pdf-ok:hover {{
+      background: linear-gradient(120deg, #16a34a, #10b981);
+      border-color: #15803d;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }}
     .errors-action-btn.btn-sec {{
       background: #f8fafc;
       color: #0f172a;
@@ -4179,22 +4734,32 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 8px;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
       background: #f1f5f9;
       border-left: 4px solid #dc2626;
       font-size: 0.88rem;
       font-weight: 800;
       color: #0f172a;
     }}
-    .errors-chamada-title a {{
-      font-size: 0.78rem;
-      color: #1d4ed8;
+    .errors-chamada-actions {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }}
+    .errors-chamada-actions .btn-link.jelly-chip {{
+      font-size: 0.82rem;
+      padding: 6px 14px;
       text-decoration: none;
     }}
-    .errors-chamada-title a:hover {{
-      text-decoration: underline;
+    .errors-chamada-actions .btn-link.jelly-chip.btn-pdf-corrected {{
+      /* Mesma borda e visual neutro do botao "Abrir PDF original" ao lado */
+    }}
+    .errors-chamada-actions .btn-link.jelly-chip.btn-pdf-corrected .jelly-dot {{
+      background: #15803d;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.16);
     }}
     .errors-table {{
       width: 100%;
@@ -4220,13 +4785,19 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     }}
     .err-type-badge {{
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fee2e2;
-      color: #991b1b;
-      font-size: 0.74rem;
+      padding: 0;
+      background: transparent;
+      color: #0f172a;
+      font-size: 0.82rem;
       font-weight: 800;
       white-space: nowrap;
+    }}
+    .err-wrong-mark {{
+      color: #dc2626;
+      font-weight: 800;
+      background: #fee2e2;
+      padding: 1px 4px;
+      border-radius: 4px;
     }}
     .errors-txt-box {{
       background: #ffffff;
@@ -5233,6 +5804,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         <p class="errors-hero-sub" id="errorsHeroSub">—</p>
       </div>
       <div class="errors-hero-actions">
+        <a id="errorsPdfZipBtn" class="errors-action-btn btn-pdf-ok" href="#" download style="display:none;">📄 PDF Corrigido</a>
         <button id="errorsDownloadBtn" class="errors-action-btn" type="button">⬇ Baixar documento (.txt)</button>
         <button id="errorsCopyBtn" class="errors-action-btn btn-sec" type="button">📋 Copiar texto</button>
         <button id="errorsCloseBtn" class="errors-action-btn btn-close" type="button">✕ Fechar</button>
@@ -6378,6 +6950,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       const errSub = document.getElementById('errorsHeroSub');
       const errContainer = document.getElementById('errorsBlocksContainer');
       const errTxtPre = document.getElementById('errorsTxtPre');
+      const errPdfZipBtn = document.getElementById('errorsPdfZipBtn');
       const errDownloadBtn = document.getElementById('errorsDownloadBtn');
       const errCopyBtn = document.getElementById('errorsCopyBtn');
       const errCloseBtn = document.getElementById('errorsCloseBtn');
@@ -6395,6 +6968,56 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }}
+
+      function highlightErrorText(trecho, errObj) {{
+        const raw = String(trecho || '');
+        if (!raw) return '';
+        let targets = [];
+        if (errObj && errObj.erro_exato) {{
+          if (Array.isArray(errObj.erro_exato)) {{
+            targets = errObj.erro_exato.map(x => String(x || '').trim()).filter(Boolean);
+          }} else if (typeof errObj.erro_exato === 'string' && errObj.erro_exato.trim()) {{
+            targets = [errObj.erro_exato.trim()];
+          }}
+        }}
+        if (!targets.length && errObj && Array.isArray(errObj.substituicoes)) {{
+          targets = errObj.substituicoes.map(s => String((s && s.de) || '').trim()).filter(Boolean);
+        }}
+        if (!targets.length) {{
+          return escH(raw);
+        }}
+        // Ordena do maior para o menor para evitar cortes parciais
+        const uniq = [...new Set(targets)].sort((a, b) => b.length - a.length);
+        const ranges = [];
+        const rawLower = raw.toLowerCase();
+        uniq.forEach(t => {{
+          const tLow = t.toLowerCase();
+          let pos = 0;
+          while (pos < rawLower.length) {{
+            const idx = rawLower.indexOf(tLow, pos);
+            if (idx === -1) break;
+            const end = idx + t.length;
+            const overlaps = ranges.some(r => idx < r[1] && end > r[0]);
+            if (!overlaps) {{
+              ranges.push([idx, end]);
+            }}
+            pos = end;
+          }}
+        }});
+        if (!ranges.length) {{
+          return escH(raw);
+        }}
+        ranges.sort((a, b) => a[0] - b[0]);
+        let out = '';
+        let cursor = 0;
+        ranges.forEach(([s, e]) => {{
+          if (s > cursor) out += escH(raw.slice(cursor, s));
+          out += '<span class="err-wrong-mark">' + escH(raw.slice(s, e)) + '</span>';
+          cursor = e;
+        }});
+        if (cursor < raw.length) out += escH(raw.slice(cursor));
+        return out;
       }}
 
       function buildPlainTextDoc(sec) {{
@@ -6431,7 +7054,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                   lines.push('      - Nenhum erro encontrado.');
                 }} else {{
                   inst.erros.forEach((e, idx) => {{
-                    lines.push('      ' + (idx + 1) + ') [Pag. ' + (e.pagina || '-') + ' | ' + (e.tipo || 'Erro') + '] ' + (e.trecho || ''));
+                    lines.push('      ' + (idx + 1) + ') [Pag. ' + (e.localizacao || e.pagina || '-') + ' | ' + (e.tipo || 'Erro') + '] ' + (e.trecho || ''));
                     lines.push('         Sugestao: ' + (e.sugestao || ''));
                   }});
                 }}
@@ -6470,6 +7093,20 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         errSub.textContent = sec.total_erros + (sec.total_erros === 1 ? ' apontamento encontrado' : ' apontamentos encontrados')
           + ' (página do setor + instruções por processo e chamada) • Atualizado em ' + (sec.atualizado_em || '—');
 
+        if (errPdfZipBtn) {{
+          const pdfTarget = sec.single_pdf_corrigido || sec.zip_corrigidos;
+          if (pdfTarget && sec.qtd_pdfs_corrigidos > 0) {{
+            errPdfZipBtn.href = pdfTarget;
+            errPdfZipBtn.style.display = 'inline-flex';
+            errPdfZipBtn.textContent = sec.qtd_pdfs_corrigidos === 1
+              ? '📄 PDF Corrigido'
+              : '📄 PDF Corrigido (' + sec.qtd_pdfs_corrigidos + ' PDFs .zip)';
+          }} else {{
+            errPdfZipBtn.style.display = 'none';
+            errPdfZipBtn.href = '#';
+          }}
+        }}
+
         const blocks = [];
         // Bloco 1: Erros na pagina do setor
         let pageBodyHtml = '';
@@ -6477,7 +7114,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           pageBodyHtml = '<p class="muted" style="margin:0;">Nenhum erro identificado nos títulos da página de ' + escH(sec.nome) + '.</p>';
         }} else {{
           const prows = sec.erros_pagina.map(e =>
-            '<tr><td><strong>' + escH(e.trecho || e.processo) + '</strong></td>'
+            '<tr><td><strong>' + highlightErrorText(e.trecho || e.processo, e) + '</strong></td>'
             + '<td><span class="err-type-badge">' + escH(e.tipo || 'Erro') + '</span></td>'
             + '<td>' + escH(e.sugestao) + '</td></tr>'
           ).join('');
@@ -6505,16 +7142,20 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                 let innerTbl = '<p class="muted" style="margin:0;">Nenhum erro de português identificado neste PDF.</p>';
                 if (errs.length > 0) {{
                   const rows = errs.map(e =>
-                    '<tr><td style="width:66px;text-align:center;font-weight:800;">' + escH(e.pagina || '-') + '</td>'
-                    + '<td><code>' + escH(e.trecho) + '</code></td>'
+                    '<tr><td style="width:128px;text-align:center;font-weight:800;white-space:nowrap;">' + escH(e.localizacao || e.pagina || '-') + '</td>'
+                    + '<td><code>' + highlightErrorText(e.trecho, e) + '</code></td>'
                     + '<td><span class="err-type-badge">' + escH(e.tipo || 'Erro') + '</span></td>'
                     + '<td>' + escH(e.sugestao) + '</td></tr>'
                   ).join('');
                   innerTbl = '<table class="errors-table"><thead><tr><th>Pág.</th><th>Trecho original</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + rows + '</tbody></table>';
                 }}
+                const corrBtnHtml = inst.pdf_corrigido
+                  ? '<a class="btn-link btn-secondary jelly-chip btn-pdf-corrected" href="' + escH(inst.pdf_corrigido) + '" target="_blank" download><span class="jelly-dot" aria-hidden="true"></span><span>📄 PDF Corrigido</span></a>'
+                  : '';
+                const origBtnHtml = '<a class="btn-link btn-secondary jelly-chip" href="' + escH(inst.url) + '" target="_blank"><span class="jelly-dot" aria-hidden="true"></span><span>📄 Abrir PDF original</span></a>';
                 return '<div style="display:flex;flex-direction:column;gap:8px;">'
                   + '<div class="errors-chamada-title"><span>📌 ' + escH(c.chamada) + ' — ' + escH(inst.titulo_pdf) + ' (' + errs.length + ' erro(s))</span>'
-                  + '<a href="' + escH(inst.url) + '" target="_blank">📄 Abrir PDF original</a></div>'
+                  + '<div class="errors-chamada-actions">' + corrBtnHtml + origBtnHtml + '</div></div>'
                   + innerTbl + '</div>';
               }}).join('');
             }}).join('');
@@ -6822,6 +7463,7 @@ def main() -> int:
             generate_html_dashboard(args.out_dir, sim_data)
             print(">>> SIMULACAO ATIVA: 2a Chamada ficticia exibida no CP 4o e 7o ANO (cache real preservado).")
             return 0
+        gerar_pdfs_corrigidos(args.out_dir, data)
         generate_markdown_reports(args.out_dir, data)
         generate_html_dashboard(args.out_dir, data)
         return 0
