@@ -2,7 +2,7 @@
 
 - **Categoria:** Educação Básica (EBAP)
 - **Página do processo:** https://www.ufmg.br/drca/chamadas-15/
-- **Última atualização:** 2026-12-21 17:29:26
+- **Última atualização:** 2026-12-21 17:51:06
 - **Total de chamadas/etapas encontradas:** 2
 
 ---
@@ -30,7 +30,7 @@
 - Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;
 - Uma fotografias 3x4 recentes (digitalizada), tiradas há menos de um ano;
 - CPF do candidato;
-- Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal.
+- Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal. Documentação específica:
 
 **Para os candidatos do QUARTO ano:**
 - Certidão de Nascimento ou Documento de Identidade do candidato.
@@ -230,7 +230,7 @@ seletivo.
 - Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;
 - Uma fotografias 3x4 recentes (digitalizada), tiradas há menos de um ano;
 - CPF do candidato;
-- Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal.
+- Documento de Identidade do pai ou da mãe do candidato ou do seu responsável legal. Documentação específica:
 
 **Para os candidatos do QUARTO ano:**
 - Certidão de Nascimento ou Documento de Identidade do candidato.
