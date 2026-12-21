@@ -479,43 +479,74 @@ def extract_agenda(text: str) -> list[dict[str, str]]:
         "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO",
     }
     date_line_re = re.compile(
-        r"^(?:\d{1,2}\s*(?:a|A|à|À|-|–)\s*\d{1,2}(?:/\d{1,2}(?:/\d{2,4})?)?|"
+        r"^(?:\d{1,2}\s*(?:a|A|à|À|e|E|-|–)\s*\d{1,2}(?:/\d{1,2}(?:/\d{2,4})?)?|"
+        r"\d{1,2}/\d{1,2}/\d{2,4}\s*(?:a|A|à|À|e|E|-|–)\s*\d{1,2}/\d{1,2}/\d{2,4}|"
         r"\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2})$"
+    )
+    inline_date_re = re.compile(
+        r"^(\d{1,2}/\d{1,2}/\d{2,4}(?:\s*(?:a|à|e|-|–)\s*\d{1,2}/\d{1,2}/\d{2,4})?)\s+(.+)$",
+        flags=re.IGNORECASE,
+    )
+    conn_re = re.compile(r"^(?:a|à|e|at[ée]|-|–)$", flags=re.IGNORECASE)
+    header_re = re.compile(
+        r"^(?:m[êe]s\s+datas?\s+atividade|datas?\s+atividade|datas?|atividade|m[êe]s)$",
+        flags=re.IGNORECASE,
     )
 
     items: list[dict[str, str]] = []
     current_month = ""
     current_date = ""
+    pending_conn = ""
     current_act_lines: list[str] = []
 
     def flush():
-        nonlocal current_act_lines
+        nonlocal current_act_lines, pending_conn
         if current_date and current_act_lines:
             atividade = clean_display_text(" ".join(current_act_lines))
             # Corrige hifenizacao de quebra de linha (ex: "e- mail" -> "e-mail")
             atividade = re.sub(r"([A-Za-zÀ-ÿ])-\s+([A-Za-zÀ-ÿ])", r"\1-\2", atividade)
             items.append(
                 {
-                    "mes": current_month or "—",
+                    "mes": current_month,
                     "datas": current_date,
                     "atividade": atividade,
                 }
             )
         current_act_lines = []
+        pending_conn = ""
 
     for raw_line in sub.splitlines():
         line = clean_display_text(raw_line)
         if not line:
             continue
-        if re.match(r"^m[êe]s\s+datas\s+atividade$", line, flags=re.IGNORECASE):
+        if header_re.match(line):
             continue
         if line.upper() in meses:
             flush()
             current_month = line.capitalize()
             continue
+
+        # Conector isolado entre data de inicio e data de termino (ex: "14/01/2027" / "A" / "19/01/2027")
+        if current_date and not current_act_lines and conn_re.match(line):
+            pending_conn = line.lower()
+            continue
+
+        # Data isolada na linha (pode ser data unica ou segunda data apos conector A/E)
         if date_line_re.match(line):
+            if current_date and not current_act_lines and pending_conn:
+                current_date = f"{current_date} {pending_conn} {line}"
+                pending_conn = ""
+            else:
+                flush()
+                current_date = line
+            continue
+
+        # Data + atividade na mesma linha (ex: "15/01/2027 Divulgacao da escala...")
+        m_inline = inline_date_re.match(line)
+        if m_inline:
             flush()
-            current_date = line
+            current_date = clean_display_text(m_inline.group(1))
+            current_act_lines = [clean_display_text(m_inline.group(2))]
             continue
 
         # Algumas linhas de atividade comecam direto com outra atividade sob a mesma data
