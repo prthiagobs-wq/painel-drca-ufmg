@@ -12,7 +12,7 @@
       "url": "https://www.ufmg.br/drca/graduacao/"
     }
   ],
-  "atualizado_em": "2026-12-21 17:18:15",
+  "atualizado_em": "2026-12-21 17:29:26",
   "processos": [
     {
       "categoria_id": "ebap",
@@ -159,12 +159,12 @@
                 },
                 "agenda": [
                   {
-                    "mes": "—",
+                    "mes": "",
                     "datas": "05 A 07",
                     "atividade": "Procedimento de apresentação, por e-mail, dos documentos do Registro Acadêmico dos sorteados na 2ª Chamada do CP/UFMG 2026."
                   },
                   {
-                    "mes": "—",
+                    "mes": "",
                     "datas": "05 A 07",
                     "atividade": "Entrega do comprovante de registro para os candidatos que tiveram o seu registro acadêmico confirmado."
                   }
@@ -485,68 +485,48 @@
                 },
                 "agenda": [
                   {
-                    "mes": "—",
-                    "datas": "14/01/2027",
-                    "atividade": "A"
-                  },
-                  {
-                    "mes": "—",
-                    "datas": "19/01/2027",
+                    "mes": "",
+                    "datas": "14/01/2027 a 19/01/2027",
                     "atividade": "Registro Acadêmico, via internet, pelas pessoas candidatas na 1ª chamada do COLTEC/UFMG 2027 - CURSO INTEGRADO."
                   },
                   {
-                    "mes": "—",
-                    "datas": "14/01/2027",
-                    "atividade": "A"
-                  },
-                  {
-                    "mes": "—",
-                    "datas": "17/01/2027",
+                    "mes": "",
+                    "datas": "14/01/2027 a 17/01/2027",
                     "atividade": "Cadastro de Usuários(as) externo do SEI."
                   },
                   {
-                    "mes": "—",
-                    "datas": "14/01/2027",
-                    "atividade": "A"
-                  },
-                  {
-                    "mes": "—",
-                    "datas": "19/01/2027",
+                    "mes": "",
+                    "datas": "14/01/2027 a 19/01/2027",
                     "atividade": "Encaminhamento da documentação para Análise Socioeconômica no SEI."
                   },
                   {
-                    "mes": "—",
-                    "datas": "17/01/2027",
-                    "atividade": "A"
+                    "mes": "",
+                    "datas": "17/01/2027 a 20/01/2027",
+                    "atividade": "Procedimento de Matrícula das pessoas candidatas de ampla concorrência."
                   },
                   {
-                    "mes": "—",
-                    "datas": "20/01/2027",
-                    "atividade": "Procedimento de Matrícula das pessoas candidatas de ampla concorrência. 15/01/2027 Divulgação da escala de atendimento do procedimento de heteroidentificação e PCD."
+                    "mes": "",
+                    "datas": "15/01/2027",
+                    "atividade": "Divulgação da escala de atendimento do procedimento de heteroidentificação e PCD."
                   },
                   {
-                    "mes": "—",
+                    "mes": "",
                     "datas": "22/01/2027",
-                    "atividade": "Procedimento presencial de Heteroidentificação e PCD de acordo com a escala de atendimento. DATA ATIVIDADE"
+                    "atividade": "Procedimento presencial de Heteroidentificação e PCD de acordo com a escala de atendimento."
                   },
                   {
-                    "mes": "—",
+                    "mes": "",
                     "datas": "25/01/2027",
                     "atividade": "Divulgação da relação de Registros e Matrículas confirmados na modalidade de vagas da ampla e da reservas de vagas das pessoas candidatas da 1ª chamada do COLTEC/UFMG 2027 - CURSO INTEGRADO."
                   },
                   {
-                    "mes": "—",
+                    "mes": "",
                     "datas": "25/01/2026",
                     "atividade": "Entrega do comprovante de registro para as pessoas candidatas de modalidade vaga reservada que tiveram o seu registro acadêmico confirmado."
                   },
                   {
-                    "mes": "—",
-                    "datas": "26/01/2027",
-                    "atividade": "E"
-                  },
-                  {
-                    "mes": "—",
-                    "datas": "27/01/2027",
+                    "mes": "",
+                    "datas": "26/01/2027 e 27/01/2027",
                     "atividade": "Procedimento de Matrícula das pessoas candidatas das modalidades de vagas reservadas."
                   }
                 ],
@@ -736,68 +716,48 @@
                 },
                 "agenda": [
                   {
-                    "mes": "—",
-                    "datas": "14/01/2027",
-                    "atividade": "A"
-                  },
-                  {
-                    "mes": "—",
-                    "datas": "19/01/2027",
+                    "mes": "",
+                    "datas": "14/01/2027 a 19/01/2027",
                     "atividade": "Registro Acadêmico, via internet, pelas pessoas candidatas na 1ª chamada do TEATRO UNIVERSITÁRIO."
                   },
                   {
-                    "mes": "—",
-                    "datas": "14/01/2027",
-                    "atividade": "A"
-                  },
-                  {
-                    "mes": "—",
-                    "datas": "17/01/2027",
+                    "mes": "",
+                    "datas": "14/01/2027 a 17/01/2027",
                     "atividade": "Cadastro de Usuários(as) externo do SEI."
                   },
                   {
-                    "mes": "—",
-                    "datas": "14/01/2027",
-                    "atividade": "A"
-                  },
-                  {
-                    "mes": "—",
-                    "datas": "19/01/2027",
+                    "mes": "",
+                    "datas": "14/01/2027 a 19/01/2027",
                     "atividade": "Encaminhamento da documentação para Análise Socioeconômica no SEI."
                   },
                   {
-                    "mes": "—",
-                    "datas": "17/01/2027",
-                    "atividade": "A"
+                    "mes": "",
+                    "datas": "17/01/2027 a 20/01/2027",
+                    "atividade": "Procedimento de Matrícula das pessoas candidatas de ampla concorrência."
                   },
                   {
-                    "mes": "—",
-                    "datas": "20/01/2027",
-                    "atividade": "Procedimento de Matrícula das pessoas candidatas de ampla concorrência. 15/01/2027 Divulgação da escala de atendimento do procedimento de heteroidentificação e PCD."
+                    "mes": "",
+                    "datas": "15/01/2027",
+                    "atividade": "Divulgação da escala de atendimento do procedimento de heteroidentificação e PCD."
                   },
                   {
-                    "mes": "—",
+                    "mes": "",
                     "datas": "22/01/2027",
-                    "atividade": "Procedimento presencial de Heteroidentificação e PCD de acordo com a escala de atendimento. DATA ATIVIDADE"
+                    "atividade": "Procedimento presencial de Heteroidentificação e PCD de acordo com a escala de atendimento."
                   },
                   {
-                    "mes": "—",
+                    "mes": "",
                     "datas": "25/01/2027",
                     "atividade": "Divulgação da relação de Registros e Matrículas confirmados na modalidade de vagas da ampla e da reservas de vagas das pessoas candidatas da 1ª chamada do TEATRO UNIVERSITÁRIO."
                   },
                   {
-                    "mes": "—",
+                    "mes": "",
                     "datas": "25/01/2026",
                     "atividade": "Entrega do comprovante de registro para as pessoas candidatas de modalidade vaga reservada que tiveram o seu registro acadêmico confirmado."
                   },
                   {
-                    "mes": "—",
-                    "datas": "26/01/2027",
-                    "atividade": "E"
-                  },
-                  {
-                    "mes": "—",
-                    "datas": "27/01/2027",
+                    "mes": "",
+                    "datas": "26/01/2027 e 27/01/2027",
                     "atividade": "Procedimento de Matrícula das pessoas candidatas das modalidades de vagas reservadas."
                   }
                 ],

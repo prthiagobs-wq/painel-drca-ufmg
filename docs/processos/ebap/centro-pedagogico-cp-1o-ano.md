@@ -2,7 +2,7 @@
 
 - **Categoria:** Educação Básica (EBAP)
 - **Página do processo:** https://www.ufmg.br/drca/chamadas-14/
-- **Última atualização:** 2026-12-21 17:18:15
+- **Última atualização:** 2026-12-21 17:29:26
 - **Total de chamadas/etapas encontradas:** 2
 
 ---
@@ -205,10 +205,10 @@ seletivo.
 
 ### 2. Agenda / Cronograma
 
-| Mês | Datas | Atividade |
-| :--- | :--- | :--- |
-| — | 05 A 07 | Procedimento de apresentação, por e-mail, dos documentos do Registro Acadêmico dos sorteados na 2ª Chamada do CP/UFMG 2026. |
-| — | 05 A 07 | Entrega do comprovante de registro para os candidatos que tiveram o seu registro acadêmico confirmado. |
+| Data | Atividade |
+| :--- | :--- |
+| 05 A 07 | Procedimento de apresentação, por e-mail, dos documentos do Registro Acadêmico dos sorteados na 2ª Chamada do CP/UFMG 2026. |
+| 05 A 07 | Entrega do comprovante de registro para os candidatos que tiveram o seu registro acadêmico confirmado. |
 
 ### 3. Documentos Obrigatórios
 - Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG;

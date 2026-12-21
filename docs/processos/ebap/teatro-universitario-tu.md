@@ -2,7 +2,7 @@
 
 - **Categoria:** Educação Básica (EBAP)
 - **Página do processo:** https://www.ufmg.br/drca/chamadas-18/
-- **Última atualização:** 2026-12-21 17:18:15
+- **Última atualização:** 2026-12-21 17:29:26
 - **Total de chamadas/etapas encontradas:** 1
 
 ---
@@ -17,21 +17,17 @@
 
 ### 2. Agenda / Cronograma
 
-| Mês | Datas | Atividade |
-| :--- | :--- | :--- |
-| — | 14/01/2027 | A |
-| — | 19/01/2027 | Registro Acadêmico, via internet, pelas pessoas candidatas na 1ª chamada do TEATRO UNIVERSITÁRIO. |
-| — | 14/01/2027 | A |
-| — | 17/01/2027 | Cadastro de Usuários(as) externo do SEI. |
-| — | 14/01/2027 | A |
-| — | 19/01/2027 | Encaminhamento da documentação para Análise Socioeconômica no SEI. |
-| — | 17/01/2027 | A |
-| — | 20/01/2027 | Procedimento de Matrícula das pessoas candidatas de ampla concorrência. 15/01/2027 Divulgação da escala de atendimento do procedimento de heteroidentificação e PCD. |
-| — | 22/01/2027 | Procedimento presencial de Heteroidentificação e PCD de acordo com a escala de atendimento. DATA ATIVIDADE |
-| — | 25/01/2027 | Divulgação da relação de Registros e Matrículas confirmados na modalidade de vagas da ampla e da reservas de vagas das pessoas candidatas da 1ª chamada do TEATRO UNIVERSITÁRIO. |
-| — | 25/01/2026 | Entrega do comprovante de registro para as pessoas candidatas de modalidade vaga reservada que tiveram o seu registro acadêmico confirmado. |
-| — | 26/01/2027 | E |
-| — | 27/01/2027 | Procedimento de Matrícula das pessoas candidatas das modalidades de vagas reservadas. |
+| Data | Atividade |
+| :--- | :--- |
+| 14/01/2027 a 19/01/2027 | Registro Acadêmico, via internet, pelas pessoas candidatas na 1ª chamada do TEATRO UNIVERSITÁRIO. |
+| 14/01/2027 a 17/01/2027 | Cadastro de Usuários(as) externo do SEI. |
+| 14/01/2027 a 19/01/2027 | Encaminhamento da documentação para Análise Socioeconômica no SEI. |
+| 17/01/2027 a 20/01/2027 | Procedimento de Matrícula das pessoas candidatas de ampla concorrência. |
+| 15/01/2027 | Divulgação da escala de atendimento do procedimento de heteroidentificação e PCD. |
+| 22/01/2027 | Procedimento presencial de Heteroidentificação e PCD de acordo com a escala de atendimento. |
+| 25/01/2027 | Divulgação da relação de Registros e Matrículas confirmados na modalidade de vagas da ampla e da reservas de vagas das pessoas candidatas da 1ª chamada do TEATRO UNIVERSITÁRIO. |
+| 25/01/2026 | Entrega do comprovante de registro para as pessoas candidatas de modalidade vaga reservada que tiveram o seu registro acadêmico confirmado. |
+| 26/01/2027 e 27/01/2027 | Procedimento de Matrícula das pessoas candidatas das modalidades de vagas reservadas. |
 
 ### 3. Documentos Obrigatórios
 - _Lista de documentos não identificada automaticamente._

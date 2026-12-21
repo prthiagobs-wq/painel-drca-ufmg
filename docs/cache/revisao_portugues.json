@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-21 17:18:39",
+  "atualizado_em": "2026-12-21 17:29:32",
   "modelo": "gemini-3.5-flash-lite",
   "erros_pagina": {
     "ebap": [
@@ -1675,6 +1675,178 @@
       "pdf_corrigido": "pdfs_corrigidos/PEC-G-Transferencia-Regulamento__instrucoes-geral_cb63b2_corrigido.pdf",
       "corrigido_hash": "b0f5ef72df886f42",
       "corrigido_substituicoes": 14
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-2027-1aCHAMADA-SEI.pdf": {
+      "hash": "d7f68b22f25658bf",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "CURSOS TÉCNICOS INTEGRADO DO COLÉGIO TÉCNICO",
+          "erro_exato": [
+            "INTEGRADO"
+          ],
+          "tipo": "Concordância",
+          "sugestao": "INTEGRADOS",
+          "substituicoes": [
+            {
+              "de": "CURSOS TÉCNICOS INTEGRADO",
+              "para": "CURSOS TÉCNICOS INTEGRADOS"
+            }
+          ],
+          "localizacao": "1 (linhas 2, 5)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "1ª CHAMADA nos Cursos TÉCNICOS INTEGRADO deverão",
+          "erro_exato": [
+            "INTEGRADO"
+          ],
+          "tipo": "Concordância",
+          "sugestao": "INTEGRADOS",
+          "substituicoes": [
+            {
+              "de": "Cursos TÉCNICOS INTEGRADO",
+              "para": "Cursos TÉCNICOS INTEGRADOS"
+            }
+          ],
+          "localizacao": "1 (linhas 2, 5)"
+        },
+        {
+          "pagina": "2",
+          "(trecho)": "menor de 16 anos e menor de 16 anos deverá preencher a declaração de anuência. (Clique aqui para ter acesso ao termos de anuência)",
+          "trecho": "menor de 16 anos e menor de 16 anos deverá preencher a declaração de anuência. (Clique aqui para ter acesso ao termos de anuência)",
+          "erro_exato": [
+            "menor de 16 anos",
+            "termos"
+          ],
+          "tipo": "Copia-e-cola / Concordância",
+          "sugestao": "maior de 16 anos / o termo",
+          "substituicoes": [
+            {
+              "de": "menor de 16 anos e menor de 16 anos",
+              "para": "maior de 16 anos e menor de 18 anos"
+            },
+            {
+              "de": "ao termos de anuência",
+              "para": "ao termo de anuência"
+            }
+          ],
+          "localizacao": "2 (linhas 28, 29)"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Não enviar toda a documentação para registro do dia do dia 14 de janeiro de 2027",
+          "erro_exato": [
+            "do dia do dia"
+          ],
+          "tipo": "Palavras duplicadas",
+          "sugestao": "do dia",
+          "substituicoes": [
+            {
+              "de": "registro do dia do dia 14",
+              "para": "registro do dia 14"
+            }
+          ],
+          "localizacao": "3 (linha 4)"
+        },
+        {
+          "pagina": "5",
+          "trecho": "que for selecionado(a) na modalidade de vaga reservada",
+          "erro_exato": [
+            "selecionado(a)"
+          ],
+          "tipo": "Concordância",
+          "sugestao": "selecionada",
+          "substituicoes": [
+            {
+              "de": "pessoa candidata que for selecionado(a)",
+              "para": "pessoa candidata que for selecionada"
+            }
+          ],
+          "localizacao": "5 (linhas 1, 2)"
+        },
+        {
+          "pagina": "6",
+          "trecho": "Carta Cosubstanciada",
+          "erro_exato": [
+            "Cosubstanciada"
+          ],
+          "tipo": "Ortografia",
+          "sugestao": "Consubstanciada",
+          "substituicoes": [
+            {
+              "de": "Carta Cosubstanciada",
+              "para": "Carta Consubstanciada"
+            }
+          ]
+        },
+        {
+          "pagina": "7",
+          "trecho": "assinada por pelo enos 3(três) lideranças",
+          "erro_exato": [
+            "enos"
+          ],
+          "tipo": "Ortografia / Digitação",
+          "sugestao": "menos",
+          "substituicoes": [
+            {
+              "de": "pelo enos 3(três)",
+              "para": "pelo menos 3 (três)"
+            }
+          ],
+          "localizacao": "7 (linha 9)"
+        },
+        {
+          "pagina": "8",
+          "trecho": "Carta Cosubstanciada",
+          "erro_exato": [
+            "Cosubstanciada"
+          ],
+          "tipo": "Ortografia",
+          "sugestao": "Consubstanciada",
+          "substituicoes": [
+            {
+              "de": "Carta Cosubstanciada",
+              "para": "Carta Consubstanciada"
+            }
+          ]
+        },
+        {
+          "pagina": "8",
+          "trecho": "assinada por pelo enos 3(três) lideranças",
+          "erro_exato": [
+            "enos"
+          ],
+          "tipo": "Ortografia / Digitação",
+          "sugestao": "menos",
+          "substituicoes": [
+            {
+              "de": "pelo enos 3(três)",
+              "para": "pelo menos 3 (três)"
+            }
+          ],
+          "localizacao": "8 (linha 9)"
+        },
+        {
+          "pagina": "8",
+          "trecho": "h) LI_PCD - Candidatos com deficiência, que independentemente, da renda familiar",
+          "erro_exato": [
+            "independentemente,"
+          ],
+          "tipo": "Pontuação",
+          "sugestao": "independentemente da",
+          "substituicoes": [
+            {
+              "de": "que independentemente, da",
+              "para": "que, independentemente da"
+            }
+          ],
+          "localizacao": "8 (linha 11)"
+        }
+      ],
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-2027-1aCHAMADA-SEI__1a-chamada_2d9876_corrigido.pdf",
+      "corrigido_hash": "465c13976e7847e6",
+      "corrigido_substituicoes": 8
     }
   },
   "zips_corrigidos": {

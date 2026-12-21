@@ -2,7 +2,7 @@
 
 - **Categoria:** Graduação
 - **Página do processo:** https://www.ufmg.br/drca/transferencia-especial-2/
-- **Última atualização:** 2026-12-21 17:18:15
+- **Última atualização:** 2026-12-21 17:29:26
 - **Total de chamadas/etapas encontradas:** 1
 
 ---
