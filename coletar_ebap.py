@@ -1177,7 +1177,7 @@ def atualizar_revisao_gemini(out_dir: Path, data: dict[str, Any]) -> dict[str, A
                     "Em 'tipo', use um rótulo curto (2 a 4 palavras, ex.: 'Ortografia', 'Concordância', 'Crase', 'Pontuação', 'Digitação'). "
                     "Em 'erro_exato', informe exatamente a(s) palavra(s) ou trecho(s) errado(s) dentro de 'trecho' para destaque em vermelho. "
                     "Em 'substituicoes', informe SOMENTE trechos literais curtos exatamente como aparecem no PDF e sua versão corrigida, "
-                    "mantendo todo o resto do documento intacto. Se não houver erros reais, retorne [].\n\n"
+                    "mantendo todo o resto do documento intacto. NUNCA altere endereços de URL/links (http://, https://, www.) nem e-mails em 'substituicoes'. Se não houver erros reais, retorne [].\n\n"
                     "TEXTO DO PDF:\n" + texto[:28000]
                 )
                 try:
@@ -1610,12 +1610,64 @@ def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_pa
             })
 
         if pending_htmlboxes:
+            # Salva TODOS os links clicaveis da pagina antes de aplicar redacoes (apply_redactions apaga links!)
+            saved_links: list[tuple[dict[str, Any], str]] = []
+            for lnk in page.get_links():
+                lrect = lnk.get("from")
+                ltxt = ""
+                if lrect:
+                    try:
+                        ltxt = clean_display_text(page.get_text("text", clip=lrect))
+                    except Exception:
+                        ltxt = ""
+                saved_links.append((dict(lnk), ltxt))
+
             page.apply_redactions(
                 images=pymupdf.PDF_REDACT_IMAGE_NONE,
                 graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
             )
             for item in pending_htmlboxes:
                 page.insert_htmlbox(item["rect"], item["html"], css=item["css"])
+
+            # Restaura todos os links que foram removidos durante a redacao, realinhando a area clicavel
+            surviving = page.get_links()
+            for orig_lnk, ltxt in saved_links:
+                orig_rect = orig_lnk.get("from")
+                orig_uri = orig_lnk.get("uri")
+                still_there = any(
+                    (s.get("uri") == orig_uri)
+                    and s.get("from")
+                    and orig_rect
+                    and abs(s["from"].x0 - orig_rect.x0) < 2.0
+                    and abs(s["from"].y0 - orig_rect.y0) < 2.0
+                    for s in surviving
+                )
+                if still_there:
+                    continue
+
+                restored = dict(orig_lnk)
+                restored.pop("xref", None)
+                restored.pop("id", None)
+                # Tenta localizar o texto clicavel exato na nova posicao apos o reflow
+                if ltxt and orig_rect:
+                    search_zone = pymupdf.Rect(
+                        max(0, orig_rect.x0 - 80),
+                        max(0, orig_rect.y0 - 24),
+                        min(page.rect.width, orig_rect.x1 + 80),
+                        min(page.rect.height, orig_rect.y1 + 24),
+                    )
+                    found_rects = page.search_for(ltxt, clip=search_zone)
+                    if found_rects:
+                        # Une retangulos se o link estiver na mesma linha
+                        best_r = found_rects[0]
+                        for fr in found_rects[1:]:
+                            if abs(fr.y0 - best_r.y0) <= 3.0 and (fr.x0 - best_r.x1) <= 12.0:
+                                best_r = best_r | fr
+                        restored["from"] = best_r
+                try:
+                    page.insert_link(restored)
+                except Exception:
+                    pass
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path), garbage=3, deflate=True)
@@ -1685,7 +1737,7 @@ def gerar_pdfs_corrigidos(
                     sort_keys=True,
                 )
                 corr_hash = hashlib.sha256(
-                    f"v2-fillnone|{rec.get('hash', '')}|{subs_sig}".encode("utf-8")
+                    f"v3-links|{rec.get('hash', '')}|{subs_sig}".encode("utf-8")
                 ).hexdigest()[:16]
 
                 # Preenche numero exato da linha de cada erro se ainda nao estiver salvo
