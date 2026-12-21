@@ -2,8 +2,9 @@ name: Atualizar Painel DRCA UFMG
 
 on:
   schedule:
-    # Dias uteis (segunda a sexta): 08:00, 11:00 e 20:00 no horario de Brasilia (UTC-3 -> 11:00, 14:00 e 23:00 UTC)
-    - cron: '0 11,14,23 * * 1-5'
+    # Dias uteis (segunda a sexta): 08:10, 11:10 e 20:10 no horario de Brasilia (UTC-3 -> 11:10, 14:10 e 23:10 UTC)
+    # Minuto :10 evita o congestionamento global do minuto :00 no agendador do GitHub Actions
+    - cron: '10 11,14,23 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -43,5 +44,6 @@ jobs:
             echo "Nenhuma alteracao encontrada hoje."
           else
             git commit -m "Atualizacao automatica DRCA/UFMG ($(date '+%d/%m/%Y %H:%M'))"
+            git pull --rebase origin main || true
             git push
           fi
