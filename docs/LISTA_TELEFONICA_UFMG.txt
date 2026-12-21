@@ -1,0 +1,450 @@
+================================================================================
+LISTA TELEFONICA OFICIAL — UFMG (BASE DO PAINEL DRCA)
+Total de setores: 3 | Total de contatos: 96
+Fonte Obsidian: ANTIGRAVITY_1/02 - Lista Telefônica UFMG.md
+================================================================================
+
+SETOR 1: FAFICH — FACULDADE DE FILOSOFIA E CIÊNCIAS HUMANAS (GRADUAÇÃO) — ATENDIMENTO GERAL DA GRADUAÇÃO
+Origem: Catálogo de salas e contatos – Fafich (https://www.fafich.ufmg.br/?page_id=31)
+--------------------------------------------------------------------------------
+* CENTRAL DE ATENDIMENTO DA GRADUAÇÃO
+  Sala:      2º andar — 2033
+  Telefones: (31) 3409-5088
+  E-mails:   ceag@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/?page_id=14533
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* CICLO INTRODUTÓRIO EM CIÊNCIAS HUMANAS (CICH)
+  Sala:      2º andar — 2035
+  Telefones: (31) 3409-6324
+  E-mails:   cich@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/cich
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+
+SETOR 2: FAFICH — FACULDADE DE FILOSOFIA E CIÊNCIAS HUMANAS (GRADUAÇÃO) — COLEGIADOS DE GRADUAÇÃO
+Origem: Catálogo de salas e contatos – Fafich (https://www.fafich.ufmg.br/?page_id=31)
+--------------------------------------------------------------------------------
+* ANTROPOLOGIA E ARQUEOLOGIA
+  Sala:      4º andar — 4206
+  Telefones: (31) 3409-3789
+  E-mails:   cgradant@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/cgradant
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* CIÊNCIAS SOCIAIS
+  Sala:      3º andar — 3080, 3082
+  Telefones: (31) 3409-5017
+  E-mails:   colcs@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/colcs
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* CIÊNCIAS SOCIOAMBIENTAIS
+  Sala:      1º andar — 1033
+  Telefones: (31) 3409-3801
+  E-mails:   csocioambientais@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/socioambientais/
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* COMUNICAÇÃO SOCIAL
+  Sala:      1º andar — 1038 C
+  Telefones: (31) 3409-5043
+  E-mails:   colgradcom-soc@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/comunicacaosocial/
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* FILOSOFIA
+  Sala:      3º andar — 3076
+  Telefones: (31) 3409-5168
+  E-mails:   colgradfil@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/dfi/
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* GESTÃO PÚBLICA
+  Sala:      2º andar — 2039
+  Telefones: (31) 3409-3826
+  E-mails:   gestaopublica@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/gestaopublica/
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* HISTÓRIA
+  Sala:      3º andar — 3072, 3074
+  Telefones: (31) 3409-6282 e (31) 3409-5056
+  E-mails:   colgradhis@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/colhis
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* JORNALISMO
+  Sala:      1º andar — 1040
+  Telefones: (31) 3409-5096
+  E-mails:   jornalismo@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/jornalismo/
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* PSICOLOGIA
+  Sala:      1º andar — 1038A e B
+  Telefones: (31) 3409-5013 e (31) 3409-5033
+  E-mails:   colgradpsi@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/colpsi/
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* PUBLICIDADE E PROPAGANDA
+  Sala:      1º andar — 1042
+  Telefones: (31) 3409-5094
+  E-mails:   col-publicidadeepropaganda@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/publicidadeepropaganda/
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+* RELAÇÕES PÚBLICAS
+  Sala:      1º andar — 1042
+  Telefones: (31) 3409-5094 e (31) 3409-5043
+  E-mails:   relacoespublicas@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/relacoespublicas/
+  Fonte:     Catálogo (https://www.fafich.ufmg.br/?page_id=31)
+
+SETOR 3: COLEGIADOS DE GRADUAÇÃO DA UFMG (TODOS OS CURSOS)
+Origem: Colegiados de Curso – UFMG (https://www.ufmg.br/a-universidade/estrutura-organizacional/colegiados-de-curso/)
+--------------------------------------------------------------------------------
+* ADMINISTRAÇÃO (BELO HORIZONTE)
+  Telefones: (31) 3409-7170
+  E-mails:   —
+  Pagina:    https://www.face.ufmg.br/graduacao/administracao/colegiado.html
+* ADMINISTRAÇÃO (MONTES CLAROS)
+  Telefones: (38) 2101-7744, (38) 2101-7957
+  E-mails:   colgradadm@ica.ufmg.br
+  Pagina:    https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/
+* AGRONOMIA
+  Telefones: (38) 2101-7918, (38) 2101-7766, (38) 2101-7746
+  E-mails:   colgradagro@ica.ufmg.br
+  Pagina:    https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/
+* ANTROPOLOGIA
+  Telefones: (31) 3409-3789
+  E-mails:   cgradant@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/cgradant/fale-conosco/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* AQUACULTURA
+  Telefones: (31) 3409-2155, (31) 3409-2001, (31) 98661-8229, (31) 3409-2000
+  E-mails:   comunica@vet.ufmg.br, colgradaq@vet.ufmg.br
+  Pagina:    https://vet.ufmg.br/contato/colegiado-de-graduacao-em-aquacultura/
+* ARQUEOLOGIA
+  Telefones: (31) 3409-3789
+  E-mails:   cgradant@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/cgradant/fale-conosco/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* ARQUITETURA E URBANISMO
+  Telefones: (31) 3409-8840, (31) 3409-8815
+  E-mails:   colgrad@arq.ufmg.br, centralestagios@arq.ufmg.br
+  Pagina:    https://www.arq.ufmg.br/ea/ensino/cursos/au/
+* ARQUIVOLOGIA
+  Telefones: (31) 3409-5210
+  E-mails:   centralgrad@eci.ufmg.br
+  Pagina:    https://graduacoes.eci.ufmg.br/arquivologia/
+* ARTES VISUAIS
+  Telefones: (31) 3409-5385, (31) 3409-5269, (31) 3409-5265, (31) 3409-5261
+  E-mails:   colarte@eba.ufmg.br, sensino@eba.ufmg.br
+  Pagina:    https://grad.eba.ufmg.br/artesvisuais/index.php/contato/
+* BIBLIOTECONOMIA
+  Telefones: (31) 3409-5210
+  E-mails:   centralgrad@eci.ufmg.br
+  Pagina:    https://graduacoes.eci.ufmg.br/biblioteconomia/
+* BIOMEDICINA
+  Telefones: (31) 3409-7451
+  E-mails:   biomedicina@farmacia.ufmg.br
+  Pagina:    https://www.farmacia.ufmg.br/contato-13/
+* CIÊNCIA DA COMPUTAÇÃO
+  Telefones: (31) 3409-7547
+  E-mails:   colgradcc@icex.ufmg.br
+  Pagina:    https://www.icex.ufmg.br/icex_novo/colegiados-2/
+* CIÊNCIA DE DADOS
+  Telefones: (31) 3409-1405
+  E-mails:   colgradcd@icex.ufmg.br
+  Pagina:    https://dcc.ufmg.br/contatos/
+  Fonte:     Página de contato (https://www.icex.ufmg.br/icex_novo/colegiados-2/)
+* CIÊNCIAS ATUARIAIS
+  Telefones: (31) 3409-5691
+  E-mails:   colgradatuariais@icex.ufmg.br
+  Pagina:    https://www.icex.ufmg.br/icex_novo/colegiados-2/
+* CIÊNCIAS BIOLÓGICAS
+  Telefones: — *(não encontrado / site fora do ar)*
+  E-mails:   —
+  Pagina:    https://www.icb.ufmg.br/graduacao/colegiados/colegiado-de-ciencias-biologicas
+* CIÊNCIAS CONTÁBEIS
+  Telefones: (31) 3409-7016
+  E-mails:   —
+  Pagina:    https://www.face.ufmg.br/graduacao/ciencias-contabeis/colegiado.html
+* CIÊNCIAS DA NATUREZA
+  Telefones: (38) 2101-7917, (38) 2101-7790, (38) 2101-7779
+  E-mails:   colgradlcnm@ica.ufmg.br
+  Pagina:    https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/
+* CIÊNCIAS DO ESTADO
+  Telefones: (31) 3409-8705, (31) 3409-8653
+  E-mails:   colgradce@direito.ufmg.br
+  Pagina:    https://cienciasdoestado.direito.ufmg.br/?page_id=11
+* CIÊNCIAS ECONÔMICAS
+  Telefones: (31) 3409-7016
+  E-mails:   —
+  Pagina:    https://www.face.ufmg.br/graduacao/ciencias-economicas/colegiado.html
+* CIÊNCIAS SOCIAIS
+  Telefones: (31) 3409-5017
+  E-mails:   colcs@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/colcs/colegiado/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* CIÊNCIAS SOCIOAMBIENTAIS
+  Telefones: (31) 3409-3801
+  E-mails:   csocioambientais@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/socioambientais/secretariadocolegiado/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* CINEMA DE ANIMAÇÃO E ARTES DIGITAIS
+  Telefones: (31) 3409-5377, (31) 3409-5385
+  E-mails:   caad@eba.ufmg.br
+  Pagina:    https://grad.eba.ufmg.br/caad/
+* CONSERVAÇÃO E RESTAURAÇÃO DE BENS CULTURAIS MÓVEIS
+  Telefones: (31) 3409-5385
+  E-mails:   colconserv@eba.ufmg.br
+  Pagina:    https://grad.eba.ufmg.br/conservacao/?page_id=222
+* CONTROLADORIA E FINANÇAS
+  Telefones: (31) 3409-7320
+  E-mails:   —
+  Pagina:    https://www.face.ufmg.br/graduacao/controladoria-e-financas/colegiado.html
+* DANÇA
+  Telefones: (31) 3409-5385
+  E-mails:   coldanca@eba.ufmg.br
+  Pagina:    https://dancaebaufmg.wixsite.com/dancaufmg
+* DESIGN
+  Telefones: (31) 3409-8832, (31) 3409-8815
+  E-mails:   labexp3d@gmail.com, colgraddesign@arq.ufmg.br, centralestagios@arq.ufmg.br
+  Pagina:    https://www.arq.ufmg.br/ea/ensino/cursos/design/
+* DESIGN DE MODA
+  Telefones: (31) 3409-5385, (31) 3409-5269, (31) 3492-5294
+  E-mails:   designdemoda@eba.ufmg.br, sensino@eba.ufmg.br
+  Pagina:    https://grad.eba.ufmg.br/designdemoda/index.php/composicao/
+* DIREITO
+  Telefones: (31) 3409-8616, (31) 3409-8631, (31) 3409-8642
+  E-mails:   reconhecimentonpj@direito.ufmg.br, npj@direito.ufmg.br, enade@direito.ufmg.br
+  Pagina:    https://colgrad.direito.ufmg.br/
+* EDUCAÇÃO DO CAMPO
+  Telefones: (31) 3409-5320, (31) 3409-5346, (31) 3409-5318, (31) 3409-6147
+  E-mails:   contabil@fae.ufmg.br, dae@fae.ufmg.br, secdecae@gmail.com
+  Pagina:    https://www.fae.ufmg.br/lecampo1/colegiado-nde-lecampo/
+  Fonte:     Página de contato (https://www.fae.ufmg.br/contatos/)
+* EDUCAÇÃO FÍSICA
+  Telefones: (31) 3409-2336, (31) 3409-2339, (31) 3409-2312, (31) 3409-7454
+  E-mails:   comunicaeeffto@gmail.com
+  Pagina:    http://www.eeffto.ufmg.br/eeffto/graduacao/educacao_fasica_graduacao/exibe/24/colegiado
+  Fonte:     Página de contato (https://www.eeffto.ufmg.br/eeffto/institucional/contatos/)
+* ENFERMAGEM
+  Telefones: (31) 3409-8035
+  E-mails:   colgrad@enf.ufmg.br
+  Pagina:    https://www.enf.ufmg.br/index.php/colegiadoenf
+  Fonte:     Página de contato (https://www.enf.ufmg.br/contatos/)
+* ENGENHARIA AEROESPACIAL
+  Telefones: (31) 3409-3553, (31) 3409-3665
+  E-mails:   aeroespacial@eng.ufmg.br
+  Pagina:    https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engaer/categoria/inicial/view/2759877c-0c4b-4b28-ac9b-b99aa174d1a0
+* ENGENHARIA AGRÍCOLA E AMBIENTAL
+  Telefones: (38) 2101-7923, (38) 2101-7705, (38) 2101-7779
+  E-mails:   colgradengamb@ica.ufmg.br
+  Pagina:    https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/
+* ENGENHARIA AMBIENTAL
+  Telefones: (31) 3409-3552, (31) 3409-3665
+  E-mails:   ambiental@eng.ufmg.br
+  Pagina:    https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engamb/categoria/inicial/view/7670da88-9e07-4e3f-9bdc-8a9b742d06a1
+* ENGENHARIA CIVIL
+  Telefones: (31) 3409-1758
+  E-mails:   colcivil@eng.ufmg.br
+  Pagina:    https://colcivil.eng.ufmg.br/
+  Fonte:     Página de contato (https://colcivil.eng.ufmg.br/colegiado/)
+* ENGENHARIA DE ALIMENTOS
+  Telefones: (38) 2101-7957
+  E-mails:   colgradcal@ica.ufmg.br
+  Pagina:    https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/
+* ENGENHARIA DE COMPUTAÇÃO
+  Telefones: (31) 3409-5858, (31) 3409-5860
+  E-mails:   colgradec@icex.ufmg.br, colgradec@reitoria.ufmg.br
+  Pagina:    https://dcc.ufmg.br/bacharelado-em-engenharia-de-computacao/
+* ENGENHARIA DE CONTROLE E AUTOMAÇÃO
+  Telefones: (31) 3409-4847
+  E-mails:   colca@eng.ufmg.br
+  Pagina:    https://controle.eng.ufmg.br/o-curso/colegiado/
+* ENGENHARIA DE MATERIAIS
+  Telefones: (31) 3409-1807
+  E-mails:   colgrad@demet.ufmg.br
+  Pagina:    https://www.eng.ufmg.br/portal/graduacao/cursos/engenharia-metalurgica-e-de-materiais/
+* ENGENHARIA DE MINAS
+  Telefones: (31) 3409-1865, (31) 3409-3665
+  E-mails:   colegiadominas@demin.ufmg.br
+  Pagina:    https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmin/categoria/inicial/view/7a45bbe0-844f-44e5-97f6-7bea63d0bb41
+* ENGENHARIA DE PRODUÇÃO
+  Telefones: (31) 3409-4886, (31) 3409-3665
+  E-mails:   cgep@eng.ufmg.br
+  Pagina:    https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engpro/categoria/inicial/view/a295ab1d-7629-4e9b-b530-58e896cf1d74
+* ENGENHARIA DE SISTEMAS
+  Telefones: (31) 3409-3556
+  E-mails:   eng-colgradsis@ufmg.br
+  Pagina:    https://geesufmg.com/contato/contato
+* ENGENHARIA ELÉTRICA
+  Telefones: (31) 3409-4844, (31) 3409-3665
+  E-mails:   colgradee@cpdee.ufmg.br
+  Pagina:    https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engele/categoria/inicial/view/ea529860-6cd8-4aa6-b7cb-eeb179c0d3b4
+* ENGENHARIA FLORESTAL
+  Telefones: (38) 2101-7936, (38) 2101-7916, (38) 2101-7779
+  E-mails:   colgradengf@ica.ufmg.br
+  Pagina:    https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/
+* ENGENHARIA MECÂNICA
+  Telefones: (31) 3409-5065, (31) 3409-3665
+  E-mails:   colmec@demec.ufmg.br
+  Pagina:    https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmec/categoria/inicial/view/b4d5cfeb-08f2-49d6-af72-8d51bde4f8a4
+* ENGENHARIA METALÚRGICA
+  Telefones: (31) 3409-1807, (31) 3409-3665
+  E-mails:   colgrad@demet.ufmg.br
+  Pagina:    https://cegrad.eng.ufmg.br/cegrad/publico/pagina/setor/engmet/categoria/inicial/view/0af37b6d-04d6-464d-821b-d3f2d51dd139
+* ENGENHARIA QUÍMICA
+  Telefones: (31) 3409-1787, (31) 3409-3665
+  E-mails:   andreacharbel@gmail.com, graduacao@deq.ufmg.br
+  Pagina:    https://www.deq.ufmg.br/graduacao/cooderna%C3%A7%C3%A3o-e-contatos
+* ESTATÍSTICA
+  Telefones: (31) 3409-5691
+  E-mails:   colgradest@icex.ufmg.br
+  Pagina:    https://www.est.ufmg.br/portal/contato/
+  Fonte:     Página de contato (https://www.icex.ufmg.br/icex_novo/colegiados-2/)
+* FARMÁCIA
+  Telefones: (31) 3409-6743, (31) 3409-6738, (31) 3409-6940, (31) 3409-6954
+  E-mails:   cografar@farmacia.ufmg.br, jedu.colegiado@gmail.com, diego.coleg@gmail.com
+  Pagina:    https://www.farmacia.ufmg.br/contatocol/
+* FILOSOFIA
+  Telefones: (31) 3409-5168
+  E-mails:   colgradfil@fafich.ufmg.br
+  Pagina:    https://filosofia.fafich.ufmg.br/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* FÍSICA
+  Telefones: (31) 3409-1405
+  E-mails:   colgradfis@icex.ufmg.br
+  Pagina:    https://www.icex.ufmg.br/icex_novo/colegiados-2/
+* FISIOTERAPIA
+  Telefones: (31) 3409-4783, (31) 3409-2355
+  E-mails:   marimfo@gmail.com, patricia_trevizan@yahoo.com.br, comunicaeeffto@gmail.com
+  Pagina:    http://www.eeffto.ufmg.br/eeffto/graduacao/fisioterapia_graduacao/exibe/55/colegiado
+* FONOAUDIOLOGIA
+  Telefones: (31) 3409-9950
+  E-mails:   colfono@medicina.ufmg.br
+  Pagina:    https://www.medicina.ufmg.br/cegrad/fonoaudiologia/colegiado/
+* FORMAÇÃO INTERCULTURAL PARA EDUCADORES INDÍGENAS
+  Telefones: (31) 3409-6371
+  E-mails:   colfiei@gmail.com
+  Pagina:    https://fiei.fae.ufmg.br/colegiado/
+* GEOGRAFIA
+  Telefones: (31) 3409-6233, (31) 3409-5432, (31) 3409-5403, (31) 3409-5407
+  E-mails:   colegiadodegeografia@igc.ufmg.br, sensino@igc.ufmg.br, coordgradgeog@igc.ufmg.br
+  Pagina:    https://www.igc.ufmg.br/graduacao-em-geografia/
+* GESTÃO DE SERVIÇOS DE SAÚDE
+  Telefones: (31) 3409-9833
+  E-mails:   gestaosaude@enf.ufmg.br
+  Pagina:    https://www.enf.ufmg.br/index.php/colegiado-gestao
+  Fonte:     Página de contato (https://www.enf.ufmg.br/contatos/)
+* GESTÃO PÚBLICA
+  Telefones: (31) 3409-3826
+  E-mails:   gestaopublica@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/gestaopublica/sobre-o-colegiado/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* HISTÓRIA
+  Telefones: (31) 3409-6282, (31) 3409-5056
+  E-mails:   colgradhis@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/colhis/colegiado/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* JORNALISMO
+  Telefones: (31) 3409-5096
+  E-mails:   jornalismo@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/jornalismo/o-colegiado/sobre-o-colegiado/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* LETRAS
+  Telefones: (31) 3409-5114
+  E-mails:   —
+  Pagina:    https://grad.letras.ufmg.br/institucional/sobre-o-colegiado
+* LETRAS-LIBRAS
+  Telefones: (31) 3409-6040
+  E-mails:   colgradlibras@letras.ufmg.br
+  Pagina:    https://libras.letras.ufmg.br/institucional/colegiado
+* MATEMÁTICA (BELO HORIZONTE)
+  Telefones: (31) 3409-5987, (31) 3409-5806
+  E-mails:   colgradmat@icex.ufmg.br, mat@mat.ufmg.br
+  Pagina:    https://www.mat.ufmg.br/contato-graducao/
+* MATEMÁTICA (MONTES CLAROS)
+  Telefones: (38) 2101-7917, (38) 2101-7790, (38) 2101-7779
+  E-mails:   colgradlcnm@ica.ufmg.br
+  Pagina:    https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/
+* MATEMÁTICA COMPUTACIONAL
+  Telefones: (31) 3409-1405
+  E-mails:   matcomp@icex.ufmg.br
+  Pagina:    https://dcc.ufmg.br/bacharelado-em-matematica-computacional/
+  Fonte:     Página de contato (https://www.icex.ufmg.br/icex_novo/colegiados-2/)
+* MEDICINA
+  Telefones: (31) 3409-9660, (31) 3409-9950, (31) 3409-8063
+  E-mails:   colgradmed@medicina.ufmg.br, colfono@medicina.ufmg
+  Pagina:    https://www.medicina.ufmg.br/cegrad/contatos-2/
+* MEDICINA VETERINÁRIA
+  Telefones: (31) 3409-2001, (31) 98661-8229, (31) 3409-2000, (31) 3409-2276
+  E-mails:   comunica@vet.ufmg.br
+  Pagina:    https://vet.ufmg.br/pagina/colegiado-med-vet/
+* MUSEOLOGIA
+  Telefones: (31) 3409-5210
+  E-mails:   centralgrad@eci.ufmg.br
+  Pagina:    https://graduacoes.eci.ufmg.br/membros-do-colegiado-de-museologia/
+* MÚSICA
+  Telefones: (31) 3409-4716
+  E-mails:   anaclaudia@ufmg.br, freitas.stefanie@gmail.com, colgradmus@musica.ufmg.br
+  Pagina:    https://musica.ufmg.br/graduacao/
+* NUTRIÇÃO
+  Telefones: (31) 3409-9833
+  E-mails:   nutricao@enf.ufmg.br
+  Pagina:    https://www.enf.ufmg.br/index.php/colegiado-nutricao-graduacao
+  Fonte:     Página de contato (https://www.enf.ufmg.br/contatos/)
+* ODONTOLOGIA
+  Telefones: (31) 3409-2405
+  E-mails:   grad@odonto.ufmg.br
+  Pagina:    https://www.odonto.ufmg.br/colgrad/
+  Fonte:     Página de contato (https://www.odonto.ufmg.br/contato/)
+* PEDAGOGIA
+  Telefones: (31) 3409-5305
+  E-mails:   colped@fae.ufmg.br, coord.colped@gmail.com
+  Pagina:    https://www.fae.ufmg.br/colegiado-de-pedagogia/
+* PSICOLOGIA
+  Telefones: (31) 3409-5013
+  E-mails:   colpsiufmg2@gmail.com, cgradpsi@fafich.ufmg.br
+  Pagina:    http://www.fafich.ufmg.br/colpsi/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/colpsi/?page_id=441)
+* PUBLICIDADE E PROPAGANDA
+  Telefones: (31) 3409-5094
+  E-mails:   col-publicidadeepropaganda@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/publicidadeepropaganda/o-colegiado/sobre-o-colegiado/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* QUÍMICA
+  Telefones: (31) 3409-5720, (31) 3409-5732, (31) 3409-5799, (31) 3409-6386
+  E-mails:   dqui@qui.ufmg.br, pgquimic@qui.ufmg.br, icex-colgradqui@ufmg.br
+  Pagina:    https://www.qui.ufmg.br/academico/graduacao/
+* QUÍMICA TECNOLÓGICA
+  Telefones: (31) 3409-5799
+  E-mails:   colgradqui@icex.ufmg.br
+  Pagina:    https://www.icex.ufmg.br/icex_novo/colegiados-2/
+* RADIOLOGIA
+  Telefones: (31) 3409-8063
+  E-mails:   coltecrad@medicina.ufmg.br
+  Pagina:    https://www.medicina.ufmg.br/cegrad/radiologia/colegiado/
+* RELAÇÕES ECONÔMICAS INTERNACIONAIS
+  Telefones: (31) 3409-7016
+  E-mails:   —
+  Pagina:    https://www.face.ufmg.br/graduacao/relacoes-economicas-internacionais/colegiado.html
+* RELAÇÕES PÚBLICAS
+  Telefones: (31) 3409-5094, (31) 3409-5043
+  E-mails:   relacoespublicas@fafich.ufmg.br
+  Pagina:    https://www.fafich.ufmg.br/relacoespublicas/o-colegiado/sobre-o-colegiado/
+  Fonte:     Página de contato (https://www.fafich.ufmg.br/?page_id=31)
+* SISTEMAS DE INFORMAÇÃO
+  Telefones: (31) 3409-5380
+  E-mails:   colgradsi@icex.ufmg.br
+  Pagina:    https://dcc.ufmg.br/
+  Fonte:     Página de contato (https://www.icex.ufmg.br/icex_novo/colegiados-2/)
+* TEATRO
+  Telefones: (31) 3409-5385
+  E-mails:   colteatro@eba.ufmg.br
+  Pagina:    https://grad.eba.ufmg.br/teatro/
+  Fonte:     Página de contato (https://grad.eba.ufmg.br/teatro/?page_id=884)
+* TERAPIA OCUPACIONAL
+  Telefones: (31) 3409-4789
+  E-mails:   comunicaeeffto@gmail.com, tomasi@eeffto.ufmg.br, fernandaviotti@gmail.com
+  Pagina:    http://www.eeffto.ufmg.br/eeffto/graduacao/terapia_ocupacional_graduacao/exibe/62/colegiado
+* TURISMO
+  Telefones: (31) 3409-4162, (31) 3409-5361, (31) 3409-5407, (31) 3409-4009
+  E-mails:   info@drca.ufmg.br, diretorioacademicoigc@gmail.com, igc.diretorioacademico@gmail.com
+  Pagina:    https://www.igc.ufmg.br/graduacao-em-turismo/
+* ZOOTECNIA
+  Telefones: (38) 2101-7924, (38) 2101-7914, (38) 2101-7746
+  E-mails:   colgradzootec@ica.ufmg.br
+  Pagina:    https://www.ufmg.br/montesclaros/secretaria-administrativa-dos-colegiados-de-graduacao/
