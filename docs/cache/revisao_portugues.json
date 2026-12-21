@@ -1,21 +1,21 @@
 {
-  "atualizado_em": "2026-12-20 19:20:00",
-  "modelo": "gemini-2.5-flash (revisão inicial verificada)",
+  "atualizado_em": "2026-12-21 14:01:27",
+  "modelo": "gemini-3.5-flash-lite",
   "erros_pagina": {
     "ebap": [
       {
         "processo": "Centro pedagáogico (CP) 4º E 7º ANO",
-        "trecho": "Centro pedagáogico (CP) 4º E 7º ANO",
-        "tipo": "Digitação no título da página",
-        "sugestao": "Centro Pedagógico (CP) 4º E 7º ANO"
+        "trecho": "pedagáogico",
+        "tipo": "erro de digitação",
+        "sugestao": "pedagógico"
       }
     ],
     "graduacao": [
       {
         "processo": "Concurso Vestibuar Habilidades – 2027",
-        "trecho": "Concurso Vestibuar Habilidades – 2027",
-        "tipo": "Digitação no título da página",
-        "sugestao": "Concurso Vestibular Habilidades – 2027"
+        "trecho": "Vestibuar",
+        "tipo": "erro de digitação",
+        "sugestao": "Vestibular"
       }
     ],
     "sisu": []
@@ -434,6 +434,137 @@
           "sugestao": "no e-mail cadastrado (na pág. 1 está 'e-mail')."
         }
       ]
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO.pdf": {
+      "hash": "99de68c0c11a2cdd",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "classificados(a) para a 2ª Chamada para ingressar na quarta e sétima série",
+          "tipo": "concordância e cópia-e-cola",
+          "sugestao": "classificados para a 2ª Chamada para ingressar no primeiro ano"
+        },
+        {
+          "pagina": "1",
+          "trecho": "A etapa 3 são para os candidatos(as)",
+          "tipo": "concordância",
+          "sugestao": "A etapa 3 é para os candidatos"
+        },
+        {
+          "pagina": "1",
+          "trecho": "descrita no item 1.2 relacionada a série",
+          "tipo": "crase",
+          "sugestao": "relacionada à série"
+        },
+        {
+          "pagina": "1",
+          "trecho": "junto a seção de ensino",
+          "tipo": "crase",
+          "sugestao": "junto à seção de ensino"
+        },
+        {
+          "pagina": "1",
+          "trecho": "conforme escala divulgado",
+          "tipo": "concordância",
+          "sugestao": "conforme escala divulgada"
+        },
+        {
+          "pagina": "1",
+          "trecho": "concorrer a vaga",
+          "tipo": "crase",
+          "sugestao": "concorrer à vaga"
+        },
+        {
+          "pagina": "2",
+          "trecho": "o candidato no qual seu representante legal",
+          "tipo": "regência / coesão",
+          "sugestao": "o candidato cujo representante legal"
+        },
+        {
+          "pagina": "2",
+          "trecho": "do CP/UFMG 2026",
+          "tipo": "erro de ano (cópia-e-cola)",
+          "sugestao": "do CP/UFMG 2027"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Processo seletivo CP/UFMG 2024",
+          "tipo": "erro de ano (cópia-e-cola)",
+          "sugestao": "Processo seletivo CP/UFMG 2027"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Uma fotografias 3x4(digitalizada) recente, tiradas há menos de um ano.",
+          "tipo": "concordância / digitação",
+          "sugestao": "Uma fotografia 3x4 (digitalizada) recente, tirada há menos de um ano."
+        },
+        {
+          "pagina": "4",
+          "trecho": "no Centro Pedagógico no 18/01/2027",
+          "tipo": "regência / preposição inadequada",
+          "sugestao": "no Centro Pedagógico em 18/01/2027"
+        },
+        {
+          "pagina": "4",
+          "trecho": "O preenchimento das vagas não ocupadas será feita",
+          "tipo": "concordância",
+          "sugestao": "O preenchimento das vagas não ocupadas será feito"
+        }
+      ]
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-2027-1aCHAMADA-SEI-1.pdf": {
+      "hash": "2e3dad1b3e6a1b55",
+      "erros": [
+        {
+          "pagina": "2",
+          "trecho": "(Clique aqui para ter acesso ao termos de anuência)",
+          "tipo": "Concordância",
+          "sugestao": "(Clique aqui para ter acesso aos termos de anuência)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "Já o(a) representante legal do(a) candidato(a) maior de 16 anos e menor de 16 anos deverá preencher a declaração de anuência.",
+          "tipo": "Erro evidente de cópia-e-cola",
+          "sugestao": "Já o(a) representante legal do(a) candidato(a) maior de 16 anos e menor de 18 anos deverá preencher a declaração de anuência."
+        },
+        {
+          "pagina": "3",
+          "trecho": "Não enviar toda a documentação para registro do dia do dia 14 de janeiro de 2027 até às 23",
+          "tipo": "Palavra duplicada",
+          "sugestao": "Não enviar toda a documentação para registro do dia 14 de janeiro de 2027 até às 23"
+        },
+        {
+          "pagina": "5",
+          "trecho": "Ensino Médioem escola pública",
+          "tipo": "Espaçamento faltando (digitação)",
+          "sugestao": "Ensino Médio em escola pública"
+        },
+        {
+          "pagina": "5",
+          "trecho": "Ensino Médioem escolas públicas brasileiras",
+          "tipo": "Espaçamento faltando (digitação)",
+          "sugestao": "Ensino Médio em escolas públicas brasileiras"
+        },
+        {
+          "pagina": "5",
+          "trecho": "Ensino Médioem escola privada",
+          "tipo": "Espaçamento faltando (digitação)",
+          "sugestao": "Ensino Médio em escola privada"
+        },
+        {
+          "pagina": "8",
+          "trecho": "assinada por pelo enos 3(três) lideranças reconhecidas",
+          "tipo": "Ortografia / Digitação",
+          "sugestao": "assinada por pelo menos 3 (três) lideranças reconhecidas"
+        },
+        {
+          "pagina": "8",
+          "trecho": "h) LI_PCD - Candidatos com deficiência, que independentemente, da renda familiar,",
+          "tipo": "Pontuação incorreta (vírgula separando sujeito e predicado / isolando advérbio indevidamente)",
+          "sugestao": "h) LI_PCD - Candidatos com deficiência que, independentemente da renda familiar,"
+        }
+      ]
     }
-  }
+  },
+  "titles_hash": "510b48c3bb08c658"
 }
