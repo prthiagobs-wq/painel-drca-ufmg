@@ -1,27 +1,21 @@
 {
-  "atualizado_em": "2026-12-21 17:11:46",
+  "atualizado_em": "2026-12-21 17:18:39",
   "modelo": "gemini-3.5-flash-lite",
   "erros_pagina": {
     "ebap": [
       {
         "processo": "Centro pedagáogico (CP) 4º E 7º ANO",
-        "trecho": "Centro pedagáogico (CP) 4º E 7º ANO",
-        "tipo": "Digitação no título da página",
-        "sugestao": "Centro Pedagógico (CP) 4º E 7º ANO",
-        "erro_exato": [
-          "pedagáogico"
-        ]
+        "trecho": "pedagáogico",
+        "tipo": "erro de digitação",
+        "sugestao": "pedagógico"
       }
     ],
     "graduacao": [
       {
         "processo": "Concurso Vestibuar Habilidades – 2027",
-        "trecho": "Concurso Vestibuar Habilidades – 2027",
-        "tipo": "Digitação no título da página",
-        "sugestao": "Concurso Vestibular Habilidades – 2027",
-        "erro_exato": [
-          "Vestibuar"
-        ]
+        "trecho": "Vestibuar",
+        "tipo": "erro de digitação",
+        "sugestao": "Vestibular"
       }
     ],
     "sisu": []
@@ -290,7 +284,7 @@
           "localizacao": "1 (linhas 8, 14, 16...)"
         }
       ],
-      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO_corrigido.pdf",
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO__1a-chamada_155b5e_corrigido.pdf",
       "corrigido_hash": "0d6d084d7eb388d0",
       "corrigido_substituicoes": 20
     },
@@ -488,7 +482,7 @@
           "localizacao": "1 (linhas 8, 15, 18)"
         }
       ],
-      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS_corrigido.pdf",
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS__1a-chamada_4fe473_corrigido.pdf",
       "corrigido_hash": "f8cdd40e81db1fa6",
       "corrigido_substituicoes": 15
     },
@@ -675,7 +669,7 @@
           "localizacao": "1 (linha 15), 3 (linhas 10, 13, 16...)..."
         }
       ],
-      "pdf_corrigido": "pdfs_corrigidos/INSTRUCAO2_corrigido.pdf",
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCAO2__instrucoes-geral_962169_corrigido.pdf",
       "corrigido_hash": "121e91e355be3180",
       "corrigido_substituicoes": 25
     },
@@ -862,7 +856,7 @@
           "localizacao": "1 (linha 15), 3 (linhas 13, 16, 19...)..."
         }
       ],
-      "pdf_corrigido": "pdfs_corrigidos/INSTRUCAO_corrigido.pdf",
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCAO__instrucoes-geral_ccc6b6_corrigido.pdf",
       "corrigido_hash": "851611ee1098610a",
       "corrigido_substituicoes": 25
     },
@@ -902,7 +896,7 @@
           "localizacao": "2 (linha 9)"
         }
       ],
-      "pdf_corrigido": "pdfs_corrigidos/Transferencia-Especial-2_corrigido.pdf",
+      "pdf_corrigido": "pdfs_corrigidos/Transferencia-Especial-2__instrucoes-geral_2ae7d3_corrigido.pdf",
       "corrigido_hash": "4718f1cfc347a99b",
       "corrigido_substituicoes": 2
     },
@@ -1105,7 +1099,7 @@
           "localizacao": "4 (linha 6)"
         }
       ],
-      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO_corrigido.pdf",
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO__2a-chamada_e24699_corrigido.pdf",
       "corrigido_hash": "19b52a1196b3c9f8",
       "corrigido_substituicoes": 12
     },
@@ -1273,7 +1267,7 @@
           "localizacao": "4 (linha 14)"
         }
       ],
-      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS-1_corrigido.pdf",
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS-1__2a-chamada_516ff2_corrigido.pdf",
       "corrigido_hash": "4391da596091c932",
       "corrigido_substituicoes": 10
     },
@@ -1414,13 +1408,278 @@
           "localizacao": "8 (linha 10)"
         }
       ],
-      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-2027-1aCHAMADA-SEI-1_corrigido.pdf",
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-2027-1aCHAMADA-SEI-1__1a-chamada_775407_corrigido.pdf",
       "corrigido_hash": "c344a059b15c55a0",
       "corrigido_substituicoes": 8
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/11/PEC-G-Transferencia-Regulamento.pdf": {
+      "hash": "391c2e3f70b5a8c9",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "Regulamento de Transferência Externa de Alunos(a) do",
+          "erro_exato": [
+            "Alunos(a)"
+          ],
+          "tipo": "concordância",
+          "sugestao": "Alunos(as)",
+          "substituicoes": [
+            {
+              "de": "Regulamento de Transferência Externa de Alunos(a) do",
+              "para": "Regulamento de Transferência Externa de Alunos(as) do"
+            }
+          ],
+          "localizacao": "1 (linha 1)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "III - DO QUANTITATIVO DE CURSOS E VAGAS PARA TRANSFERÊNCIA EXTERNA DE ALUNOS(A)",
+          "erro_exato": [
+            "ALUNOS(A)"
+          ],
+          "tipo": "concordância",
+          "sugestao": "ALUNOS(AS)",
+          "substituicoes": [
+            {
+              "de": "III - DO QUANTITATIVO DE CURSOS E VAGAS PARA TRANSFERÊNCIA EXTERNA DE ALUNOS(A)",
+              "para": "III - DO QUANTITATIVO DE CURSOS E VAGAS PARA TRANSFERÊNCIA EXTERNA DE ALUNOS(AS)"
+            }
+          ],
+          "localizacao": "1 (linha 25)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "3.1 - Para este Regulamento, estão disponíveis (A PARTIR DO DIA 15/02/20027) vagas em",
+          "erro_exato": [
+            "15/02/20027"
+          ],
+          "tipo": "erro de cópia-e-cola em ano",
+          "sugestao": "15/02/2027",
+          "substituicoes": [
+            {
+              "de": "(A PARTIR DO DIA 15/02/20027)",
+              "para": "(A PARTIR DO DIA 15/02/2027)"
+            }
+          ],
+          "localizacao": "1 (linha 27)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "aluno(a) de escolher um dos cursos vinculados à ABI para obter grau",
+          "erro_exato": [
+            "de escolher"
+          ],
+          "tipo": "regência / digitação",
+          "sugestao": "deverá escolher",
+          "substituicoes": [
+            {
+              "de": "aluno(a) de escolher",
+              "para": "aluno(a) deverá escolher"
+            }
+          ],
+          "localizacao": "1 (linha 35)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Para maiores esclarecimentos à respeito, o(a) aluno(a) e ou",
+          "erro_exato": [
+            "à respeito"
+          ],
+          "tipo": "crase incorreta",
+          "sugestao": "a respeito",
+          "substituicoes": [
+            {
+              "de": "esclarecimentos à respeito",
+              "para": "esclarecimentos a respeito"
+            }
+          ],
+          "localizacao": "1 (linha 36)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "e ou",
+          "erro_exato": [
+            "e ou"
+          ],
+          "tipo": "expressão inadequada",
+          "sugestao": "ou",
+          "substituicoes": [
+            {
+              "de": "aluno(a) e ou",
+              "para": "aluno(a) ou"
+            }
+          ],
+          "localizacao": "1 (linha 36)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "Acesso aqui para obter os",
+          "erro_exato": [
+            "Acesso"
+          ],
+          "tipo": "gramática / ortografia",
+          "sugestao": "Acesse",
+          "substituicoes": [
+            {
+              "de": "Acesso aqui para obter",
+              "para": "Acesse aqui para obter"
+            }
+          ],
+          "localizacao": "1 (linha 37)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "contendo em anexo: arquivo ÚNICO em formato PDF de boa qualidade a documentação listada",
+          "erro_exato": [
+            "qualidade a"
+          ],
+          "tipo": "pontuação / crase",
+          "sugestao": "qualidade, a",
+          "substituicoes": [
+            {
+              "de": "qualidade a documentação",
+              "para": "qualidade, a documentação"
+            }
+          ],
+          "localizacao": "2 (linha 2)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "atendam às condições de participação expressos no item II deste Regulamento",
+          "erro_exato": [
+            "expressos"
+          ],
+          "tipo": "concordância",
+          "sugestao": "expressas",
+          "substituicoes": [
+            {
+              "de": "participação expressos no",
+              "para": "participação expressas no"
+            }
+          ],
+          "localizacao": "2 (linha 24)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "terão sua documentação e condição analisada pelo DRCA",
+          "erro_exato": [
+            "analisada"
+          ],
+          "tipo": "concordância",
+          "sugestao": "analisadas",
+          "substituicoes": [
+            {
+              "de": "condição analisada pelo",
+              "para": "condição analisadas pelo"
+            }
+          ],
+          "localizacao": "2 (linha 25)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "lista de selecionados(a) na página",
+          "erro_exato": [
+            "selecionados(a)"
+          ],
+          "tipo": "concordância",
+          "sugestao": "selecionados(as)",
+          "substituicoes": [
+            {
+              "de": "lista de selecionados(a) na",
+              "para": "lista de selecionados(as) na"
+            }
+          ],
+          "localizacao": "2 (linha 31)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "pedido de Transferência homologados",
+          "erro_exato": [
+            "homologados"
+          ],
+          "tipo": "concordância",
+          "sugestao": "homologado",
+          "substituicoes": [
+            {
+              "de": "pedido de Transferência homologados",
+              "para": "pedido de Transferência homologado"
+            }
+          ],
+          "localizacao": "2 (linha 34)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "comprovante de Registro Acadêmico expedido pelo DRCA.\n\nIX - DO APROVEITAMENTO DE ESTUDOS \n\n8.5 - Os(As) candidatos(as)",
+          "erro_exato": [
+            "8.5"
+          ],
+          "tipo": "erro de numeração",
+          "sugestao": "9.1",
+          "substituicoes": [
+            {
+              "de": "IX - DO APROVEITAMENTO DE ESTUDOS \n\n8.5 - Os(As)",
+              "para": "IX - DO APROVEITAMENTO DE ESTUDOS \n\n9.1 - Os(As)"
+            }
+          ],
+          "localizacao": "2 (linhas 42, 43)"
+        },
+        {
+          "pagina": "3",
+          "trecho": "com indicação de carga horário de cada uma delas",
+          "erro_exato": [
+            "horário"
+          ],
+          "tipo": "concordância",
+          "sugestao": "horária",
+          "substituicoes": [
+            {
+              "de": "carga horário de cada",
+              "para": "carga horária de cada"
+            }
+          ],
+          "localizacao": "3 (linha 4)"
+        },
+        {
+          "pagina": "3",
+          "trecho": "clique no menu “MEUS PRIMEIROS PASSOS’’ E “ ACESSOS AOS SISTEMAS UFMG",
+          "erro_exato": [
+            "ACESSOS"
+          ],
+          "tipo": "pontuação / aspas",
+          "sugestao": "“ACESSOS AOS SISTEMAS UFMG”",
+          "substituicoes": [
+            {
+              "de": "“ ACESSOS AOS SISTEMAS UFMG",
+              "para": "“ACESSOS AOS SISTEMAS UFMG”"
+            }
+          ],
+          "localizacao": "3 (linhas 12, 13)"
+        },
+        {
+          "pagina": "3",
+          "trecho": "para a inscrição que estiverem ilegíveis e\nencaminhados fora do prazo, serão desconsiderados",
+          "erro_exato": [
+            "encaminhados"
+          ],
+          "tipo": "concordância",
+          "sugestao": "encaminhadas",
+          "substituicoes": [
+            {
+              "de": "ilegíveis e\nencaminhados fora do prazo, serão desconsiderados",
+              "para": "ilegíveis e\nencaminhadas fora do prazo, serão desconsideradas"
+            }
+          ],
+          "localizacao": "3 (linhas 24, 25)"
+        }
+      ],
+      "pdf_corrigido": "pdfs_corrigidos/PEC-G-Transferencia-Regulamento__instrucoes-geral_cb63b2_corrigido.pdf",
+      "corrigido_hash": "b0f5ef72df886f42",
+      "corrigido_substituicoes": 14
     }
   },
   "zips_corrigidos": {
     "ebap": "pdfs_corrigidos/pdfs_corrigidos_ebap.zip",
     "graduacao": "pdfs_corrigidos/pdfs_corrigidos_graduacao.zip"
-  }
+  },
+  "titles_hash": "510b48c3bb08c658"
 }
