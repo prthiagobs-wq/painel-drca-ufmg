@@ -1146,6 +1146,12 @@ def generate_markdown_reports(out_dir: Path, data: dict[str, Any]) -> None:
     - RESUMO_GERAL.md (com duas secoes/tabelas separadas)
     """
     atualizado_em = data.get("atualizado_em", "")
+    atualizado_br = atualizado_em
+    try:
+        dt_upd = datetime.strptime(atualizado_em[:19], "%Y-%m-%d %H:%M:%S")
+        atualizado_br = dt_upd.strftime("%d/%m/%Y às %H:%M:%S")
+    except Exception:
+        pass
     rows_by_cat: dict[str, list[str]] = {"ebap": [], "graduacao": []}
 
     table_header = [
@@ -1534,6 +1540,12 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         key=lambda p: (0 if p.get("categoria_id", "ebap") == "ebap" else 1, process_sort_key(p)),
     )
     atualizado_em = data.get("atualizado_em", "")
+    atualizado_br = atualizado_em
+    try:
+        dt_upd = datetime.strptime(atualizado_em[:19], "%Y-%m-%d %H:%M:%S")
+        atualizado_br = dt_upd.strftime("%d/%m/%Y às %H:%M:%S")
+    except Exception:
+        pass
     today = date.today()
 
     total_proc = len(processos)
@@ -5008,7 +5020,8 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       </div>
       <div class="header-footer-row">
         <p class="header-meta-footer">
-          Última atualização: {esc(atualizado_em)} &bull;
+          Última verificação: <strong>{esc(atualizado_br)}</strong> &bull;
+          Checagens automáticas (seg–sex): 08h10, 11h10 e 20h10 &bull;
           <a href="https://www.ufmg.br/drca/educacao-basica-ebap/" target="_blank">EBAP</a> &bull;
           <a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Graduação</a>
         </p>
