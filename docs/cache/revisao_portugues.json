@@ -1,6 +1,6 @@
 {
-  "atualizado_em": "2026-12-20 19:20:00",
-  "modelo": "gemini-2.5-flash (revisão inicial verificada)",
+  "atualizado_em": "2026-12-21 17:11:46",
+  "modelo": "gemini-3.5-flash-lite",
   "erros_pagina": {
     "ebap": [
       {
@@ -905,6 +905,518 @@
       "pdf_corrigido": "pdfs_corrigidos/Transferencia-Especial-2_corrigido.pdf",
       "corrigido_hash": "4718f1cfc347a99b",
       "corrigido_substituicoes": 2
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO.pdf": {
+      "hash": "99de68c0c11a2cdd",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "classificados(a) para a 2ª Chamada \npara ingressar na quarta e sétima série do Ensino Fundamental",
+          "erro_exato": [
+            "classificados(a)",
+            "quarta e sétima série"
+          ],
+          "tipo": "Concordância e cópia-e-cola incorreto de série",
+          "sugestao": "classificados para a 2ª Chamada para ingressar no primeiro ano do Ensino Fundamental",
+          "substituicoes": [
+            {
+              "de": "classificados(a) para a 2ª Chamada \npara ingressar na quarta e sétima série",
+              "para": "classificados para a 2ª Chamada \npara ingressar no primeiro ano"
+            }
+          ],
+          "localizacao": "1 (linhas 4, 5)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "A etapa 3 são para os candidatos(as)",
+          "erro_exato": [
+            "são"
+          ],
+          "tipo": "Concordância",
+          "sugestao": "é",
+          "substituicoes": [
+            {
+              "de": "A etapa 3 são para",
+              "para": "A etapa 3 é para"
+            }
+          ],
+          "localizacao": "1 (linha 6)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "submeter Banca de Verificação",
+          "erro_exato": [
+            "submeter"
+          ],
+          "tipo": "Regência",
+          "sugestao": "submeter-se à",
+          "substituicoes": [
+            {
+              "de": "submeter Banca",
+              "para": "submeter-se à Banca"
+            }
+          ],
+          "localizacao": "1 (linha 6)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "relacionada a série.",
+          "erro_exato": [
+            "a série"
+          ],
+          "tipo": "Crase",
+          "sugestao": "à série",
+          "substituicoes": [
+            {
+              "de": "relacionada a série.",
+              "para": "relacionada à série."
+            }
+          ],
+          "localizacao": "1 (linha 16)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "junto a seção de ensino",
+          "erro_exato": [
+            "a seção"
+          ],
+          "tipo": "Crase",
+          "sugestao": "à Seção",
+          "substituicoes": [
+            {
+              "de": "junto a seção",
+              "para": "junto à Seção"
+            }
+          ],
+          "localizacao": "1 (linha 21)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "(Somente para os candidatos PCD) conforme escala divulgado",
+          "erro_exato": [
+            "divulgado"
+          ],
+          "tipo": "Concordância",
+          "sugestao": "divulgada",
+          "substituicoes": [
+            {
+              "de": "conforme escala divulgado",
+              "para": "conforme escala divulgada"
+            }
+          ],
+          "localizacao": "1 (linha 26)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "o candidato no qual seu representante legal",
+          "erro_exato": [
+            "no qual"
+          ],
+          "tipo": "Regência / Pronome relativo inadequado",
+          "sugestao": "em que / cujo",
+          "substituicoes": [
+            {
+              "de": "candidato no qual seu",
+              "para": "candidato cujo"
+            }
+          ],
+          "localizacao": "2 (linha 4)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "do CP/UFMG 2026.",
+          "erro_exato": [
+            "2026"
+          ],
+          "tipo": "Erro evidente de ano (copia-e-cola)",
+          "sugestao": "2027",
+          "substituicoes": [
+            {
+              "de": "CP/UFMG 2026.",
+              "para": "CP/UFMG 2027."
+            }
+          ],
+          "localizacao": "2 (linha 22)"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Processo seletivo \nCP/UFMG 2024.",
+          "erro_exato": [
+            "2024"
+          ],
+          "tipo": "Erro evidente de ano (copia-e-cola)",
+          "sugestao": "2027",
+          "substituicoes": [
+            {
+              "de": "CP/UFMG 2024.",
+              "para": "CP/UFMG 2027."
+            }
+          ],
+          "localizacao": "3 (linha 12)"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Uma fotografias 3x4(digitalizada) recente, tiradas há menos de um ano.",
+          "erro_exato": [
+            "Uma fotografias",
+            "recente",
+            "tiradas"
+          ],
+          "tipo": "Concordância",
+          "sugestao": "Uma fotografia 3x4 (digitalizada) recente, tirada há menos de um ano.",
+          "substituicoes": [
+            {
+              "de": "Uma fotografias 3x4(digitalizada) recente, tiradas",
+              "para": "Uma fotografia 3x4 (digitalizada) recente, tirada"
+            }
+          ],
+          "localizacao": "3 (linha 21)"
+        },
+        {
+          "pagina": "4",
+          "trecho": "no 18/01/2027",
+          "erro_exato": [
+            "no"
+          ],
+          "tipo": "Preposição inadequada",
+          "sugestao": "em",
+          "substituicoes": [
+            {
+              "de": "no 18/01/2027",
+              "para": "em 18/01/2027"
+            }
+          ],
+          "localizacao": "4 (linha 3)"
+        },
+        {
+          "pagina": "4",
+          "trecho": "O preenchimento das vagas não ocupadas será feita",
+          "erro_exato": [
+            "será feita"
+          ],
+          "tipo": "Concordância",
+          "sugestao": "será feito",
+          "substituicoes": [
+            {
+              "de": "vagas não ocupadas será feita",
+              "para": "vagas não ocupadas será feito"
+            }
+          ],
+          "localizacao": "4 (linha 6)"
+        }
+      ],
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO_corrigido.pdf",
+      "corrigido_hash": "19b52a1196b3c9f8",
+      "corrigido_substituicoes": 12
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS-1.pdf": {
+      "hash": "576782d112019770",
+      "erros": [
+        {
+          "pagina": "1",
+          "trecho": "classificados(a)",
+          "erro_exato": [
+            "classificados(a)"
+          ],
+          "tipo": "concordância",
+          "sugestao": "classificados(as)",
+          "substituicoes": [
+            {
+              "de": "classificados(a)",
+              "para": "classificados(as)"
+            }
+          ],
+          "localizacao": "1 (linha 5)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "relacionada a série",
+          "erro_exato": [
+            "a série"
+          ],
+          "tipo": "crase",
+          "sugestao": "à série",
+          "substituicoes": [
+            {
+              "de": "relacionada a série",
+              "para": "relacionada à série"
+            }
+          ],
+          "localizacao": "1 (linha 16)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "junto a seção de ensino",
+          "erro_exato": [
+            "a seção"
+          ],
+          "tipo": "crase",
+          "sugestao": "à seção",
+          "substituicoes": [
+            {
+              "de": "junto a seção de ensino",
+              "para": "junto à seção de ensino"
+            }
+          ],
+          "localizacao": "1 (linha 21)"
+        },
+        {
+          "pagina": "1",
+          "trecho": "o candidato no qual seu representante legal",
+          "erro_exato": [
+            "no qual"
+          ],
+          "tipo": "regência",
+          "sugestao": "cujo",
+          "substituicoes": [
+            {
+              "de": "o candidato no qual seu representante legal",
+              "para": "o candidato cujo representante legal"
+            }
+          ],
+          "localizacao": "1 (linha 27)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "sorteados na 2ª Chamadado CP/UFMG",
+          "erro_exato": [
+            "Chamadado"
+          ],
+          "tipo": "digitação",
+          "sugestao": "Chamada do",
+          "substituicoes": [
+            {
+              "de": "Chamadado",
+              "para": "Chamada do"
+            }
+          ],
+          "localizacao": "2 (linhas 17, 21, 29)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "sorteados na 2ª Chamadado CP/UFMG",
+          "erro_exato": [
+            "Chamadado"
+          ],
+          "tipo": "digitação",
+          "sugestao": "Chamada do",
+          "substituicoes": [
+            {
+              "de": "Chamadado",
+              "para": "Chamada do"
+            }
+          ],
+          "localizacao": "2 (linhas 17, 21, 29)"
+        },
+        {
+          "pagina": "2",
+          "trecho": "sorteados na 2ª Chamadado CP/UFMG",
+          "erro_exato": [
+            "Chamadado"
+          ],
+          "tipo": "digitação",
+          "sugestao": "Chamada do",
+          "substituicoes": [
+            {
+              "de": "Chamadado",
+              "para": "Chamada do"
+            }
+          ],
+          "localizacao": "2 (linhas 17, 21, 29)"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Para realiza-lo",
+          "erro_exato": [
+            "realiza-lo"
+          ],
+          "tipo": "acentuação",
+          "sugestao": "realizá-lo",
+          "substituicoes": [
+            {
+              "de": "Para realiza-lo",
+              "para": "Para realizá-lo"
+            }
+          ],
+          "localizacao": "3 (linha 3)"
+        },
+        {
+          "pagina": "3",
+          "trecho": "Uma fotografias",
+          "erro_exato": [
+            "Uma fotografias"
+          ],
+          "tipo": "concordância",
+          "sugestao": "Uma fotografia",
+          "substituicoes": [
+            {
+              "de": "Uma fotografias",
+              "para": "Uma fotografia"
+            }
+          ],
+          "localizacao": "3 (linha 14)"
+        },
+        {
+          "pagina": "4",
+          "trecho": "O preenchimento das vagas não ocupadas será feita",
+          "erro_exato": [
+            "será feita"
+          ],
+          "tipo": "concordância",
+          "sugestao": "será feito",
+          "substituicoes": [
+            {
+              "de": "será feita",
+              "para": "será feito"
+            }
+          ],
+          "localizacao": "4 (linha 14)"
+        }
+      ],
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-SORTEADOS-CP-2027-4o-e-7o-ANOS-1_corrigido.pdf",
+      "corrigido_hash": "4391da596091c932",
+      "corrigido_substituicoes": 10
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-2027-1aCHAMADA-SEI-1.pdf": {
+      "hash": "2e3dad1b3e6a1b55",
+      "erros": [
+        {
+          "pagina": "2",
+          "trecho": "Já o(a) representante legal do(a) candidato(a) maior de 16 anos e menor de 16 anos deverá preencher a declaração de anuência. (Clique aqui para ter acesso ao termos de anuência)",
+          "erro_exato": [
+            "menor de 16 anos",
+            "termos"
+          ],
+          "tipo": "Erro evidente de cópia e cola / Concordância",
+          "sugestao": "Corrigir a faixa etária repetida e o plural do termo.",
+          "substituicoes": [
+            {
+              "de": "maior de 16 anos e menor de 16 anos",
+              "para": "maior de 16 e menor de 18 anos"
+            },
+            {
+              "de": "termos de anuência",
+              "para": "termo de anuência"
+            }
+          ],
+          "localizacao": "2 (linhas 27, 28, 29)"
+        },
+        {
+          "pagina": "5",
+          "trecho": "Ensino Médioem escola pública brasileira.",
+          "erro_exato": [
+            "Médioem"
+          ],
+          "tipo": "Erro de digitação (falta de espaço)",
+          "sugestao": "Inserir espaço entre as palavras.",
+          "substituicoes": [
+            {
+              "de": "Ensino Médioem",
+              "para": "Ensino Médio em"
+            }
+          ],
+          "localizacao": "5 (linhas 4, 8, 27)"
+        },
+        {
+          "pagina": "5",
+          "trecho": "Ensino Médioem escolas públicas brasileiras.",
+          "erro_exato": [
+            "Médioem"
+          ],
+          "tipo": "Erro de digitação (falta de espaço)",
+          "sugestao": "Inserir espaço entre as palavras.",
+          "substituicoes": [
+            {
+              "de": "Ensino Médioem",
+              "para": "Ensino Médio em"
+            }
+          ],
+          "localizacao": "5 (linhas 4, 8, 27)"
+        },
+        {
+          "pagina": "5",
+          "trecho": "Ensino Médioem escola privada preenchida e assinada",
+          "erro_exato": [
+            "Médioem"
+          ],
+          "tipo": "Erro de digitação (falta de espaço)",
+          "sugestao": "Inserir espaço entre as palavras.",
+          "substituicoes": [
+            {
+              "de": "Ensino Médioem",
+              "para": "Ensino Médio em"
+            }
+          ],
+          "localizacao": "5 (linhas 4, 8, 27)"
+        },
+        {
+          "pagina": "7",
+          "trecho": "Carta-Cosubstanciada-QUILOMBOLA-DD.pdf",
+          "erro_exato": [
+            "Cosubstanciada"
+          ],
+          "tipo": "Erro de ortografia na URL",
+          "sugestao": "Corrigir para Consubstanciada.",
+          "substituicoes": [
+            {
+              "de": "Carta-Cosubstanciada",
+              "para": "Carta-Consubstanciada"
+            }
+          ],
+          "localizacao": "7 (linha 6)"
+        },
+        {
+          "pagina": "8",
+          "trecho": "Carta-Cosubstanciada-\nQUILOMBOLA-DD.pdf",
+          "erro_exato": [
+            "Cosubstanciada"
+          ],
+          "tipo": "Erro de ortografia na URL",
+          "sugestao": "Corrigir para Consubstanciada.",
+          "substituicoes": [
+            {
+              "de": "Carta-Cosubstanciada-",
+              "para": "Carta-Consubstanciada-"
+            }
+          ],
+          "localizacao": "7 (linha 6)"
+        },
+        {
+          "pagina": "8",
+          "trecho": "pelo enos 3(três)",
+          "erro_exato": [
+            "enos"
+          ],
+          "tipo": "Erro de digitação",
+          "sugestao": "Corrigir para pelo menos.",
+          "substituicoes": [
+            {
+              "de": "pelo enos",
+              "para": "pelo menos"
+            }
+          ],
+          "localizacao": "8 (linha 8)"
+        },
+        {
+          "pagina": "8",
+          "trecho": "que independentemente, da renda familiar",
+          "erro_exato": [
+            "independentemente,"
+          ],
+          "tipo": "Pontuação incorreta (vírgula separando o adjunto adverbial deslocado de forma inadequada ou isolando incorretamente)",
+          "sugestao": "Remover a vírgula.",
+          "substituicoes": [
+            {
+              "de": "independentemente, da",
+              "para": "independentemente da"
+            }
+          ],
+          "localizacao": "8 (linha 10)"
+        }
+      ],
+      "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-2027-1aCHAMADA-SEI-1_corrigido.pdf",
+      "corrigido_hash": "c344a059b15c55a0",
+      "corrigido_substituicoes": 8
     }
   },
   "zips_corrigidos": {
