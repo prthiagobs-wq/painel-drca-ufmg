@@ -2173,6 +2173,7 @@
     .errors-table {
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
     }
     .errors-table th {
       background: #f8fafc;
@@ -2191,6 +2192,15 @@
       color: #0f172a;
       vertical-align: top;
       line-height: 1.45;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .errors-table td code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.84rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .err-type-badge {
       display: inline-block;
@@ -2199,7 +2209,9 @@
       color: #0f172a;
       font-size: 0.82rem;
       font-weight: 800;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .err-wrong-mark {
       color: #dc2626;
@@ -3000,7 +3012,7 @@
       </div>
       <div class="header-footer-row">
         <p class="header-meta-footer">
-          Última verificação: <strong>21/12/2026 às 18:01:01</strong> &bull;
+          Última verificação: <strong>21/12/2026 às 18:04:50</strong> &bull;
           Checagens automáticas (seg–sex): 08h10, 11h10 e 20h10 &bull;
           <a href="https://www.ufmg.br/drca/educacao-basica-ebap/" target="_blank">EBAP</a> &bull;
           <a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Graduação</a>
@@ -7322,7 +7334,7 @@ efetivação da matrícula.</pre>
             + '<td><span class="err-type-badge">' + escH(e.tipo || 'Erro') + '</span></td>'
             + '<td>' + escH(e.sugestao) + '</td></tr>'
           ).join('');
-          pageBodyHtml = '<table class="errors-table"><thead><tr><th>Trecho na página</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + prows + '</tbody></table>';
+          pageBodyHtml = '<table class="errors-table"><colgroup><col style="width:38%;"><col style="width:24%;"><col style="width:38%;"></colgroup><thead><tr><th>Trecho na página</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + prows + '</tbody></table>';
         }
         blocks.push(
           '<div class="errors-block-card">'
@@ -7346,12 +7358,12 @@ efetivação da matrícula.</pre>
                 let innerTbl = '<p class="muted" style="margin:0;">Nenhum erro de português identificado neste PDF.</p>';
                 if (errs.length > 0) {
                   const rows = errs.map(e =>
-                    '<tr><td style="width:128px;text-align:center;font-weight:800;white-space:nowrap;">' + escH(e.localizacao || e.pagina || '-') + '</td>'
+                    '<tr><td style="text-align:center;font-weight:800;">' + escH(e.localizacao || e.pagina || '-') + '</td>'
                     + '<td><code>' + highlightErrorText(e.trecho, e) + '</code></td>'
                     + '<td><span class="err-type-badge">' + escH(e.tipo || 'Erro') + '</span></td>'
                     + '<td>' + escH(e.sugestao) + '</td></tr>'
                   ).join('');
-                  innerTbl = '<table class="errors-table"><thead><tr><th>Pág.</th><th>Trecho original</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + rows + '</tbody></table>';
+                  innerTbl = '<table class="errors-table"><colgroup><col style="width:15%;"><col style="width:34%;"><col style="width:20%;"><col style="width:31%;"></colgroup><thead><tr><th>Pág.</th><th>Trecho original</th><th>Tipo</th><th>Sugestão corrigida</th></tr></thead><tbody>' + rows + '</tbody></table>';
                 }
                 const corrBtnHtml = inst.pdf_corrigido
                   ? '<a class="btn-link btn-secondary jelly-chip btn-pdf-corrected" href="' + escH(inst.pdf_corrigido) + '" target="_blank" download><span class="jelly-dot" aria-hidden="true"></span><span>📄 PDF Corrigido</span></a>'
