@@ -2,8 +2,9 @@ name: Atualizar Painel DRCA UFMG
 
 on:
   schedule:
-    # TESTE TEMPORARIO: a cada 5 minutos (menor intervalo aceito pelo GitHub Actions)
-    - cron: '*/5 * * * *'
+    # Dias uteis (segunda a sexta): 08:10, 11:10 e 20:10 no horario de Brasilia (UTC-3 -> 11:10, 14:10 e 23:10 UTC)
+    # Minuto :10 evita o congestionamento global do minuto :00 no agendador do GitHub Actions
+    - cron: '10 11,14,23 * * 1-5'
   workflow_dispatch:
 
 permissions:
