@@ -1,7 +1,7 @@
 # Processos Seletivos — Educação Básica (EBAP / DRCA-UFMG)
 
 - **Fonte:** https://www.ufmg.br/drca/educacao-basica-ebap/
-- **Última atualização:** 2026-12-22 04:01:04
+- **Última atualização:** 2026-12-22 06:01:00
 - **Painel Visual Interativo:** [painel_ebap.html](./painel_ebap.html)
 
 | Processo Seletivo | Chamada / Etapa | Status | Registro Online / Previsões | Próxima Chamada | Relatório |
