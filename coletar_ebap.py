@@ -1509,20 +1509,45 @@ def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_pa
         pending_htmlboxes: list[dict[str, Any]] = []
 
         for idx_p, para_lines in enumerate(all_paras):
+            # Detecta marcador de lista (bullet) isolado no inicio da 1a linha para preserva-lo intacto no PDF original
+            _BULLET_GLYPHS = {"\uf0b7", "\uf0a7", "\uf0d8", "\uf0fc", "\u2022", "\u25aa", "\u25cf", "•", "▪", "➢", "", ""}
+            skip_leading_bullet = False
+            bullet_skip_x0: float | None = None
+            first_spans = [sp for sp in para_lines[0].get("spans", []) if (sp.get("text") or "").strip()]
+            if len(first_spans) >= 2:
+                sp0_txt = (first_spans[0].get("text") or "").strip()
+                if len(sp0_txt) <= 2 and any(ch in _BULLET_GLYPHS for ch in sp0_txt):
+                    sp0_x1 = float(first_spans[0]["bbox"][2])
+                    sp1_x0 = float(first_spans[1]["bbox"][0])
+                    if sp1_x0 >= sp0_x1 + 2.0:
+                        skip_leading_bullet = True
+                        bullet_skip_x0 = sp1_x0
+
             # Reconstroi texto continuo + estilo caractere a caractere
             plain_chars: list[str] = []
             char_styles: list[tuple[bool, bool, str]] = []
             sizes: list[float] = []
             font_is_serif = False
+            text_line_bboxes: list[tuple[float, float, float, float]] = []
 
             for ln_i, ln in enumerate(para_lines):
                 if ln_i > 0 and plain_chars and not plain_chars[-1].isspace():
                     plain_chars.append(" ")
                     char_styles.append(char_styles[-1] if char_styles else (False, False, "#000000"))
+                ln_sp_bboxes: list[tuple[float, float, float, float]] = []
+                skipped_this_bullet = False
                 for sp in ln.get("spans", []):
                     sp_txt = sp.get("text") or ""
                     if not sp_txt:
                         continue
+                    if ln_i == 0 and skip_leading_bullet and not skipped_this_bullet:
+                        if sp_txt.strip() and len(sp_txt.strip()) <= 2 and any(ch in _BULLET_GLYPHS for ch in sp_txt.strip()):
+                            skipped_this_bullet = True
+                            continue
+                    # Normaliza glifos PUA de bullet caso aparecam inline
+                    for bg in ("\uf0b7", "\uf0a7", "\uf0d8", "\uf0fc", ""):
+                        if bg in sp_txt:
+                            sp_txt = sp_txt.replace(bg, "•")
                     fsize = float(sp.get("size") or 10.5)
                     sizes.append(fsize)
                     fname_l = str(sp.get("font") or "").lower()
@@ -1537,9 +1562,17 @@ def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_pa
                     for ch in sp_txt:
                         plain_chars.append(ch)
                         char_styles.append(st)
+                    ln_sp_bboxes.append(tuple(float(v) for v in sp["bbox"]))
+                if ln_sp_bboxes:
+                    text_line_bboxes.append((
+                        min(b[0] for b in ln_sp_bboxes),
+                        min(b[1] for b in ln_sp_bboxes),
+                        max(b[2] for b in ln_sp_bboxes),
+                        max(b[3] for b in ln_sp_bboxes),
+                    ))
 
             orig_text = "".join(plain_chars)
-            if not orig_text.strip():
+            if not orig_text.strip() or not text_line_bboxes:
                 continue
 
             new_text, new_styles, hits = _apply_subs_to_styled_text(orig_text, char_styles, sub_list)
@@ -1548,11 +1581,13 @@ def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_pa
 
             applied_count += hits
 
-            # Calcula bounding box exato do paragrafo
-            x0 = min(ln["bbox"][0] for ln in para_lines)
-            y0 = min(ln["bbox"][1] for ln in para_lines)
-            x1 = max(ln["bbox"][2] for ln in para_lines)
-            y1 = max(ln["bbox"][3] for ln in para_lines)
+            # Calcula bounding box exato do texto do paragrafo (preservando eventual bullet a esquerda)
+            x0 = min(b[0] for b in text_line_bboxes)
+            if skip_leading_bullet and bullet_skip_x0 is not None:
+                x0 = min(x0, bullet_skip_x0)
+            y0 = min(b[1] for b in text_line_bboxes)
+            x1 = max(b[2] for b in text_line_bboxes)
+            y1 = max(b[3] for b in text_line_bboxes)
             para_rect = pymupdf.Rect(x0, y0, x1, y1)
 
             # Espaco disponivel abaixo antes do proximo paragrafo
@@ -1564,36 +1599,46 @@ def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_pa
                     break
 
             dom_size = sorted(sizes)[len(sizes) // 2] if sizes else 10.5
-            if len(para_lines) >= 2:
-                gaps = [para_lines[i + 1]["bbox"][1] - para_lines[i]["bbox"][1] for i in range(len(para_lines) - 1)]
+            if len(text_line_bboxes) >= 2:
+                gaps = [text_line_bboxes[i + 1][1] - text_line_bboxes[i][1] for i in range(len(text_line_bboxes) - 1)]
                 avg_step = sum(gaps) / len(gaps)
                 line_height = max(1.12, min(1.55, avg_step / max(6.0, dom_size)))
             else:
                 line_height = 1.22
 
-            # Detecta alinhamento (centralizado, justificado ou esquerda)
+            # Detecta alinhamento real (evita falso-positivo de centralizado em bullets recuados a esquerda)
             page_cx = page.rect.width / 2.0
-            line_centers = [((ln["bbox"][0] + ln["bbox"][2]) / 2.0) for ln in para_lines]
+            line_centers = [((b[0] + b[2]) / 2.0) for b in text_line_bboxes]
+            same_left_margin = (
+                len(text_line_bboxes) >= 2
+                and all(abs(b[0] - x0) < 4.5 for b in text_line_bboxes)
+            )
+            max_line_w = max((b[2] - b[0]) for b in text_line_bboxes)
+            first_alnum = next((ch for ch in orig_text.strip() if ch.isalnum()), "")
+            looks_like_continuation = bool(orig_text.strip().startswith("(") or (first_alnum and first_alnum.islower()))
             is_centered = (
-                all(abs(c - page_cx) < 14.0 for c in line_centers)
-                and x0 > 68.0
-                and (x1 - x0) < (page.rect.width - 130.0)
+                not skip_leading_bullet
+                and not same_left_margin
+                and not looks_like_continuation
+                and all(abs(c - page_cx) < 10.0 for c in line_centers)
+                and x0 > 90.0
+                and max_line_w < (page.rect.width * 0.58)
             )
             if is_centered:
                 text_align = "center"
-            elif len(para_lines) >= 2 and all(abs(ln["bbox"][2] - x1) < 8.0 for ln in para_lines[:-1]):
+            elif len(text_line_bboxes) >= 2 and all(abs(b[2] - x1) < 8.0 for b in text_line_bboxes[:-1]):
                 text_align = "justify"
             else:
                 text_align = "left"
 
             # Se linha unica curta cresceu um pouco, aproveita largura disponivel ate a margem direita da pagina
             box_x1 = x1
-            if len(para_lines) == 1 and not is_centered and len(new_text) > len(orig_text):
+            if len(text_line_bboxes) == 1 and not is_centered and len(new_text) > len(orig_text):
                 box_x1 = min(page.rect.width - 36.0, max(x1 + 24.0, x1 * 1.05))
             box_y1 = min(next_y0, y1 + max(4.0, dom_size * 0.45))
 
             # Redige SOMENTE os glifos de texto (fill=False preserva 100% marca-texto amarelo, fundos coloridos e bordas!)
-            redact_rect = pymupdf.Rect(x0 - 0.8, y0 - 0.6, x1 + 0.8, y1 + 0.6)
+            redact_rect = pymupdf.Rect(x0 - 0.5, y0 - 0.6, x1 + 0.8, y1 + 0.6)
             page.add_redact_annot(redact_rect, fill=False)
 
             font_family = "Times, serif" if font_is_serif else "Helvetica, Arial, sans-serif"
@@ -1605,6 +1650,8 @@ def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_pa
             )
             pending_htmlboxes.append({
                 "rect": pymupdf.Rect(x0, y0 - 0.5, box_x1, box_y1),
+                "orig_rect": para_rect,
+                "shortened": len(new_text) < len(orig_text) - 1,
                 "html": f"<p>{html_inner}</p>",
                 "css": css,
             })
@@ -1622,12 +1669,47 @@ def _apply_pdf_corrections(pdf_bytes: bytes, erros: list[dict[str, Any]], out_pa
                         ltxt = ""
                 saved_links.append((dict(lnk), ltxt))
 
+            # Mapeia retangulos de marca-texto colorido (para nunca cobrir marca-texto ao aparar sublinhado residual)
+            page_drawings = page.get_drawings()
+            highlight_rects: list[pymupdf.Rect] = []
+            underline_rects: list[pymupdf.Rect] = []
+            for dr in page_drawings:
+                dr_r = dr.get("rect")
+                if not dr_r:
+                    continue
+                fill_c = dr.get("fill")
+                if fill_c and len(fill_c) >= 3 and dr_r.height >= 6.0:
+                    r_c, g_c, b_c = fill_c[0], fill_c[1], fill_c[2]
+                    if not (r_c > 0.95 and g_c > 0.95 and b_c > 0.95):
+                        highlight_rects.append(pymupdf.Rect(dr_r))
+                if dr_r.height <= 2.2 and dr_r.width >= 18.0:
+                    underline_rects.append(pymupdf.Rect(dr_r))
+
             page.apply_redactions(
                 images=pymupdf.PDF_REDACT_IMAGE_NONE,
                 graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
             )
             for item in pending_htmlboxes:
                 page.insert_htmlbox(item["rect"], item["html"], css=item["css"])
+
+                # Apara eventual sobra de sublinhado vetorial a direita quando o texto corrigido ficou mais curto
+                if item.get("shortened") and underline_rects:
+                    oreg = item["orig_rect"]
+                    new_words = page.get_text("words", clip=item["rect"])
+                    if new_words:
+                        for ul_r in underline_rects:
+                            if not ul_r.intersects(pymupdf.Rect(oreg.x0 - 2, oreg.y0 - 1, oreg.x1 + 2, oreg.y1 + 3)):
+                                continue
+                            # Pula se estiver sobre marca-texto colorido
+                            if any(ul_r.intersects(hr) for hr in highlight_rects):
+                                continue
+                            # Encontra a maior coordenada x1 das palavras na linha exatamente acima deste sublinhado
+                            line_w = [w for w in new_words if abs(w[3] - ul_r.y0) <= 6.0 and w[0] >= ul_r.x0 - 4.0]
+                            if line_w:
+                                max_wx1 = max(w[2] for w in line_w)
+                                if ul_r.x1 > max_wx1 + 3.0:
+                                    trim_r = pymupdf.Rect(max_wx1 + 1.0, ul_r.y0 - 1.0, ul_r.x1 + 1.2, ul_r.y1 + 1.0)
+                                    page.draw_rect(trim_r, color=None, fill=(1, 1, 1))
 
             # Restaura todos os links que foram removidos durante a redacao, realinhando a area clicavel
             surviving = page.get_links()
@@ -1737,7 +1819,7 @@ def gerar_pdfs_corrigidos(
                     sort_keys=True,
                 )
                 corr_hash = hashlib.sha256(
-                    f"v3-links|{rec.get('hash', '')}|{subs_sig}".encode("utf-8")
+                    f"v4-bullets-align-underline|{rec.get('hash', '')}|{subs_sig}".encode("utf-8")
                 ).hexdigest()[:16]
 
                 # Preenche numero exato da linha de cada erro se ainda nao estiver salvo
