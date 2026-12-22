@@ -2544,7 +2544,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                         f"""
                         <div class="card-footer">
                           <div class="action-links jelly-group">
-                            <a class="btn-link jelly-chip" href="{esc(inst['url'])}" target="_blank"><span class="jelly-dot" aria-hidden="true"></span><span>📄 Abrir PDF: {esc(inst['titulo_link'])} ({inst.get('num_paginas', '?')} pág.)</span></a>
+                            <a class="btn-link jelly-chip" href="{esc(inst['url'])}" target="_blank" rel="noopener noreferrer" title="Abrir PDF oficial: {esc(inst['titulo_link'])} ({inst.get('num_paginas', '?')} pág.)"><span class="jelly-dot" aria-hidden="true"></span><span>📄 Abrir Instrução do SITE OFICIAL</span></a>
                             <a class="btn-link btn-secondary jelly-chip" href="{esc(curl)}" target="_blank"><span class="jelly-dot" aria-hidden="true"></span><span>🌐 Página da Chamada</span></a>
                           </div>
                           <div class="card-nav-pdf" data-open="false">
@@ -2627,11 +2627,25 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                 "status": c_status,
                 "short_date": short_date_txt,
             })
+            top_pdf_links: list[str] = []
+            cham_insts = [i for i in cham.get("instrucoes", []) if i.get("url")]
+            for i_idx, inst_top in enumerate(cham_insts, start=1):
+                lbl_top = "Abrir Instrução do SITE OFICIAL" if len(cham_insts) == 1 else f"Abrir Instrução do SITE OFICIAL ({i_idx})"
+                top_pdf_links.append(
+                    f'<a class="subcard-pdf-top-btn jelly-chip" href="{esc(inst_top["url"])}" target="_blank" rel="noopener noreferrer" '
+                    f'title="Abrir PDF oficial: {esc(inst_top.get("titulo_link", lbl_top))}">'
+                    f'<span class="subcard-pdf-dot" aria-hidden="true"></span>'
+                    f'<span>📄 {lbl_top}</span></a>'
+                )
+            top_pdf_btns_html = f'<div class="subcard-top-actions">{"".join(top_pdf_links)}</div>' if top_pdf_links else ""
             chamada_blocks_html.append(
                 f"""
                 <div class="{c_block_cls}" data-substatus="{esc(c_status)}" data-cham-idx="{cham_idx}" data-chamada-name="{esc(cname)}"{deadline_attr}{deadline_br_attr}{aviso_attr}>
                   <div class="subcard-header">
-                    <h4>{esc(cname)} <span class="subcard-proc-name">&mdash; {esc(pname)}</span></h4>
+                    <div class="subcard-title-group">
+                      <h4>{esc(cname)} <span class="subcard-proc-name">&mdash; {esc(pname)}</span></h4>
+                      {top_pdf_btns_html}
+                    </div>
                     {c_badge}
                   </div>
                   <div class="subcard-body">
@@ -2661,26 +2675,26 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         else:
             default_cham_idx = "all"
 
-        # Monta os botoes de chamada em cascata dentro do processo seletivo
+        # Monta os botoes de chamada em cascata dentro do processo seletivo (Ver todas fixo como 1o da esquerda)
         cascade_btns: list[str] = []
+        if n_cham >= 2:
+            cascade_btns.append(
+                f'<button type="button" class="cham-cascade-pill pill-all" data-cham-idx="all" style="--i:0;">'
+                f'<span>📋 Ver todas ({n_cham})</span></button>'
+            )
         for m in chamada_meta_list:
             is_act = " is-active" if (str(m["idx"]) == default_cham_idx or (default_cham_idx == "all" and n_cham == 1)) else ""
             cascade_btns.append(
                 f'<button type="button" class="cham-cascade-pill status-{esc(m["status"])}{is_act}" '
-                f'data-cham-idx="{m["idx"]}" style="--i:{m["idx"]};">'
+                f'data-cham-idx="{m["idx"]}" style="--i:{m["idx"] + (1 if n_cham >= 2 else 0)};">'
                 f'<span class="cc-dot" aria-hidden="true"></span>'
                 f'<span class="cc-name">{esc(m["nome"])}</span>'
                 f'<span class="cc-date">{esc(m["short_date"])}</span>'
                 f'</button>'
             )
-        if n_cham >= 2:
-            cascade_btns.append(
-                f'<button type="button" class="cham-cascade-pill pill-all" data-cham-idx="all" style="--i:{n_cham};">'
-                f'<span>📋 Ver todas ({n_cham})</span></button>'
-            )
         cascade_drawer_html = f"""
-              <div class="card-nav-pdf card-nav-proc" data-open="false">
-                <button type="button" class="card-nav-bar proc-cascade-btn" aria-expanded="false" title="Clique para ver as chamadas publicadas">
+              <div class="card-nav-pdf card-nav-proc is-open" data-open="true">
+                <button type="button" class="card-nav-bar proc-cascade-btn" aria-expanded="true" title="Clique para recolher ou exibir as chamadas publicadas">
                   <span class="card-nav-hamburger" aria-hidden="true">
                     <span class="cn-line cn-line-1"></span>
                     <span class="cn-line cn-line-2"></span>
@@ -3213,58 +3227,113 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     }}
     .header-sub a {{ color: #bfdbfe; text-decoration: none; }}
     .header-sub a:hover {{ text-decoration: underline; }}
-    /* Painel numerico compacto com tipografia geometrica moderna (estilo Awwwards) e cores por status */
+    /* Painel numerico superior em cards pilula sobrepostos na horizontal (transicao suave) */
     .stats-bar {{
       max-width: 1180px;
       margin: 14px auto 0;
       padding: 0 20px;
     }}
     .stats-panel {{
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 9px 6px;
-      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      display: flex;
+      align-items: stretch;
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 0;
+      box-shadow: none;
       font-family: "Plus Jakarta Sans", "Montserrat", "Segoe UI", sans-serif;
     }}
-    @media (max-width: 960px) {{
-      .stats-panel {{ grid-template-columns: repeat(3, 1fr); row-gap: 10px; }}
-    }}
-    @media (max-width: 560px) {{
-      .stats-panel {{ grid-template-columns: repeat(2, 1fr); row-gap: 10px; }}
-    }}
-    body.dark-mode .stats-panel {{
-      background: #12141b;
-      border: 2px solid #2e3444;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+    @keyframes statPillSlideIn {{
+      0% {{
+        opacity: 0;
+        transform: translateX(-34px) scale(0.96);
+      }}
+      100% {{
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }}
     }}
     .stat-card {{
       position: relative;
-      padding: 2px 12px;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 64px;
+      border-radius: 999px;
+      padding: 10px 28px 10px 38px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      border-right: 1.5px solid #e2e8f0;
+      justify-content: center;
+      gap: 12px;
+      border: 2px solid var(--pill-border, rgba(255, 255, 255, 0.28));
+      background-image:
+        repeating-linear-gradient(135deg, var(--pill-tex-a, rgba(255, 255, 255, 0.08)) 0px, var(--pill-tex-a, rgba(255, 255, 255, 0.08)) 2px, transparent 2px, transparent 6px),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.0) 48%, rgba(0, 0, 0, 0.08) 100%),
+        var(--pill-bg, #243b6b);
+      color: var(--pill-fg, #ffffff);
+      box-shadow:
+        0 5px 0 var(--pill-bevel, #13223d),
+        -10px 4px 20px rgba(15, 23, 42, 0.18),
+        0 10px 20px rgba(15, 23, 42, 0.13),
+        inset 0 2px 1px rgba(255, 255, 255, 0.44),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      animation: statPillSlideIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--pill-delay, 0ms) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.28s ease;
     }}
-    .stat-card:last-child {{ border-right: none; }}
-    body.dark-mode .stat-card {{ border-right-color: #2a2f3d; color: #f1f5f9; box-shadow: none; }}
-    .stat-card::before {{
-      content: "";
-      width: 4px;
-      height: 30px;
-      border-radius: 999px;
-      background: var(--stat-accent, #1d4ed8);
-      flex-shrink: 0;
+    .stat-card:first-child {{
+      padding-left: 24px;
+      padding-right: 34px;
+      box-shadow:
+        0 5px 0 var(--pill-bevel, #13223d),
+        0 10px 20px rgba(15, 23, 42, 0.14),
+        inset 0 2px 1px rgba(255, 255, 255, 0.40),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.16);
+    }}
+    .stat-card:not(:first-child) {{
+      margin-left: -26px;
+    }}
+    .stat-card:last-child {{
+      padding-right: 24px;
+    }}
+    .stat-card:hover {{
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+      box-shadow:
+        0 7px 0 var(--pill-bevel, #13223d),
+        -12px 6px 24px rgba(15, 23, 42, 0.24),
+        0 14px 26px rgba(15, 23, 42, 0.18),
+        inset 0 2px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.18);
+    }}
+    body.dark-mode .stats-panel {{
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }}
+    body.dark-mode .stat-card {{
+      box-shadow:
+        0 5px 0 var(--pill-bevel, #0d172a),
+        -12px 4px 24px rgba(0, 0, 0, 0.48),
+        0 12px 24px rgba(0, 0, 0, 0.38),
+        inset 0 2px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.22);
+    }}
+    body.dark-mode .stat-card:first-child {{
+      box-shadow:
+        0 5px 0 var(--pill-bevel, #0d172a),
+        0 12px 24px rgba(0, 0, 0, 0.38),
+        inset 0 2px 1px rgba(255, 255, 255, 0.30),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.22);
     }}
     .stat-num {{
-      font-size: 1.55rem;
+      font-size: 1.65rem;
       font-weight: 800;
       line-height: 1;
       letter-spacing: -0.04em;
-      color: var(--stat-accent, #1d4ed8);
+      color: var(--pill-num, #ffffff);
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
     }}
     .stat-text-col {{
       display: flex;
@@ -3272,36 +3341,87 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       min-width: 0;
     }}
     .stat-label {{
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--stat-accent, #1d4ed8);
+      letter-spacing: 0.045em;
+      color: var(--pill-fg, #ffffff);
       line-height: 1.15;
     }}
     .stat-desc {{
-      font-size: 0.68rem;
-      font-weight: 500;
-      color: #64748b;
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--pill-sub, rgba(255, 255, 255, 0.84));
       line-height: 1.15;
-      margin-top: 1px;
+      margin-top: 2px;
     }}
-    body.dark-mode .stat-desc {{ color: #94a3b8; }}
 
-    /* Paleta harmonica dos 6 indicadores (Claro e Escuro) */
-    .stat-c1 {{ --stat-accent: #1d4ed8; }}
-    .stat-c2 {{ --stat-accent: #0284c7; }}
-    .stat-c3 {{ --stat-accent: #15803d; }}
-    .stat-c4 {{ --stat-accent: #b91c1c; }}
-    .stat-c5 {{ --stat-accent: #b45309; }}
-    .stat-c6 {{ --stat-accent: #be185d; }}
+    /* Paleta por status dos 4 cards pilula com relevo 3D e textura acetinada */
+    .stat-c2 {{
+      z-index: 1;
+      --pill-delay: 40ms;
+      --pill-bg: linear-gradient(135deg, #2c4a7c 0%, #1d3258 100%);
+      --pill-border: #223b66;
+      --pill-bevel: #11203a;
+      --pill-tex-a: rgba(255, 255, 255, 0.075);
+      --pill-num: #ffffff;
+      --pill-fg: #f8fafc;
+      --pill-sub: rgba(226, 232, 240, 0.86);
+    }}
+    .stat-c3 {{
+      z-index: 2;
+      --pill-delay: 160ms;
+      --pill-bg: linear-gradient(135deg, #bbf7d0 0%, #86efac 100%);
+      --pill-border: #4ade80;
+      --pill-bevel: #16a34a;
+      --pill-tex-a: rgba(255, 255, 255, 0.28);
+      --pill-num: #065f46;
+      --pill-fg: #064e3b;
+      --pill-sub: #166534;
+    }}
+    .stat-c4 {{
+      z-index: 3;
+      --pill-delay: 280ms;
+      --pill-bg: linear-gradient(135deg, #dc2638 0%, #b51a2b 100%);
+      --pill-border: #9f1224;
+      --pill-bevel: #780d1b;
+      --pill-tex-a: rgba(255, 255, 255, 0.085);
+      --pill-num: #ffffff;
+      --pill-fg: #ffffff;
+      --pill-sub: rgba(255, 228, 230, 0.88);
+    }}
+    .stat-c5 {{
+      z-index: 4;
+      --pill-delay: 400ms;
+      --pill-bg: linear-gradient(135deg, #fde68a 0%, #fdba74 100%);
+      --pill-border: #f59e0b;
+      --pill-bevel: #c2650c;
+      --pill-tex-a: rgba(255, 255, 255, 0.26);
+      --pill-num: #7c2d12;
+      --pill-fg: #78350f;
+      --pill-sub: #9a3412;
+    }}
 
-    body.dark-mode .stat-c1 {{ --stat-accent: #60a5fa; }}
-    body.dark-mode .stat-c2 {{ --stat-accent: #38bdf8; }}
-    body.dark-mode .stat-c3 {{ --stat-accent: #4ade80; }}
-    body.dark-mode .stat-c4 {{ --stat-accent: #f87171; }}
-    body.dark-mode .stat-c5 {{ --stat-accent: #fbbf24; }}
-    body.dark-mode .stat-c6 {{ --stat-accent: #f472b6; }}
+    @media (max-width: 820px) {{
+      .stats-panel {{
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }}
+      .stat-card,
+      .stat-card:first-child,
+      .stat-card:last-child,
+      .stat-card:not(:first-child) {{
+        margin-left: 0;
+        padding: 10px 18px;
+      }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .stat-card {{
+        opacity: 1;
+        animation: none;
+      }}
+    }}
     .selected-proc-banner {{
       max-width: 1180px;
       margin: 16px auto 0;
@@ -3363,53 +3483,14 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       --sp-accent: #525866;
       --sp-accent-dark: #3f4450;
     }}
-    .sp-left-medal {{
-      flex: 0 0 112px;
-      background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 6px 8px 10px;
-    }}
-    .sp-medal-circle {{
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, var(--sp-dot), var(--sp-accent));
-      border: 3px solid var(--sp-accent-dark);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 2px 5px rgba(255, 255, 255, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6px;
-      color: #ffffff;
-      transition: background 0.25s ease, border-color 0.25s ease;
-    }}
-    .sp-medal-date {{
-      font-size: 1.18rem;
-      font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-    }}
-    .sp-medal-status {{
-      font-size: 0.64rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-top: 3px;
-      opacity: 0.96;
-    }}
-    .sp-center-info {{
-      flex: 1;
+    .sp-left-info {{
+      flex: 1.15;
       min-width: 0;
-      padding: 14px 22px;
+      padding: 14px 20px 14px 36px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }}
     .sp-label {{
       font-size: 0.7rem;
@@ -3422,10 +3503,14 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       color: #cbd5e1;
     }}
     .sp-value {{
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: #09090b;
       line-height: 1.25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
     }}
     body.dark-mode .sp-value {{
       color: #ffffff;
@@ -3433,7 +3518,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     .sp-meta-strip {{
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 8px;
       font-size: 0.82rem;
       color: #334155;
     }}
@@ -3445,6 +3530,111 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     }}
     body.dark-mode .sp-meta-strip strong {{
       color: #ffffff;
+    }}
+    /* Bloco central: Chamada Vigente movida para o meio da capsula com status em fonte maior + transicao estilo Panko */
+    .sp-mid-status {{
+      flex: 0.95;
+      min-width: 0;
+      padding: 12px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      border-left: 1.5px solid rgba(148, 163, 184, 0.28);
+    }}
+    body.dark-mode .sp-mid-status {{
+      border-left-color: rgba(255, 255, 255, 0.12);
+    }}
+    .sp-mid-label {{
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #475569;
+    }}
+    body.dark-mode .sp-mid-label {{
+      color: #cbd5e1;
+    }}
+    /* Efeito de chip e transicao de palavras estilo Panko (panko.dk) */
+    @keyframes pankoChipPop {{
+      0% {{
+        opacity: 0;
+        transform: translateY(8px) scale(0.94);
+      }}
+      100% {{
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }}
+    }}
+    @keyframes pankoWordSlide {{
+      0% {{
+        opacity: 0;
+        transform: translateY(115%);
+        filter: blur(3px);
+      }}
+      100% {{
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }}
+    }}
+    .panko-chip {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28em;
+      padding: 5px 14px;
+      border-radius: 10px;
+      background: #eef1f5;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      color: #09090b;
+      overflow: hidden;
+      animation: pankoChipPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }}
+    body.dark-mode .panko-chip {{
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }}
+    .panko-chip-proc {{
+      padding: 4px 12px;
+      justify-content: flex-start;
+    }}
+    .panko-chip-status {{
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      padding: 7px 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+    }}
+    body.dark-mode .panko-chip-status {{
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }}
+    .panko-word-mask {{
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 1px;
+    }}
+    .panko-word-inner {{
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(115%);
+      animation: pankoWordSlide 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: var(--pk-delay, 0ms);
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .panko-chip, .panko-word-inner {{
+        opacity: 1;
+        transform: none;
+        filter: none;
+        animation: none;
+      }}
     }}
     .sp-right-date {{
       flex: 0 0 240px;
@@ -3536,10 +3726,12 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     body.dark-mode .selected-proc-inner.sp-state-encerrado .sp-date-year {{
       color: #f87171;
     }}
-    @media (max-width: 780px) {{
+    @media (max-width: 860px) {{
       .sp-outer-shell, .selected-proc-inner {{ border-radius: 22px; }}
       .selected-proc-inner {{ flex-direction: column; }}
-      .sp-left-medal {{ flex: none; border-radius: 0; padding: 10px; }}
+      .sp-left-info {{ padding: 14px 18px; align-items: center; text-align: center; }}
+      .sp-value {{ justify-content: center; }}
+      .sp-mid-status {{ border-left: none; border-top: 1.5px solid rgba(148, 163, 184, 0.28); padding: 12px 18px; }}
       .sp-right-date {{ flex: none; clip-path: none; padding: 14px; border-left: none; border-top: 3px solid var(--sp-accent); }}
       .sp-right-date::before {{ display: none; }}
     }}
@@ -4177,29 +4369,65 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       word-break: break-all;
     }}
     .phone-email-link:hover {{ text-decoration: underline; }}
+    .phone-links-group {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }}
     .phone-ext-link {{
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      margin: 2px 5px 2px 0;
-      padding: 4px 10px;
+      gap: 6px;
+      padding: 5px 12px 5px 9px;
       border-radius: 999px;
-      background: #0f294a;
-      color: #ffffff;
+      background: linear-gradient(180deg, #1b3a6b 0%, #0f294a 100%);
+      border: 1.5px solid #0c223f;
+      color: #ffffff !important;
       font-size: 0.74rem;
-      font-weight: 700;
+      font-weight: 800;
       text-decoration: none;
       white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transform-origin: center center;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.2s ease;
     }}
-    .phone-ext-link:hover {{ background: #4338ca; }}
+    .phone-ext-link .jelly-dot {{
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 0 2.5px rgba(96, 165, 250, 0.28);
+      flex-shrink: 0;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .phone-ext-link:hover {{
+      background: linear-gradient(180deg, #244d8f 0%, #163a68 100%);
+      transform: translateY(-1px) scale(1.045, 1.03);
+      box-shadow: 0 5px 12px rgba(15, 41, 74, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }}
+    .phone-ext-link:hover .jelly-dot {{
+      transform: scale(1.2);
+    }}
+    .phone-ext-link:active {{
+      transform: scale(0.96);
+    }}
     .phone-ext-link.src-link {{
-      background: #f1f5f9;
-      color: #0f294a;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+      color: #0f294a !important;
       border: 1.5px solid #94a3b8;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+    }}
+    .phone-ext-link.src-link .jelly-dot {{
+      background: #3b82f6;
+      box-shadow: 0 0 0 2.5px rgba(59, 130, 246, 0.2);
     }}
     .phone-ext-link.src-link:hover {{
-      background: #e2e8f0;
-      border-color: #475569;
+      background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%);
+      border-color: #4f46e5;
+      color: #0f294a !important;
+      box-shadow: 0 5px 12px rgba(79, 70, 229, 0.16), inset 0 1px 0 #ffffff;
     }}
     /* Botao fixo CALENDARIO com formato diferenciado (chanfrado/folha) em destaque */
     .cal-full-btn {{
@@ -5485,6 +5713,10 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       color: #ffffff;
       box-shadow: 0 7px 16px rgba(15, 41, 74, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }}
+    .cham-cascade-pill.pill-all {{
+      order: -1;
+      flex-shrink: 0;
+    }}
     .cham-cascade-pill .cc-dot {{
       width: 9px;
       height: 9px;
@@ -6010,29 +6242,41 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       height: 100%;
       display: block;
     }}
-    /* Alinha o cabecalho e a barra de busca ao centro (1180px) no Modo Especial para liberar 100% das laterais */
-    body.special-mode header {{
+    /* Alinha o cabecalho e a barra de busca ao centro (1180px) em TODOS os modos (Claro, Escuro e Especial) */
+    header {{
       max-width: 1180px;
       margin: 0 auto;
       border-radius: 0 0 16px 16px;
       border-left: 1px solid rgba(255, 255, 255, 0.08);
       border-right: 1px solid rgba(255, 255, 255, 0.08);
-      background-color: rgba(20, 21, 23, 0.92) !important;
-      backdrop-filter: blur(6px);
     }}
-    body.special-mode .sticky-search-bar {{
+    .sticky-search-bar {{
       max-width: 1180px;
       margin-left: auto;
       margin-right: auto;
       border-radius: 14px;
+      border: 1px solid var(--border);
+    }}
+    body.dark-mode .sticky-search-bar {{
+      background: rgba(22, 23, 26, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }}
+    body.special-mode header {{
+      background-color: rgba(20, 21, 23, 0.92) !important;
+      backdrop-filter: blur(6px);
+    }}
+    body.special-mode .sticky-search-bar {{
       background: rgba(22, 23, 26, 0.86);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }}
-    body.special-mode .cat-pills-row,
-    body.special-mode .stats-panel {{
+    body.special-mode .cat-pills-row {{
       background: rgba(24, 26, 32, 0.82);
       backdrop-filter: blur(4px);
+    }}
+    body.special-mode .stats-panel {{
+      background: transparent;
+      backdrop-filter: none;
     }}
     header,
     .stats-bar,
@@ -6217,6 +6461,52 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     .subcard-active .subcard-header {{
       background: #f0fdf4;
       border-bottom-color: #bbf7d0;
+    }}
+    .subcard-title-group {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+    }}
+    .subcard-top-actions {{
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }}
+    .subcard-pdf-top-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px 4px 9px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #1b3a6b 0%, #0f294a 100%);
+      border: 1.5px solid #0c223f;
+      color: #ffffff !important;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 41, 74, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+    }}
+    .subcard-pdf-top-btn:hover {{
+      background: linear-gradient(180deg, #244d8f 0%, #163a68 100%);
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 4px 10px rgba(15, 41, 74, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }}
+    .subcard-pdf-top-btn:active {{
+      transform: scale(0.97);
+    }}
+    .subcard-pdf-dot {{
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.28);
+      flex-shrink: 0;
     }}
     .subcard-header h4 {{
       margin: 0;
@@ -6646,18 +6936,10 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
 
   <section class="stats-bar">
     <div class="stats-panel">
-      <div class="stat-card stat-c1">
-        <div class="stat-num" id="statProcs">{total_proc:02d}</div>
-        <div class="stat-text-col">
-          <div class="stat-label" id="statProcsLabel">Processos</div>
-          <div class="stat-desc">Exibidos</div>
-        </div>
-      </div>
       <div class="stat-card stat-c2">
         <div class="stat-num" id="statChamadas">{total_disp + total_encerrado + total_prev:02d}</div>
         <div class="stat-text-col">
-          <div class="stat-label">Chamadas</div>
-          <div class="stat-desc">Mapeadas</div>
+          <div class="stat-label">Total de chamadas</div>
         </div>
       </div>
       <div class="stat-card stat-c3">
@@ -6681,33 +6963,22 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           <div class="stat-desc">Com data</div>
         </div>
       </div>
-      <div class="stat-card stat-c6">
-        <div class="stat-num" id="statNaoPub">{total_nao_pub:02d}</div>
-        <div class="stat-text-col">
-          <div class="stat-label">Não Pub.</div>
-          <div class="stat-desc">Sem link</div>
-        </div>
-      </div>
     </div>
   </section>
 
   <section class="selected-proc-banner" id="selectedProcBanner">
     <div class="sp-outer-shell sp-state-vigente" id="spOuterShell">
       <div class="selected-proc-inner sp-state-vigente" id="spInner">
-        <div class="sp-left-medal">
-          <div class="sp-medal-circle" id="spIcon">
-            <span class="sp-medal-date" id="spMedalDate">--/--</span>
-            <span class="sp-medal-status" id="spMedalStatus">Status</span>
-          </div>
-        </div>
-        <div class="sp-center-info">
+        <div class="sp-left-info">
           <div class="sp-label">Processo Seletivo Selecionado</div>
           <div class="sp-value" id="spNome">—</div>
           <div class="sp-meta-strip">
             <span>Chamadas: <strong id="spQtd">0</strong> <span id="spBreakdown"></span></span>
-            <span>&bull;</span>
-            <span>Chamada Vigente: <strong id="spVigente">—</strong></span>
           </div>
+        </div>
+        <div class="sp-mid-status">
+          <div class="sp-mid-label">Chamada Vigente:</div>
+          <div id="spVigente">—</div>
         </div>
         <div class="sp-right-date">
           <div class="sp-date-caption" id="spDateCaption">DATA FINAL</div>
@@ -7062,10 +7333,10 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
             const mainUrl = (item.link && item.link.url) ? item.link.url.trim() : '';
             const srcUrl = (item.fonte && item.fonte.url) ? item.fonte.url.trim() : '';
             const srcLbl = (item.fonte && item.fonte.label) ? item.fonte.label.trim() : 'Fonte';
-            if (mainUrl) out.push('<a class="phone-ext-link" href="' + escQ(mainUrl) + '" target="_blank">🌐 Página</a>');
+            if (mainUrl) out.push('<a class="phone-ext-link jelly-chip" href="' + escQ(mainUrl) + '" target="_blank" rel="noopener noreferrer"><span class="jelly-dot" aria-hidden="true"></span><span>🌐 Página</span></a>');
             const isRedundant = !srcUrl || normU(srcUrl) === normU(mainUrl) || normSearch(srcLbl) === 'mesma pagina';
-            if (!isRedundant) out.push('<a class="phone-ext-link src-link" href="' + escQ(srcUrl) + '" target="_blank">🔗 ' + escQ(srcLbl) + '</a>');
-            return out.length ? out.join('') : '<span class="muted">—</span>';
+            if (!isRedundant) out.push('<a class="phone-ext-link src-link jelly-chip" href="' + escQ(srcUrl) + '" target="_blank" rel="noopener noreferrer"><span class="jelly-dot" aria-hidden="true"></span><span>🔗 ' + escQ(srcLbl) + '</span></a>');
+            return out.length ? ('<div class="phone-links-group jelly-group">' + out.join('') + '</div>') : '<span class="muted">—</span>';
           }};
 
           const matches = [];
@@ -7163,7 +7434,19 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       if (visibleCards.length === 1) {{
         const card = visibleCards[0];
         const procName = card.dataset.procName || card.querySelector('.chamada-header h3')?.textContent || '—';
-        spNome.textContent = procName;
+
+        function setPankoReveal(el, txt, extraCls, baseDelayMs) {{
+          if (!el) return;
+          const words = String(txt || '—').trim().split(/\\s+/);
+          const spans = words.map((w, idx) => {{
+            const escW = w.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const d = (baseDelayMs || 0) + idx * 55;
+            return '<span class="panko-word-mask"><span class="panko-word-inner" style="--pk-delay:' + d + 'ms;">' + escW + '</span></span>';
+          }}).join('');
+          el.innerHTML = '<span class="panko-chip ' + (extraCls || '') + '">' + spans + '</span>';
+        }}
+
+        setPankoReveal(spNome, procName, 'panko-chip-proc', 0);
 
         function setSpReveal(el, txt, delayMs) {{
           if (!el) return;
@@ -7176,13 +7459,6 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           setSpReveal(spDataFinal, bigText, 70);
           spDataFinal.style.fontSize = bigText.length > 7 ? '1.3rem' : '2rem';
           setSpReveal(spDateSub, subText, 140);
-          if (spMedalDate) {{
-            spMedalDate.textContent = bigText;
-            spMedalDate.style.fontSize = bigText.length > 5 ? '0.92rem' : '1.18rem';
-          }}
-          if (spMedalStatus) {{
-            spMedalStatus.textContent = medalStatusText || caption;
-          }}
         }}
 
         function splitDateBr(str) {{
@@ -7200,7 +7476,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           setBannerState('sp-state-naopub');
           spQtd.textContent = '0';
           spBreakdown.textContent = '(não publicado)';
-          spVigente.textContent = 'Nenhuma';
+          setPankoReveal(spVigente, 'Nenhuma', 'panko-chip-status', 60);
           setDateDisplay('STATUS', 'S/ DATA', 'Sem previsão', 'Não pub.');
         }} else {{
           const allSubs = Array.from(card.querySelectorAll('.chamada-subcard'));
@@ -7218,7 +7494,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           if (vigSubs.length > 0) {{
             setBannerState('sp-state-vigente');
             const atual = vigSubs[vigSubs.length - 1];
-            spVigente.textContent = atual.dataset.chamadaName || 'Vigente';
+            setPankoReveal(spVigente, atual.dataset.chamadaName || 'Vigente', 'panko-chip-status', 60);
             const parsed = splitDateBr(atual.dataset.deadlineBr);
             if (parsed) {{
               setDateDisplay('DATA FINAL', parsed.dm, parsed.y + ' • Vigente', 'Vigente');
@@ -7228,7 +7504,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           }} else if (prevSubs.length > 0) {{
             setBannerState('sp-state-previsao');
             const pSub = prevSubs[0];
-            spVigente.textContent = 'Aguardando (' + (pSub.dataset.chamadaName || 'Chamada') + ')';
+            setPankoReveal(spVigente, 'Aguardando (' + (pSub.dataset.chamadaName || 'Chamada') + ')', 'panko-chip-status', 60);
             const parsed = splitDateBr(pSub.dataset.aviso);
             if (parsed) {{
               setDateDisplay('PREVISÃO', parsed.dm, parsed.y + ' • A partir de', 'Previsto');
@@ -7237,7 +7513,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
             }}
           }} else {{
             setBannerState('sp-state-encerrado');
-            spVigente.textContent = 'Nenhuma vigente';
+            setPankoReveal(spVigente, 'Nenhuma vigente', 'panko-chip-status', 60);
             const lastEnc = encSubs[encSubs.length - 1];
             const parsed = splitDateBr(lastEnc?.dataset.deadlineBr);
             if (parsed) {{
@@ -8122,13 +8398,13 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         const srcUrl = (item.fonte && item.fonte.url) ? item.fonte.url.trim() : '';
         const srcLbl = (item.fonte && item.fonte.label) ? item.fonte.label.trim() : 'Fonte';
         if (mainUrl) {{
-          out.push('<a class="phone-ext-link" href="' + escP(mainUrl) + '" target="_blank">🌐 Página</a>');
+          out.push('<a class="phone-ext-link jelly-chip" href="' + escP(mainUrl) + '" target="_blank" rel="noopener noreferrer"><span class="jelly-dot" aria-hidden="true"></span><span>🌐 Página</span></a>');
         }}
         const isRedundant = !srcUrl || normUrl(srcUrl) === normUrl(mainUrl) || normP(srcLbl) === 'mesma pagina';
         if (!isRedundant) {{
-          out.push('<a class="phone-ext-link src-link" href="' + escP(srcUrl) + '" target="_blank">🔗 ' + escP(srcLbl) + '</a>');
+          out.push('<a class="phone-ext-link src-link jelly-chip" href="' + escP(srcUrl) + '" target="_blank" rel="noopener noreferrer"><span class="jelly-dot" aria-hidden="true"></span><span>🔗 ' + escP(srcLbl) + '</span></a>');
         }}
-        return out.length ? out.join('') : '<span class="muted">—</span>';
+        return out.length ? ('<div class="phone-links-group jelly-group">' + out.join('') + '</div>') : '<span class="muted">—</span>';
       }}
 
       function filterPhoneRows() {{
@@ -8182,7 +8458,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
             + '</button>'
           );
           const originHtml = (sec.origem && sec.origem.url)
-            ? '<a class="phone-sector-origin" href="' + escP(sec.origem.url) + '" target="_blank">🔗 Origem: ' + escP(sec.origem.label || 'Página') + '</a>'
+            ? '<a class="phone-ext-link src-link jelly-chip" href="' + escP(sec.origem.url) + '" target="_blank" rel="noopener noreferrer"><span class="jelly-dot" aria-hidden="true"></span><span>🔗 Origem: ' + escP(sec.origem.label || 'Página') + '</span></a>'
             : '';
 
           const thead = sec.tem_sala
@@ -8204,7 +8480,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           cardsHtml.push(
             '<article class="phone-sector-card" data-phone-sector="' + escP(sec.id) + '">'
             + '<div class="phone-sector-head"><h3>' + num + ' — ' + escP(sec.titulo) + '</h3>'
-            + '<div class="phone-sector-meta"><span class="phone-sector-count">' + sec.itens.length + ' contato(s)</span>' + originHtml + '</div></div>'
+            + '<div class="phone-sector-meta">' + originHtml + '</div></div>'
             + '<div class="phone-table-wrap"><table class="phone-table"><thead>' + thead + '</thead><tbody>' + rowsHtml + '</tbody></table></div>'
             + '</article>'
           );
@@ -8607,19 +8883,28 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         }});
       }});
 
-      // Ao clicar em LIMPAR, fecha drawers de chamadas abertos e restaura chamada padrao (vigente)
+      // Ao clicar em LIMPAR, mantem menus de chamadas e secoes de botoes maximizados por padrao e restaura chamada vigente
       const limparBtn = document.querySelector('.cat-tab-limpar');
       if (limparBtn) {{
         limparBtn.addEventListener('click', () => {{
+          const pillsBox = document.getElementById('filterPills');
+          const collapseBtn = document.getElementById('collapsePillsBtn');
+          if (pillsBox && collapseBtn) {{
+            pillsBox.classList.remove('collapsed');
+            collapseBtn.classList.remove('is-collapsed');
+            collapseBtn.setAttribute('aria-expanded', 'true');
+            const lbl = collapseBtn.querySelector('.cn-toggle-label');
+            if (lbl) lbl.textContent = 'Recolher botões';
+          }}
           document.querySelectorAll('.chamada-card').forEach(card => {{
             const defIdx = card.dataset.defaultCham || 'all';
             card.dataset.activeCham = defIdx;
             const navBox = card.querySelector('.card-nav-proc');
             const btn = card.querySelector('.proc-cascade-btn');
             if (navBox && btn) {{
-              navBox.classList.remove('is-open');
-              navBox.dataset.open = 'false';
-              btn.setAttribute('aria-expanded', 'false');
+              navBox.classList.add('is-open');
+              navBox.dataset.open = 'true';
+              btn.setAttribute('aria-expanded', 'true');
             }}
             card.querySelectorAll('.cham-cascade-pill').forEach(cp => {{
               cp.classList.toggle('is-active', (cp.dataset.chamIdx || 'all') === defIdx);
