@@ -2374,9 +2374,10 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
 
         # Monta os blocos de cada chamada (somente o que muda entre chamadas: datas/cronograma/previsoes)
         chamada_blocks_html: list[str] = []
+        chamada_meta_list: list[dict[str, Any]] = []
         proc_statuses: set[str] = set()
 
-        for cham in chamadas:
+        for cham_idx, cham in enumerate(chamadas):
             cname = cham["nome"]
             curl = cham["url"]
             instrucoes = cham.get("instrucoes", [])
@@ -2439,14 +2440,50 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                     if agenda:
                         ref_year_ag = reg_end_dt.year if reg_end_dt else None
                         has_mes = any(it.get("mes") for it in agenda)
+
+                        def _row_start_end_dates(
+                            d_str: str, d_year: int | None, d_month: int | None
+                        ) -> tuple[date | None, date | None]:
+                            end_d = parse_last_date_in_str(d_str, default_year=d_year, default_month=d_month)
+                            # Tenta extrair a primeira data do intervalo (ex: "14/01/2027 a 19/01/2027" ou "02 a 04")
+                            start_d = end_d
+                            parts_d = re.split(r"\s+(?:a|à|e|at[ée]|-|–)\s+", d_str.strip(), maxsplit=1, flags=re.IGNORECASE)
+                            if len(parts_d) == 2:
+                                cand_s = parse_last_date_in_str(
+                                    parts_d[0],
+                                    default_year=(end_d.year if end_d else d_year),
+                                    default_month=(end_d.month if end_d else d_month),
+                                )
+                                if cand_s:
+                                    start_d = cand_s
+                            # Corrige erro de digitacao de ano da UFMG apenas no calculo de cor
+                            # (ex: "25/01/2026" no meio de uma agenda de 2027) mantendo o texto original literal
+                            if d_year and end_d and end_d.year < d_year and end_d.month <= 6:
+                                try:
+                                    end_d = end_d.replace(year=d_year)
+                                    if start_d and start_d.year < d_year:
+                                        start_d = start_d.replace(year=d_year)
+                                except ValueError:
+                                    pass
+                            return start_d, end_d
+
                         if has_mes:
                             thead = "<tr><th>Mês</th><th>Datas</th><th>Atividade</th></tr>"
                             row_items = []
                             for it in agenda:
                                 m_num = MONTHS_PT.get(normalize_text(it.get("mes", "")))
-                                row_dt = parse_last_date_in_str(it["datas"], default_year=ref_year_ag, default_month=m_num)
-                                r_cls = ' class="row-expired"' if (row_dt and row_dt < today) else ""
-                                r_attr = f' data-deadline="{row_dt.isoformat()}"' if row_dt else ""
+                                row_start, row_dt = _row_start_end_dates(it["datas"], ref_year_ag, m_num)
+                                if row_dt and row_dt < today:
+                                    r_cls = ' class="row-expired"'
+                                elif row_start and row_dt and row_start <= today <= row_dt:
+                                    r_cls = ' class="row-today"'
+                                else:
+                                    r_cls = ""
+                                r_attr = ""
+                                if row_start:
+                                    r_attr += f' data-start="{row_start.isoformat()}"'
+                                if row_dt:
+                                    r_attr += f' data-deadline="{row_dt.isoformat()}"'
                                 row_items.append(
                                     f"<tr{r_cls}{r_attr}><td class='col-mes'>{esc(it['mes'])}</td>"
                                     f"<td class='col-data'>{esc(it['datas'])}</td>"
@@ -2457,9 +2494,18 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                             thead = "<tr><th>Data</th><th>Atividade</th></tr>"
                             row_items = []
                             for it in agenda:
-                                row_dt = parse_last_date_in_str(it["datas"])
-                                r_cls = ' class="row-expired"' if (row_dt and row_dt < today) else ""
-                                r_attr = f' data-deadline="{row_dt.isoformat()}"' if row_dt else ""
+                                row_start, row_dt = _row_start_end_dates(it["datas"], ref_year_ag, None)
+                                if row_dt and row_dt < today:
+                                    r_cls = ' class="row-expired"'
+                                elif row_start and row_dt and row_start <= today <= row_dt:
+                                    r_cls = ' class="row-today"'
+                                else:
+                                    r_cls = ""
+                                r_attr = ""
+                                if row_start:
+                                    r_attr += f' data-start="{row_start.isoformat()}"'
+                                if row_dt:
+                                    r_attr += f' data-deadline="{row_dt.isoformat()}"'
                                 row_items.append(
                                     f"<tr{r_cls}{r_attr}><td class='col-data-wide'>{esc(it['datas'])}</td>"
                                     f"<td>{esc(it['atividade'])}</td></tr>"
@@ -2570,9 +2616,20 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
                     """
                 )
 
+            short_date_txt = (
+                f"até {cham_deadline.strftime('%d/%m/%Y')}"
+                if cham_deadline
+                else ("Aguardando" if c_status == "previsao" else "Disponível")
+            )
+            chamada_meta_list.append({
+                "idx": cham_idx,
+                "nome": cname,
+                "status": c_status,
+                "short_date": short_date_txt,
+            })
             chamada_blocks_html.append(
                 f"""
-                <div class="{c_block_cls}" data-substatus="{esc(c_status)}" data-chamada-name="{esc(cname)}"{deadline_attr}{deadline_br_attr}{aviso_attr}>
+                <div class="{c_block_cls}" data-substatus="{esc(c_status)}" data-cham-idx="{cham_idx}" data-chamada-name="{esc(cname)}"{deadline_attr}{deadline_br_attr}{aviso_attr}>
                   <div class="subcard-header">
                     <h4>{esc(cname)} <span class="subcard-proc-name">&mdash; {esc(pname)}</span></h4>
                     {c_badge}
@@ -2597,24 +2654,74 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
             proc_badge = f'<span class="badge badge-wait">{cham_count_label} &bull; Aguardando publicação</span>'
             proc_card_cls = ""
 
+        # Define qual chamada abre por padrao: a vigente mais recente (ou a mais recente disponivel)
+        vigente_idxs = [m["idx"] for m in chamada_meta_list if m["status"] == "disponivel"]
+        if n_cham >= 2:
+            default_cham_idx = str(vigente_idxs[-1]) if vigente_idxs else str(chamada_meta_list[-1]["idx"])
+        else:
+            default_cham_idx = "all"
+
+        # Monta os botoes de chamada em cascata dentro do processo seletivo
+        cascade_btns: list[str] = []
+        for m in chamada_meta_list:
+            is_act = " is-active" if (str(m["idx"]) == default_cham_idx or (default_cham_idx == "all" and n_cham == 1)) else ""
+            cascade_btns.append(
+                f'<button type="button" class="cham-cascade-pill status-{esc(m["status"])}{is_act}" '
+                f'data-cham-idx="{m["idx"]}" style="--i:{m["idx"]};">'
+                f'<span class="cc-dot" aria-hidden="true"></span>'
+                f'<span class="cc-name">{esc(m["nome"])}</span>'
+                f'<span class="cc-date">{esc(m["short_date"])}</span>'
+                f'</button>'
+            )
+        if n_cham >= 2:
+            cascade_btns.append(
+                f'<button type="button" class="cham-cascade-pill pill-all" data-cham-idx="all" style="--i:{n_cham};">'
+                f'<span>📋 Ver todas ({n_cham})</span></button>'
+            )
+        cascade_drawer_html = f"""
+              <div class="card-nav-pdf card-nav-proc" data-open="false">
+                <button type="button" class="card-nav-bar proc-cascade-btn" aria-expanded="false" title="Clique para ver as chamadas publicadas">
+                  <span class="card-nav-hamburger" aria-hidden="true">
+                    <span class="cn-line cn-line-1"></span>
+                    <span class="cn-line cn-line-2"></span>
+                  </span>
+                  <span class="card-nav-title proc-nav-title">{esc(pname)} <span class="proc-cascade-hint">Chamadas ({n_cham})</span></span>
+                  <span class="card-nav-cta">
+                    <span class="cn-cta-open">Abrir</span>
+                    <span class="cn-cta-close">Fechar</span>
+                  </span>
+                </button>
+                <div class="card-nav-drawer">
+                  <div class="card-nav-drawer-inner">
+                    <div class="proc-cascade-bar">
+                      <span class="proc-cascade-label">Chamadas publicadas:</span>
+                      <div class="proc-cascade-pills jelly-group">{"".join(cascade_btns)}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+        """
+
         statuses_attr = " ".join(sorted(proc_statuses))
         docs_top_html = render_docs_box(fixed_docs)
+        # Na Educacao Basica (EBAP), as tabelas de chamadas ficam EM CIMA e os Documentos Obrigatorios fixos EMBAIXO (uma unica vez)
+        if cat_id == "ebap":
+            body_inner_html = f'<div class="chamadas-list">{"".join(chamada_blocks_html)}</div>\n{docs_top_html}'
+        else:
+            body_inner_html = f'{docs_top_html}\n<div class="chamadas-list">{"".join(chamada_blocks_html)}</div>'
 
         cards_by_cat.setdefault(cat_id, []).append(
             f"""
-            <article class="chamada-card{proc_card_cls}" data-cat="{esc(cat_id)}" data-processo="{esc(pslug)}" data-proc-name="{esc(pname)}" data-statuses="{esc(statuses_attr)}">
-              <div class="chamada-header">
-                <div>
+            <article class="chamada-card{proc_card_cls}" data-cat="{esc(cat_id)}" data-processo="{esc(pslug)}" data-proc-name="{esc(pname)}" data-statuses="{esc(statuses_attr)}" data-active-cham="{esc(default_cham_idx)}" data-default-cham="{esc(default_cham_idx)}">
+              <div class="chamada-header proc-header-v2">
+                <div class="proc-header-top-row">
                   <div class="eyebrow-row">{cat_tag}<span class="proc-eyebrow">{esc(cat_nome)}</span></div>
-                  <h3>{esc(pname)}</h3>
+                  {proc_badge}
                 </div>
-                {proc_badge}
+                {cascade_drawer_html}
               </div>
               <div class="chamada-body">
-                {docs_top_html}
-                <div class="chamadas-list">
-                  {"".join(chamada_blocks_html)}
-                </div>
+                {body_inner_html}
               </div>
             </article>
             """
@@ -3352,8 +3459,29 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       clip-path: polygon(12% 0%, 100% 0%, 100% 100%, 0% 100%);
       transition: background-color 0.25s ease;
     }}
+    /* Preenchimento suave por status SOMENTE no canto direito onde aparece a data */
+    .selected-proc-inner.sp-state-vigente .sp-right-date {{ background: #dcfce7; }}
+    .selected-proc-inner.sp-state-previsao .sp-right-date {{ background: #fef3c7; }}
+    .selected-proc-inner.sp-state-encerrado .sp-right-date {{ background: #fee2e2; }}
+    .selected-proc-inner.sp-state-naopub .sp-right-date {{ background: #e2e8f0; }}
     body.dark-mode .sp-right-date {{
       background: #1b1d20;
+    }}
+    body.dark-mode .selected-proc-inner.sp-state-vigente .sp-right-date {{ background: #142a1e; }}
+    body.dark-mode .selected-proc-inner.sp-state-previsao .sp-right-date {{ background: #2c2111; }}
+    body.dark-mode .selected-proc-inner.sp-state-encerrado .sp-right-date {{ background: #2d1417; }}
+    body.dark-mode .selected-proc-inner.sp-state-naopub .sp-right-date {{ background: #20232b; }}
+    .sp-reveal-mask {{
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }}
+    .sp-reveal-inner {{
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(115%);
+      animation: textRevealUp 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: var(--sp-delay, 0ms);
     }}
     .sp-right-date::before {{
       content: "";
@@ -3521,21 +3649,23 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       transform: translateY(-1px);
       box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32);
     }}
-    /* Botao especial LIMPAR (substitui o antigo Todos) com formato capsula, cor propria, borda grossa e icone animado */
+    /* Botao especial LIMPAR em vermelho opaco moderno com relevo 3D e textura acetinada */
     .cat-tab-limpar {{
       display: inline-flex;
       align-items: center;
       gap: 8px;
       border-radius: 999px !important;
-      border: 3px solid #ea580c !important;
-      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
-      color: #9a3412 !important;
+      border: 2.5px solid #9e3a3a !important;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 2px, transparent 2px, transparent 6px),
+        linear-gradient(180deg, #b84a4a 0%, #993434 100%) !important;
+      color: #ffffff !important;
       padding: 8px 18px 8px 10px !important;
       font-weight: 900 !important;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      box-shadow: 0 4px 0 #c2410c, 0 6px 14px rgba(234, 88, 12, 0.24) !important;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.25s ease, color 0.2s ease !important;
+      box-shadow: 0 4px 0 #6e2222, 0 7px 16px rgba(138, 42, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.2s ease !important;
     }}
     .cat-tab-limpar .limpar-icon {{
       display: inline-flex;
@@ -3544,48 +3674,55 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: #ea580c;
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.94);
+      color: #8f2d2d;
       font-size: 0.95rem;
       font-weight: 900;
+      box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.14);
       transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
     }}
     .cat-tab-limpar:hover {{
-      background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+      filter: brightness(1.06);
       color: #ffffff !important;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 0 #9a3412, 0 10px 20px rgba(234, 88, 12, 0.35) !important;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 0 #6e2222, 0 11px 22px rgba(138, 42, 42, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
     }}
     .cat-tab-limpar:hover .limpar-icon {{
       transform: rotate(-360deg) scale(1.08);
-      background: #9a3412;
+      background: #ffffff;
     }}
     .cat-tab-limpar:active {{
-      transform: translateY(2px) !important;
-      box-shadow: 0 2px 0 #9a3412 !important;
+      transform: translateY(2px) scale(0.98) !important;
+      box-shadow: 0 2px 0 #6e2222 !important;
     }}
     .cat-tab-limpar.active {{
-      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
-      border-color: #fb923c !important;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 2px, transparent 2px, transparent 6px),
+        linear-gradient(180deg, #a83e3e 0%, #872b2b 100%) !important;
+      border-color: #c26464 !important;
       color: #ffffff !important;
     }}
     .cat-tab-limpar.active .limpar-icon {{
       background: #ffffff;
-      color: #c2410c;
+      color: #872b2b;
     }}
     body.dark-mode .cat-tab-limpar {{
-      background: linear-gradient(135deg, #2b1a12 0%, #431407 100%) !important;
-      border-color: #fb923c !important;
-      color: #fed7aa !important;
-      box-shadow: 0 4px 0 #9a3412, 0 0 14px rgba(251, 146, 60, 0.25) !important;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 2px, transparent 2px, transparent 6px),
+        linear-gradient(180deg, #963838 0%, #752626 100%) !important;
+      border-color: #b85c5c !important;
+      color: #fef2f2 !important;
+      box-shadow: 0 4px 0 #4d1717, 0 6px 16px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
     }}
     body.dark-mode .cat-tab-limpar:hover {{
-      background: linear-gradient(135deg, #fdba74 0%, #fb923c 100%) !important;
-      color: #431407 !important;
+      filter: brightness(1.1);
+      color: #ffffff !important;
     }}
     body.dark-mode .cat-tab-limpar.active {{
-      background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%) !important;
-      border-color: #fdba74 !important;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 2px, transparent 2px, transparent 6px),
+        linear-gradient(180deg, #8c3232 0%, #6b2121 100%) !important;
+      border-color: #c96b6b !important;
       color: #ffffff !important;
     }}
     .chamada-body.chamada-first .chamadas-list {{
@@ -4279,10 +4416,27 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       background: #f8fafc;
       color: #64748b;
     }}
+    .cal-month-table tr.cal-row-holiday td,
+    .cal-month-table tr.cal-row-holiday .cal-date-cell {{
+      color: #1d4ed8 !important;
+      font-weight: 800 !important;
+    }}
+    .cal-month-table tr.cal-row-today {{
+      outline: 3.5px solid #0f766e;
+      outline-offset: -1px;
+    }}
     .cal-month-table tr.cal-row-today td {{
       background: #fffbeb;
-      color: #78350f;
-      font-weight: 700;
+      color: #0f172a;
+      font-weight: 800 !important;
+      border-top: 3.5px solid #0f766e !important;
+      border-bottom: 3.5px solid #0f766e !important;
+    }}
+    .cal-month-table tr.cal-row-today td:first-child {{
+      border-left: 4.5px solid #0f766e !important;
+    }}
+    .cal-month-table tr.cal-row-today td:last-child {{
+      border-right: 4.5px solid #0f766e !important;
     }}
     .cal-date-cell {{
       width: 195px;
@@ -4536,68 +4690,87 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       gap: 6px;
     }}
     .cat-tab {{
-      border: 2.5px solid #94a3b8;
-      background: linear-gradient(120deg, #ffffff 0%, #ffffff 50%, #dbeafe 78%, #e0e7ff 100%);
-      background-size: 240% 100%;
-      background-position: 0% 50%;
+      border: 2px solid #94a3b8;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(15, 43, 91, 0.028) 0px, rgba(15, 43, 91, 0.028) 2px, transparent 2px, transparent 7px),
+        linear-gradient(180deg, #ffffff 0%, #edf2f7 100%);
       color: var(--navy);
-      padding: 9px 17px;
-      border-radius: 11px;
+      padding: 8px 14px;
+      border-radius: 12px;
       font-size: 0.9rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
-      transition: background-position 0.35s ease, border-color 0.25s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 3px 0 #94a3b8, 0 6px 12px rgba(15, 23, 42, 0.09), inset 0 1px 0 #ffffff;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s ease, color 0.2s ease, box-shadow 0.22s ease, background 0.22s ease;
     }}
     .cat-tab:hover {{
-      background-position: 100% 50%;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(37, 99, 235, 0.04) 0px, rgba(37, 99, 235, 0.04) 2px, transparent 2px, transparent 7px),
+        linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
       border-color: #2563eb;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+      transform: translateY(-2px) scale(1.025);
+      box-shadow: 0 5px 0 #2563eb, 0 9px 18px rgba(37, 99, 235, 0.2), inset 0 1px 0 #ffffff;
+    }}
+    .cat-tab:active {{
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 1px 0 #64748b, inset 0 1px 2px rgba(15, 23, 42, 0.12);
     }}
     .cat-tab.active {{
-      background: linear-gradient(120deg, #0f2b5b, #1d4ed8);
-      border-color: #0f2b5b;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 2px, transparent 2px, transparent 7px),
+        linear-gradient(180deg, #1b3f7a 0%, #0f294a 100%);
+      border-color: #0c223f;
       color: #fff;
-      box-shadow: 0 3px 10px rgba(15, 43, 91, 0.28);
+      box-shadow: 0 3px 0 #09182e, 0 7px 14px rgba(15, 43, 91, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }}
     body.dark-mode .cat-tab {{
-      background: #1a1a1e;
-      border-color: #3a3a42;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 7px),
+        linear-gradient(180deg, #23242a 0%, #16171b 100%);
+      border-color: #3f414a;
       color: #f4f4f5;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 3px 0 #0b0b0e, 0 6px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }}
     body.dark-mode .cat-tab:hover {{
-      background: #ffffff;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 2px, transparent 2px, transparent 7px),
+        linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
       border-color: #ffffff;
       color: #09090b;
-      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.22);
+      box-shadow: 0 5px 0 #a1a1aa, 0 8px 18px rgba(255, 255, 255, 0.2), inset 0 1px 0 #ffffff;
     }}
     body.dark-mode .cat-tab.active {{
-      background: #ffffff;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 2px, transparent 2px, transparent 7px),
+        linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
       border-color: #ffffff;
       color: #09090b;
-      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.28);
+      box-shadow: 0 3px 0 #a1a1aa, 0 6px 16px rgba(255, 255, 255, 0.24), inset 0 1px 0 #ffffff;
     }}
 
-    /* Botoes de Status: bordas grossas, destaque forte ao selecionar e hover colorido por status */
+    /* Botoes de Status: relevo 3D + textura acetinada sutil + destaque por status */
     .status-tab {{
-      border: 2.5px solid #94a3b8;
-      background: linear-gradient(120deg, #ffffff 0%, #ffffff 48%, #e2e8f0 100%);
-      background-size: 240% 100%;
-      background-position: 0% 50%;
+      border: 2px solid #94a3b8;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.026) 0px, rgba(15, 23, 42, 0.026) 2px, transparent 2px, transparent 7px),
+        linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
       color: #1e293b;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 11px;
+      font-size: 0.81rem;
+      font-weight: 800;
+      white-space: nowrap;
       cursor: pointer;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
-      transition: background-position 0.35s ease, border-color 0.25s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 3px 0 #94a3b8, 0 5px 10px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s ease, color 0.2s ease, box-shadow 0.22s ease, background 0.22s ease;
     }}
     .status-tab:hover {{
-      background-position: 100% 50%;
-      transform: translateY(-1px);
+      transform: translateY(-2px) scale(1.025);
+      box-shadow: 0 5px 0 #64748b, 0 8px 16px rgba(15, 23, 42, 0.14), inset 0 1px 0 #ffffff;
+    }}
+    .status-tab:active {{
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 1px 0 #64748b;
     }}
     .status-tab[data-status="all"]:hover {{ border-color: #2563eb; background-image: linear-gradient(120deg, #fff 0%, #fff 45%, #bfdbfe 100%); color: #0f172a; }}
     .status-tab[data-status="disponivel"]:hover {{ border-color: #16a34a; background-image: linear-gradient(120deg, #fff 0%, #fff 45%, #bbf7d0 100%); color: #14532d; }}
@@ -5212,6 +5385,667 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       flex-direction: column;
       gap: 16px;
     }}
+    /* === TESTE V2: Card Nav no processo + Relevo/animacao jelly-chip nos botoes (mantendo cores originais) === */
+    .chamada-header.proc-header-v2 {{
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }}
+    .proc-header-top-row {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }}
+    .card-nav-proc {{
+      width: 100%;
+    }}
+    .card-nav-proc .proc-nav-title {{
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }}
+    .proc-cascade-hint {{
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+    }}
+    .proc-cascade-bar {{
+      padding: 4px 14px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }}
+    .proc-cascade-label {{
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }}
+    .proc-cascade-pills.jelly-group {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 5px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.05);
+    }}
+    .cham-cascade-pill {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid #94a3b8;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.09), inset 0 1px 0 #ffffff;
+      transform-origin: center center;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.2s ease;
+      will-change: transform;
+      user-select: none;
+    }}
+    .cham-cascade-pill:hover {{
+      transform: scale(1.045, 1.03);
+      border-color: #4f46e5;
+      background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%);
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.16), inset 0 1px 0 #ffffff;
+    }}
+    .cham-cascade-pill:active {{
+      transform: scale(0.97);
+    }}
+    .cham-cascade-pill.is-active {{
+      background: linear-gradient(180deg, #1b3a6b 0%, #0f294a 100%);
+      border-color: #0c223f;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 41, 74, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }}
+    .cham-cascade-pill.is-active:hover {{
+      background: linear-gradient(180deg, #224a87 0%, #143662 100%);
+      border-color: #0c223f;
+      color: #ffffff;
+      box-shadow: 0 7px 16px rgba(15, 41, 74, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }}
+    .cham-cascade-pill .cc-dot {{
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }}
+    .cham-cascade-pill:hover .cc-dot {{
+      transform: scale(1.26);
+    }}
+    .cham-cascade-pill.status-disponivel .cc-dot {{ background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25); }}
+    .cham-cascade-pill.status-encerrado .cc-dot {{ background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25); }}
+    .cham-cascade-pill.status-previsao .cc-dot {{ background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25); }}
+    .cham-cascade-pill .cc-date {{
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }}
+    .cham-cascade-pill.is-active .cc-date {{
+      opacity: 0.94;
+    }}
+
+    /* Relevo + animacao elastica (estilo jelly-chip) nos botoes laterais das secoes mantendo cores originais */
+    .master-cat-btn,
+    .clear-section-btn,
+    .errors-section-btn {{
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transform-origin: center center;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, background 0.22s ease, border-color 0.22s ease, color 0.2s ease;
+      will-change: transform;
+    }}
+    .master-cat-btn:hover,
+    .clear-section-btn:hover,
+    .errors-section-btn:hover {{
+      transform: scale(1.045, 1.03);
+      box-shadow: 0 7px 16px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }}
+    .master-cat-btn:active,
+    .clear-section-btn:active,
+    .errors-section-btn:active {{
+      transform: scale(0.97);
+    }}
+    body.dark-mode .master-cat-btn,
+    body.dark-mode .clear-section-btn,
+    body.dark-mode .errors-section-btn {{
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }}
+    body.dark-mode .master-cat-btn:hover,
+    body.dark-mode .clear-section-btn:hover,
+    body.dark-mode .errors-section-btn:hover {{
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }}
+
+    @keyframes bttGlowSpin {{
+      0% {{ transform: translate(-50%, -50%) rotate(0deg); }}
+      100% {{ transform: translate(-50%, -50%) rotate(360deg); }}
+    }}
+    @keyframes bttArrowUp {{
+      0%, 100% {{ transform: translateY(2px); }}
+      50% {{ transform: translateY(-4px); }}
+    }}
+    .back-to-top-btn {{
+      position: fixed;
+      right: 24px;
+      bottom: 26px;
+      z-index: 950;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      overflow: hidden;
+      isolation: isolate;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.24), 0 0 0 2px rgba(125, 211, 252, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }}
+    .back-to-top-btn::before {{
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240%;
+      aspect-ratio: 1;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 220deg,
+        rgba(56, 189, 248, 0.25) 255deg,
+        #38bdf8 300deg,
+        #ffffff 332deg,
+        #0284c7 352deg,
+        transparent 360deg
+      );
+      animation: bttGlowSpin 3.2s linear infinite;
+      z-index: -2;
+      pointer-events: none;
+    }}
+    .back-to-top-btn::after {{
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      z-index: -1;
+      pointer-events: none;
+    }}
+    .back-to-top-btn .btt-arrow {{
+      display: inline-block;
+      font-size: 1.08rem;
+      line-height: 1;
+      font-weight: 900;
+      animation: bttArrowUp 1.35s ease-in-out infinite;
+    }}
+    .back-to-top-btn.is-visible {{
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }}
+    .back-to-top-btn:hover {{
+      transform: scale(1.045, 1.03);
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.34), 0 0 0 3px rgba(56, 189, 248, 0.35);
+    }}
+    body.dark-mode .back-to-top-btn {{
+      border-color: rgba(125, 211, 252, 0.55);
+      color: #0c4a6e;
+      box-shadow: 0 8px 28px rgba(56, 189, 248, 0.28), 0 0 0 2px rgba(125, 211, 252, 0.25);
+    }}
+    body.dark-mode .back-to-top-btn::after {{
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+    }}
+    /* Garante que CALENDARIO + TELEFONES + TODOS OS STATUS fiquem sempre fixos na mesma linha ao recolher/mostrar botoes */
+    @media (min-width: 1180px) {{
+      .top-filter-row {{
+        flex-wrap: nowrap !important;
+        align-items: flex-start;
+        gap: 10px;
+      }}
+      .top-filter-main-grid {{
+        flex-wrap: nowrap !important;
+        gap: 12px;
+      }}
+    }}
+    @media (min-width: 820px) {{
+      .cat-tabs,
+      .status-tabs {{
+        flex-wrap: nowrap !important;
+      }}
+    }}
+    .cat-tab {{
+      white-space: nowrap;
+    }}
+    .collapse-pills-btn {{
+      width: 248px;
+      min-width: 248px;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }}
+    .cal-phone-stack {{
+      flex-shrink: 0;
+    }}
+    /* === TESTE V2: Cabecalho superior em preto fosco clean (#141517 fixo) + Number pop-in + Texts reveal === */
+    @keyframes numPopIn {{
+      0% {{
+        opacity: 0;
+        transform: scale(0.45) translateY(18px);
+        filter: blur(6px);
+      }}
+      68% {{
+        opacity: 1;
+        transform: scale(1.06) translateY(-2px);
+        filter: blur(0);
+      }}
+      100% {{
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0);
+      }}
+    }}
+    @keyframes textRevealUp {{
+      0% {{
+        opacity: 0;
+        transform: translateY(115%);
+      }}
+      100% {{
+        opacity: 1;
+        transform: translateY(0%);
+      }}
+    }}
+    header,
+    body.dark-mode header {{
+      background-color: #141517 !important;
+      background-image: none !important;
+      color: #f8fafc !important;
+      padding: 20px 24px 14px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }}
+    .cal-ticker,
+    .cal-ticker.theme-today,
+    .cal-ticker.cal-pal-0,
+    .cal-ticker.cal-pal-1,
+    .cal-ticker.cal-pal-2,
+    .cal-ticker.cal-pal-3,
+    .cal-ticker.cal-pal-4,
+    .cal-ticker.cal-pal-5 {{
+      background: #141517 !important;
+      background-image: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 14px;
+      box-shadow: none !important;
+      min-height: 104px;
+      padding: 0;
+    }}
+    .cal-weekday-block {{
+      display: none !important;
+    }}
+    .cal-day-num-block {{
+      background: transparent !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+      min-width: 196px;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }}
+    .cal-date-num {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+      font-size: 2.35rem !important;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: #ffffff;
+      white-space: nowrap;
+    }}
+    /* Roleta (odometer/slot) para os digitos da data no topo */
+    .cal-reel-win {{
+      display: inline-block;
+      height: 1.08em;
+      overflow: hidden;
+      vertical-align: middle;
+    }}
+    .cal-reel-strip {{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(0);
+      will-change: transform;
+    }}
+    .cal-reel-cell {{
+      display: block;
+      height: 1.08em;
+      line-height: 1.08em;
+      text-align: center;
+    }}
+    .cal-reel-sep {{
+      display: inline-block;
+      padding: 0 1px;
+      line-height: 1.08em;
+    }}
+    /* Animacao Texts reveal nos numeros do painel de estatisticas */
+    .stat-num {{
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+    }}
+    .stat-reveal-inner {{
+      display: inline-block;
+      animation: textRevealUp 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }}
+    .num-pop-char {{
+      display: inline-block;
+      opacity: 0;
+      animation: numPopIn 0.54s cubic-bezier(0.22, 1.38, 0.36, 1) forwards;
+      animation-delay: calc(var(--ci, 0) * 48ms);
+    }}
+    .cal-date-sub-row {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }}
+    .cal-day-tag-inline {{
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }}
+    .cal-day-tag-inline.is-today {{
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+    }}
+    .cal-content-col {{
+      background: transparent !important;
+      padding: 14px 22px 16px;
+    }}
+    .cal-top-meta {{
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+      color: #94a3b8 !important;
+    }}
+    .cal-top-meta strong {{
+      color: #e2e8f0;
+    }}
+    .cal-btn {{
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #e2e8f0 !important;
+    }}
+    .cal-btn:hover {{
+      background: rgba(255, 255, 255, 0.16) !important;
+      color: #ffffff !important;
+    }}
+    .cal-event-text {{
+      color: #f8fafc !important;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 8px 0 0;
+      opacity: 1 !important;
+    }}
+    .tr-mask {{
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      padding-bottom: 2px;
+      margin-right: 0.3em;
+    }}
+    .tr-word {{
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(115%);
+      animation: textRevealUp 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: calc(var(--wi, 0) * 68ms);
+    }}
+    .cal-progress-track {{
+      background: rgba(255, 255, 255, 0.08) !important;
+      height: 2px !important;
+    }}
+    .cal-progress-bar {{
+      background: rgba(255, 255, 255, 0.55) !important;
+    }}
+    .header-meta-footer {{
+      color: #94a3b8 !important;
+    }}
+    .header-meta-footer strong {{
+      color: #f1f5f9 !important;
+    }}
+    /* === TESTE V2: Botao MODOS (Gooey plus menu) + Modo Especial (espiral de letras nas bordas laterais) === */
+    .gooey-modes-wrap {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 36px;
+      z-index: 40;
+    }}
+    .gooey-modes-blobs {{
+      position: absolute;
+      inset: -10px -10px -10px -290px;
+      pointer-events: none;
+      filter: url(#gooey-modes-filter);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }}
+    .gooey-blob-main {{
+      width: 108px;
+      height: 34px;
+      border-radius: 999px;
+      background: #272930;
+    }}
+    .gooey-blob-item {{
+      position: absolute;
+      right: 14px;
+      width: 84px;
+      height: 32px;
+      border-radius: 999px;
+      background: #272930;
+      transform: translateX(0) scale(0.5);
+      opacity: 0;
+      transition: transform 0.48s cubic-bezier(0.34, 1.48, 0.64, 1), opacity 0.28s ease;
+    }}
+    .gooey-modes-wrap.is-open .gooey-blob-item.b-1 {{ transform: translateX(-114px) scale(1); opacity: 1; transition-delay: 0.02s; }}
+    .gooey-modes-wrap.is-open .gooey-blob-item.b-2 {{ transform: translateX(-204px) scale(1); opacity: 1; transition-delay: 0.06s; }}
+    .gooey-modes-wrap.is-open .gooey-blob-item.b-3 {{ transform: translateX(-296px) scale(1); opacity: 1; transition-delay: 0.1s; }}
+
+    .gooey-modes-items {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      z-index: 2;
+    }}
+    .gooey-mode-opt {{
+      position: absolute;
+      right: 4px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: #23252b;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(0) scale(0.55);
+      transition: transform 0.48s cubic-bezier(0.34, 1.48, 0.64, 1), opacity 0.25s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }}
+    .gooey-modes-wrap.is-open .gooey-mode-opt {{
+      opacity: 1;
+      pointer-events: auto;
+    }}
+    .gooey-modes-wrap.is-open .gooey-mode-opt[data-mode="special"] {{ transform: translateX(-114px) scale(1); transition-delay: 0.02s; }}
+    .gooey-modes-wrap.is-open .gooey-mode-opt[data-mode="dark"] {{ transform: translateX(-208px) scale(1); transition-delay: 0.06s; }}
+    .gooey-modes-wrap.is-open .gooey-mode-opt[data-mode="light"] {{ transform: translateX(-298px) scale(1); transition-delay: 0.1s; }}
+    .gooey-mode-opt:hover {{
+      background: #333742;
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }}
+    .gooey-mode-opt.is-active {{
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+    }}
+    .gooey-mode-opt[data-mode="special"].is-active {{
+      background: linear-gradient(120deg, #e0f2fe, #bae6fd);
+      border-color: #7dd3fc;
+      color: #0c4a6e;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }}
+    .gooey-modes-main-btn {{
+      position: relative;
+      z-index: 4;
+      height: 34px;
+      padding: 0 14px 0 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      background: #23252b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .gooey-modes-main-btn:hover {{
+      background: #2f323b;
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: scale(1.04);
+    }}
+    .gooey-plus-icon {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 900;
+      line-height: 1;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }}
+    .gooey-modes-wrap.is-open .gooey-plus-icon {{
+      transform: rotate(45deg);
+      background: #ffffff;
+      color: #141517;
+    }}
+
+    /* Modo Especial: fundo full-screen com onda espiral lenta fluindo para a direita + topo alinhado ao centro (1180px) */
+    .special-spiral-bg {{
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }}
+    body.special-mode .special-spiral-bg {{
+      display: block;
+    }}
+    .special-spiral-bg canvas {{
+      width: 100%;
+      height: 100%;
+      display: block;
+    }}
+    /* Alinha o cabecalho e a barra de busca ao centro (1180px) no Modo Especial para liberar 100% das laterais */
+    body.special-mode header {{
+      max-width: 1180px;
+      margin: 0 auto;
+      border-radius: 0 0 16px 16px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: rgba(20, 21, 23, 0.92) !important;
+      backdrop-filter: blur(6px);
+    }}
+    body.special-mode .sticky-search-bar {{
+      max-width: 1180px;
+      margin-left: auto;
+      margin-right: auto;
+      border-radius: 14px;
+      background: rgba(22, 23, 26, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }}
+    body.special-mode .cat-pills-row,
+    body.special-mode .stats-panel {{
+      background: rgba(24, 26, 32, 0.82);
+      backdrop-filter: blur(4px);
+    }}
+    header,
+    .stats-bar,
+    .selected-proc-wrap,
+    .sticky-search-bar,
+    .controls,
+    .calendar-full-view,
+    .phones-full-view,
+    .errors-full-view,
+    #cardsContainer {{
+      position: relative;
+      z-index: 2;
+    }}
     .chamada-card {{
       background: var(--card);
       border: 1px solid var(--border);
@@ -5309,6 +6143,22 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
     .data-table tbody tr.row-expired td.col-data-wide,
     .data-table tbody tr.row-expired td.col-mes {{
       color: #b91c1c;
+    }}
+    /* Linha do dia atual: contorno verde vivo ao redor de toda a linha */
+    .data-table tbody tr.row-today {{
+      outline: 3px solid #16a34a;
+      outline-offset: -1px;
+    }}
+    .data-table tbody tr.row-today td {{
+      border-top: 2.5px solid #16a34a !important;
+      border-bottom: 2.5px solid #16a34a !important;
+      background: #ffffff;
+    }}
+    .data-table tbody tr.row-today td:first-child {{
+      border-left: 3.5px solid #16a34a !important;
+    }}
+    .data-table tbody tr.row-today td:last-child {{
+      border-right: 3.5px solid #16a34a !important;
     }}
     .chamada-body {{
       padding: 16px 20px;
@@ -5734,8 +6584,14 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" result="goo" />
         <feComposite in="SourceGraphic" in2="goo" operator="atop" />
       </filter>
+      <filter id="gooey-modes-filter">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
     </defs>
   </svg>
+  <div id="specialSpiralBg" class="special-spiral-bg" aria-hidden="true"><canvas id="spiralCanvasBg"></canvas></div>
   <header>
     <div class="header-inner">
       <div class="cal-ticker" id="calTicker" style="display:none;" aria-live="polite">
@@ -5745,7 +6601,10 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         </div>
         <div class="cal-day-num-block">
           <div class="cal-date-num" id="calDateNum">--</div>
-          <div class="cal-month-sub" id="calMonthSub">---</div>
+          <div class="cal-date-sub-row">
+            <span id="calMonthSub">---</span>
+            <span class="cal-day-tag-inline" id="calDayTag">PRÓXIMO</span>
+          </div>
         </div>
         <div class="cal-content-col">
           <div class="cal-top-meta">
@@ -5762,12 +6621,25 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       </div>
       <div class="header-footer-row">
         <p class="header-meta-footer">
-          Última verificação: <strong>{esc(atualizado_br)}</strong> &bull;
-          Checagens automáticas (seg–sex): 08h10, 11h10 e 20h10 &bull;
-          <a href="https://www.ufmg.br/drca/educacao-basica-ebap/" target="_blank">EBAP</a> &bull;
-          <a href="https://www.ufmg.br/drca/graduacao/" target="_blank">Graduação</a>
+          Última verificação: <strong>{esc(atualizado_br)}</strong>
         </p>
-        <button id="themeToggleBtn" class="theme-toggle-btn" type="button" title="Alternar entre Modo Escuro e Modo Claro">🌙 Modo Escuro</button>
+        <div class="gooey-modes-wrap" id="modesMenu">
+          <div class="gooey-modes-blobs" aria-hidden="true">
+            <span class="gooey-blob-item b-1"></span>
+            <span class="gooey-blob-item b-2"></span>
+            <span class="gooey-blob-item b-3"></span>
+            <span class="gooey-blob-main"></span>
+          </div>
+          <div class="gooey-modes-items">
+            <button class="gooey-mode-opt" data-mode="light" type="button" title="Modo Claro">☀️ Claro</button>
+            <button class="gooey-mode-opt" data-mode="dark" type="button" title="Modo Escuro">🌙 Escuro</button>
+            <button class="gooey-mode-opt" data-mode="special" type="button" title="Modo Especial (Escuro + espiral lateral animada)">✨ Especial</button>
+            <button id="modesToggleBtn" class="gooey-modes-main-btn" type="button" aria-expanded="false" title="Escolher modo visual (Claro, Escuro ou Especial)">
+              <span class="gooey-plus-icon" aria-hidden="true">+</span>
+              <span>MODOS</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -5849,7 +6721,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
   <div class="sticky-search-bar">
     <div class="sticky-search-inner">
       <div class="search-capsule">
-        <input id="searchInput" class="search-input" type="search" placeholder="Buscar processo ou chamada (ex.: centro pedagogico 2 chamada, 1 chamada, pec-g, transferencia)..." />
+        <input id="searchInput" class="search-input" type="search" placeholder="Buscar processo, chamada ou telefone/curso (ex.: centro pedagogico 2 chamada, engenharia, medicina)..." />
         <button id="searchBtn" class="search-btn" type="button" title="Pesquisar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.65" y2="16.65"></line></svg>
           <span>Buscar</span>
@@ -5989,9 +6861,15 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
   </section>
 
   <main id="cardsContainer">
+    <div id="phoneSearchResults" style="display:none;margin-bottom:20px;"></div>
     {sections_html}
-    <div id="emptyState" class="empty-state">Nenhum processo ou chamada encontrada para o filtro/busca atual.</div>
+    <div id="emptyState" class="empty-state">Nenhum processo, chamada ou contato telefônico encontrado para o filtro/busca atual.</div>
   </main>
+
+  <button id="backToTopBtn" class="back-to-top-btn" type="button" aria-label="Voltar ao início">
+    <span class="btt-arrow" aria-hidden="true">↑</span>
+    <span>Voltar ao início</span>
+  </button>
 
   <script>
     const catTabs = document.querySelectorAll('.cat-tab');
@@ -6114,6 +6992,8 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         const prioritizeTables = Boolean(chamadaNum) || activeStatus === 'disponivel' || activeStatus === 'encerrado';
 
         let anySubVisible = true;
+        const selectedCardCham = card.dataset.activeCham || 'all';
+        const hasGlobalSubFilter = Boolean(chamadaNum) || activeStatus !== 'all';
         if (subcards.length > 0) {{
           anySubVisible = false;
           subcards.forEach(sc => {{
@@ -6125,6 +7005,9 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
               const scTitleNorm = normSearch(sc.querySelector('.subcard-header')?.innerText || '');
               const scNum = extractChamadaQuery(scTitleNorm);
               scVisible = scVisible && (scNum === chamadaNum);
+            }}
+            if (!hasGlobalSubFilter && selectedCardCham !== 'all') {{
+              scVisible = scVisible && (sc.dataset.chamIdx === selectedCardCham);
             }}
             sc.style.display = scVisible ? '' : 'none';
             if (scVisible) anySubVisible = true;
@@ -6154,8 +7037,77 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         const isSisuSelectedEmpty = (sCat === 'sisu' && activeCat === 'sisu' && !submittedQuery);
         sec.style.display = (hasVisibleCard || isSisuSelectedEmpty) ? '' : 'none';
       }});
+      // Busca tambem na Lista Telefonica (nomes, setores, telefones e e-mails) igual a barra especifica de telefones
+      const phoneResBox = document.getElementById('phoneSearchResults');
+      let phoneMatchCount = 0;
+      if (phoneResBox) {{
+        if (tokens.length > 0 && typeof PHONES_DATA !== 'undefined' && Array.isArray(PHONES_DATA)) {{
+          const escQ = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          const fmtTels = (raw) => {{
+            const txt = String(raw || '').trim();
+            if (!txt || txt === '—') return '<span class="muted">—</span>';
+            if (txt.includes('não encontrado')) return '<span class="muted">' + escQ(txt) + '</span>';
+            return txt.split(/\\s*(?:,|\\be\\b)\\s*/).map(x => x.trim()).filter(Boolean)
+              .map(num => '<span class="phone-num-chip">' + escQ(num) + '</span>').join('');
+          }};
+          const fmtEmails = (raw) => {{
+            const txt = String(raw || '').trim();
+            if (!txt || txt === '—') return '<span class="muted">—</span>';
+            return txt.split(/\\s*,\\s*/).map(x => x.trim()).filter(Boolean)
+              .map(em => '<a class="phone-email-link" href="mailto:' + escQ(em) + '">' + escQ(em) + '</a>').join('');
+          }};
+          const fmtLinks = (item) => {{
+            const out = [];
+            const normU = (u) => String(u || '').trim().replace(/\\/+$/, '').toLowerCase();
+            const mainUrl = (item.link && item.link.url) ? item.link.url.trim() : '';
+            const srcUrl = (item.fonte && item.fonte.url) ? item.fonte.url.trim() : '';
+            const srcLbl = (item.fonte && item.fonte.label) ? item.fonte.label.trim() : 'Fonte';
+            if (mainUrl) out.push('<a class="phone-ext-link" href="' + escQ(mainUrl) + '" target="_blank">🌐 Página</a>');
+            const isRedundant = !srcUrl || normU(srcUrl) === normU(mainUrl) || normSearch(srcLbl) === 'mesma pagina';
+            if (!isRedundant) out.push('<a class="phone-ext-link src-link" href="' + escQ(srcUrl) + '" target="_blank">🔗 ' + escQ(srcLbl) + '</a>');
+            return out.length ? out.join('') : '<span class="muted">—</span>';
+          }};
+
+          const matches = [];
+          PHONES_DATA.forEach(sec => {{
+            (sec.itens || []).forEach(it => {{
+              const hay = normSearch([it.nome, it.sala, it.telefones, it.emails, sec.titulo].filter(Boolean).join(' '));
+              if (hay && tokens.every(tok => hay.includes(tok))) {{
+                matches.push({{ sec: sec.titulo || '', it }});
+              }}
+            }});
+          }});
+          phoneMatchCount = matches.length;
+          if (phoneMatchCount > 0) {{
+            const rowsHtml = matches.map(m => {{
+              const it = m.it;
+              return '<tr>'
+                + '<td class="phone-name-cell">' + escQ(it.nome) + '<div style="font-size:0.72rem;font-weight:600;color:#64748b;margin-top:2px;">' + escQ(m.sec) + (it.sala ? (' • Sala ' + escQ(it.sala)) : '') + '</div></td>'
+                + '<td>' + fmtTels(it.telefones) + '</td>'
+                + '<td>' + fmtEmails(it.emails) + '</td>'
+                + '<td>' + fmtLinks(it) + '</td>'
+                + '</tr>';
+            }}).join('');
+            phoneResBox.innerHTML =
+              '<article class="phone-sector-card">'
+              + '<div class="phone-sector-head"><h3>📞 Contatos encontrados na Lista Telefônica</h3>'
+              + '<div class="phone-sector-meta"><span class="phone-sector-count">' + phoneMatchCount + (phoneMatchCount === 1 ? ' contato' : ' contatos') + '</span></div></div>'
+              + '<div class="phone-table-wrap"><table class="phone-table"><thead><tr><th>Nome / Colegiado / Setor</th><th>Telefone(s)</th><th>E-mail(s)</th><th>Links</th></tr></thead>'
+              + '<tbody>' + rowsHtml + '</tbody></table></div></article>';
+            phoneResBox.style.display = 'block';
+            if (!firstVisibleTarget) firstVisibleTarget = phoneResBox;
+          }} else {{
+            phoneResBox.style.display = 'none';
+            phoneResBox.innerHTML = '';
+          }}
+        }} else {{
+          phoneResBox.style.display = 'none';
+          phoneResBox.innerHTML = '';
+        }}
+      }}
+
       const sisuEmptyVisible = (activeCat === 'sisu' && !submittedQuery);
-      emptyState.style.display = (visible === 0 && !sisuEmptyVisible) ? 'block' : 'none';
+      emptyState.style.display = (visible === 0 && phoneMatchCount === 0 && !sisuEmptyVisible) ? 'block' : 'none';
 
       // Atualiza os contadores numericos do topo e o resumo do processo selecionado
       updateTopStats();
@@ -6179,8 +7131,11 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           cNaoPub++;
           return;
         }}
-        const visibleSubs = Array.from(card.querySelectorAll('.chamada-subcard')).filter(sc => sc.style.display !== 'none');
-        visibleSubs.forEach(sc => {{
+        const allSubs = Array.from(card.querySelectorAll('.chamada-subcard'));
+        const countSubs = (activeStatus === 'all' && !submittedQuery)
+          ? allSubs
+          : allSubs.filter(sc => sc.style.display !== 'none');
+        countSubs.forEach(sc => {{
           cChamadas++;
           const st = sc.dataset.substatus;
           if (st === 'disponivel') cVigentes++;
@@ -6190,12 +7145,19 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       }});
 
       const fmt2 = (n) => String(n).padStart(2, '0');
-      statProcs.textContent = fmt2(visibleCards.length);
-      statChamadas.textContent = fmt2(cChamadas);
-      statVigentes.textContent = fmt2(cVigentes);
-      statEncerrados.textContent = fmt2(cEncerrados);
-      statPrevisao.textContent = fmt2(cPrevisao);
-      statNaoPub.textContent = fmt2(cNaoPub);
+      function setStatReveal(el, val) {{
+        if (!el) return;
+        const nextTxt = fmt2(val);
+        if (el.dataset.prevVal === nextTxt) return;
+        el.dataset.prevVal = nextTxt;
+        el.innerHTML = '<span class="stat-reveal-inner">' + nextTxt + '</span>';
+      }}
+      setStatReveal(statProcs, visibleCards.length);
+      setStatReveal(statChamadas, cChamadas);
+      setStatReveal(statVigentes, cVigentes);
+      setStatReveal(statEncerrados, cEncerrados);
+      setStatReveal(statPrevisao, cPrevisao);
+      setStatReveal(statNaoPub, cNaoPub);
 
       // Quando 1 processo especifico esta visivel (selecionado nos botoes ou unico resultado da busca), mostra o banner capsula
       if (visibleCards.length === 1) {{
@@ -6203,11 +7165,17 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         const procName = card.dataset.procName || card.querySelector('.chamada-header h3')?.textContent || '—';
         spNome.textContent = procName;
 
+        function setSpReveal(el, txt, delayMs) {{
+          if (!el) return;
+          const escS = String(txt || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          el.innerHTML = '<span class="sp-reveal-mask"><span class="sp-reveal-inner" style="--sp-delay:' + delayMs + 'ms;">' + escS + '</span></span>';
+        }}
+
         function setDateDisplay(caption, bigText, subText, medalStatusText) {{
-          spDateCaption.textContent = caption;
-          spDataFinal.textContent = bigText;
+          setSpReveal(spDateCaption, caption, 0);
+          setSpReveal(spDataFinal, bigText, 70);
           spDataFinal.style.fontSize = bigText.length > 7 ? '1.3rem' : '2rem';
-          spDateSub.textContent = subText;
+          setSpReveal(spDateSub, subText, 140);
           if (spMedalDate) {{
             spMedalDate.textContent = bigText;
             spMedalDate.style.fontSize = bigText.length > 5 ? '0.92rem' : '1.18rem';
@@ -6475,7 +7443,14 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       const now = new Date();
       const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
       document.querySelectorAll('tr[data-deadline]').forEach(tr => {{
-        if (tr.dataset.deadline < todayIso) tr.classList.add('row-expired');
+        const endIso = tr.dataset.deadline;
+        const startIso = tr.dataset.start || endIso;
+        tr.classList.remove('row-expired', 'row-today');
+        if (endIso < todayIso) {{
+          tr.classList.add('row-expired');
+        }} else if (startIso <= todayIso && todayIso <= endIso) {{
+          tr.classList.add('row-today');
+        }}
       }});
       document.querySelectorAll('.section-box[data-deadline]').forEach(box => {{
         if (box.dataset.deadline < todayIso) {{
@@ -6521,24 +7496,152 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       }});
     }})();
 
-    // Alternador de Modo Escuro (estilo Stitch) / Modo Claro com persistencia local
-    (function initThemeToggle() {{
-      const btn = document.getElementById('themeToggleBtn');
-      if (!btn) return;
-      function applyTheme(isDark) {{
-        document.body.classList.toggle('dark-mode', isDark);
-        btn.textContent = isDark ? '☀️ Modo Claro' : '🌙 Modo Escuro';
+    // Menu Gooey "MODOS" (Claro, Escuro, Especial) + Animacao de onda espiral de letras fluindo para a direita no Modo Especial
+    (function initModesMenuAndSpecialSpiral() {{
+      const menu = document.getElementById('modesMenu');
+      const toggleBtn = document.getElementById('modesToggleBtn');
+      const optBtns = menu ? menu.querySelectorAll('.gooey-mode-opt') : [];
+      const bgCanvas = document.getElementById('spiralCanvasBg');
+
+      let rafId = null;
+      let startTime = 0;
+      const PHRASE = 'DRCA UFMG REGISTRO ACADEMICO EBAP GRADUACAO SISU ';
+
+      function resizeCanvas(cv) {{
+        if (!cv) return null;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (w <= 4 || h <= 4) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (cv.width !== Math.floor(w * dpr) || cv.height !== Math.floor(h * dpr)) {{
+          cv.width = Math.floor(w * dpr);
+          cv.height = Math.floor(h * dpr);
+        }}
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return {{ ctx, w, h }};
       }}
+
+      function drawSpiralWave(cv, elapsedSec) {{
+        const info = resizeCanvas(cv);
+        if (!info) return;
+        const {{ ctx, w, h }} = info;
+        ctx.clearRect(0, 0, w, h);
+
+        // Espiral circular perfeita SOMENTE no lado direito da pagina (rodando em circulo lentamente)
+        const rightMargin = Math.max(0, (w - 1180) / 2);
+        const cx = w - Math.min(48, rightMargin * 0.25);
+        const cy = h * 0.5;
+        const maxR = Math.min(Math.max(rightMargin + 140, 320), h * 0.72);
+        const ringStep = 24;
+        const ringCount = Math.min(24, Math.floor(maxR / ringStep));
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let rIdx = 2; rIdx <= ringCount; rIdx++) {{
+          const radius = rIdx * ringStep;
+          const dir = (rIdx % 2 === 0) ? 1 : -1;
+          const speed = (0.018 + (rIdx % 4) * 0.004) * dir;
+          const baseAngle = elapsedSec * speed + rIdx * 0.65;
+
+          // Anel circular pontilhado perfeito (estilo Hero The Content Architecture)
+          ctx.beginPath();
+          ctx.setLineDash([1.2, 7.5]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+          ctx.lineWidth = 1;
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Letras girando em circulo perfeito
+          const charArc = 11.5;
+          const totalSlots = Math.max(18, Math.floor((2 * Math.PI * radius) / charArc));
+          const fontSize = Math.max(8.5, Math.min(12.5, 8.5 + rIdx * 0.15));
+          ctx.font = '700 ' + fontSize.toFixed(1) + 'px Consolas, "Courier New", monospace';
+
+          for (let s = 0; s < totalSlots; s++) {{
+            const ch = PHRASE[(s + rIdx * 5) % PHRASE.length];
+            if (ch === ' ') continue;
+            const ang = baseAngle + (s / totalSlots) * Math.PI * 2;
+            const x = cx + Math.cos(ang) * radius;
+            const y = cy + Math.sin(ang) * radius;
+            if (x < -14 || x > w + 14 || y < -14 || y > h + 14) continue;
+
+            const wave = Math.sin(ang * 3 + elapsedSec * 0.35 + rIdx * 1.1);
+            if (wave < -0.15) continue;
+            const alpha = Math.min(0.74, 0.16 + (wave + 0.15) * 0.48);
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(ang + Math.PI / 2);
+            ctx.fillStyle = 'rgba(241, 245, 249, ' + alpha.toFixed(3) + ')';
+            ctx.fillText(ch, 0, 0);
+            ctx.restore();
+          }}
+        }}
+      }}
+
+      function stopSpiral() {{
+        if (rafId !== null) {{
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }}
+      }}
+
+      function startSpiral() {{
+        if (rafId !== null) return;
+        startTime = performance.now();
+        function frame(now) {{
+          if (!document.body.classList.contains('special-mode')) {{
+            rafId = null;
+            return;
+          }}
+          const elapsed = (now - startTime) / 1000;
+          drawSpiralWave(bgCanvas, elapsed);
+          rafId = requestAnimationFrame(frame);
+        }}
+        rafId = requestAnimationFrame(frame);
+      }}
+
+      function applyMode(mode) {{
+        const valid = (mode === 'light' || mode === 'dark' || mode === 'special') ? mode : 'dark';
+        document.body.classList.toggle('dark-mode', valid === 'dark' || valid === 'special');
+        document.body.classList.toggle('special-mode', valid === 'special');
+        optBtns.forEach(b => b.classList.toggle('is-active', b.dataset.mode === valid));
+        if (valid === 'special') {{
+          startSpiral();
+        }} else {{
+          stopSpiral();
+        }}
+        try {{ localStorage.setItem('drca_painel_theme', valid); }} catch (e) {{}}
+      }}
+
       let saved = null;
       try {{ saved = localStorage.getItem('drca_painel_theme'); }} catch (e) {{}}
-      // Padrao: modo escuro estilo Stitch se o usuario ainda nao escolheu
-      const startDark = saved ? (saved === 'dark') : true;
-      applyTheme(startDark);
-      btn.addEventListener('click', () => {{
-        const nowDark = !document.body.classList.contains('dark-mode');
-        applyTheme(nowDark);
-        try {{ localStorage.setItem('drca_painel_theme', nowDark ? 'dark' : 'light'); }} catch (e) {{}}
-      }});
+      applyMode(saved || 'dark');
+
+      if (menu && toggleBtn) {{
+        toggleBtn.addEventListener('click', (e) => {{
+          e.stopPropagation();
+          const isOpen = menu.classList.toggle('is-open');
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }});
+        optBtns.forEach(b => {{
+          b.addEventListener('click', (e) => {{
+            e.stopPropagation();
+            applyMode(b.dataset.mode);
+            menu.classList.remove('is-open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }});
+        }});
+        document.addEventListener('click', (e) => {{
+          if (menu.classList.contains('is-open') && !menu.contains(e.target)) {{
+            menu.classList.remove('is-open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }}
+        }});
+      }}
     }})();
 
     // Painel rotativo do Calendario Academico (2026-2027+) no topo
@@ -6553,11 +7656,11 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       const now = new Date();
       const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
 
-      // Seleciona o dia atual (se tiver informacao) + todos os dias com informacao nos proximos 30 dias
+      // Seleciona o dia atual (se tiver informacao) + todos os dias com informacao nos proximos 60 dias corridos
       function selectWindowDays(allDays, refDate) {{
         const fmtIso = (dt) => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
         const refIso = fmtIso(refDate);
-        const endDate = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() + 30);
+        const endDate = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() + 60);
         const endIso = fmtIso(endDate);
 
         const isTodayEntry = (d) => d.data === refIso || (d.data_fim && d.data <= refIso && refIso <= d.data_fim);
@@ -6568,7 +7671,7 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         todayEntries.forEach(d => selected.push({{ ...d, _isToday: true }}));
         futureEntries.forEach(d => selected.push({{ ...d, _isToday: false }}));
 
-        // Fallback se nao houver nenhum evento dentro dos 30 dias: pega o proximo evento futuro disponivel
+        // Fallback se nao houver nenhum evento dentro dos 60 dias: pega o proximo evento futuro disponivel
         if (selected.length === 0) {{
           const nextAny = allDays.find(d => d.data >= refIso) || allDays[allDays.length - 1];
           selected.push({{ ...nextAny, _isToday: isTodayEntry(nextAny) }});
@@ -6640,38 +7743,105 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
         return (curDay.data || '').slice(-2);
       }}
 
+      let lastRenderedDateKey = '';
+
+      function formatDayMonth(curDay) {{
+        const ex = (curDay.data_exibicao || '').trim();
+        const iso = (curDay.data || '').trim();
+        const mo = iso.length >= 7 ? iso.slice(5, 7) : '';
+        const mRangeA = ex.match(/^(\\d{{1,2}})\\s*(?:a|e)\\s*(\\d{{1,2}})/i);
+        if (mRangeA && mo) {{
+          return mRangeA[1].padStart(2, '0') + '/' + mRangeA[2].padStart(2, '0') + '-' + mo;
+        }}
+        const mFull = ex.match(/^(\\d{{1,2}})\\/(\\d{{1,2}})/);
+        if (mFull) {{
+          return mFull[1].padStart(2, '0') + '-' + mFull[2].padStart(2, '0');
+        }}
+        if (iso.length >= 10) {{
+          return iso.slice(8, 10) + '-' + iso.slice(5, 7);
+        }}
+        return shortDayNum(curDay);
+      }}
+
+      function renderPopInDate(dateStr) {{
+        dateNumEl.innerHTML = '';
+        let digitOrder = 0;
+        Array.from(dateStr).forEach((ch) => {{
+          if (ch >= '0' && ch <= '9') {{
+            const target = parseInt(ch, 10);
+            const win = document.createElement('span');
+            win.className = 'cal-reel-win';
+            const strip = document.createElement('span');
+            strip.className = 'cal-reel-strip';
+            // Gira varias vezes como roleta (14 a 22 passos) antes de parar no digito exato
+            const spinSteps = 14 + digitOrder * 3;
+            const startDigit = (target - spinSteps % 10 + 10) % 10;
+            for (let k = 0; k <= spinSteps; k++) {{
+              const cell = document.createElement('span');
+              cell.className = 'cal-reel-cell';
+              cell.textContent = String((startDigit + k) % 10);
+              strip.appendChild(cell);
+            }}
+            win.appendChild(strip);
+            dateNumEl.appendChild(win);
+
+            const durMs = 950 + digitOrder * 140;
+            const delayMs = digitOrder * 65;
+            requestAnimationFrame(() => {{
+              void strip.offsetHeight;
+              strip.style.transition = 'transform ' + durMs + 'ms cubic-bezier(0.12, 0.88, 0.2, 1) ' + delayMs + 'ms';
+              strip.style.transform = 'translateY(-' + (spinSteps * 1.08).toFixed(3) + 'em)';
+            }});
+            digitOrder++;
+          }} else {{
+            const sep = document.createElement('span');
+            sep.className = 'cal-reel-sep num-pop-char';
+            sep.textContent = ch;
+            dateNumEl.appendChild(sep);
+          }}
+        }});
+      }}
+
+      function renderTextsReveal(textStr) {{
+        eventTextEl.innerHTML = '';
+        const words = String(textStr || '').trim().split(/\\s+/).filter(Boolean);
+        words.forEach((w, idx) => {{
+          const mask = document.createElement('span');
+          mask.className = 'tr-mask';
+          const inner = document.createElement('span');
+          inner.className = 'tr-word';
+          inner.style.setProperty('--wi', String(idx));
+          inner.textContent = w;
+          mask.appendChild(inner);
+          eventTextEl.appendChild(mask);
+        }});
+      }}
+
       function renderCurrent(animateText = true) {{
         const curDay = windowDays[dayIdx];
         const totalItems = curDay.itens.length;
 
-        // A data permanece estatica enquanto rodam os itens do mesmo dia
-        ticker.classList.remove('theme-today', 'cal-pal-0', 'cal-pal-1', 'cal-pal-2', 'cal-pal-3', 'cal-pal-4', 'cal-pal-5');
-        if (curDay._isToday) {{
-          ticker.classList.add('theme-today');
-        }} else {{
-          ticker.classList.add('cal-pal-' + (dayIdx % 6));
-        }}
         dayTagEl.textContent = curDay._isToday ? 'HOJE' : 'PRÓXIMO';
-        const dStr = shortDayNum(curDay);
-        dateNumEl.textContent = dStr;
-        dateNumEl.style.fontSize = dStr.length > 2 ? '1.75rem' : '2.5rem';
-        if (monthSubEl) monthSubEl.textContent = curDay.mes_label || (curDay.data || '').slice(0, 7);
+        dayTagEl.classList.toggle('is-today', Boolean(curDay._isToday));
+
+        const dmStr = formatDayMonth(curDay);
+        const dateKey = (curDay.data || '') + '|' + dmStr;
+        if (dateKey !== lastRenderedDateKey) {{
+          lastRenderedDateKey = dateKey;
+          renderPopInDate(dmStr);
+        }}
+
         const wAbbr = abbrWeekday(curDay.dia_semana);
-        weekdayEl.textContent = wAbbr;
-        weekdayEl.style.fontSize = wAbbr.length > 3 ? '1.15rem' : '1.75rem';
+        if (monthSubEl) {{
+          const yr = (curDay.data || '').slice(0, 4);
+          monthSubEl.textContent = wAbbr + (yr ? (' • ' + yr) : '');
+        }}
+        if (weekdayEl) weekdayEl.textContent = wAbbr;
 
         const dayLabel = windowDays.length > 1 ? ('Dia ' + (dayIdx + 1) + '/' + windowDays.length + ' • ') : '';
         counterEl.textContent = dayLabel + 'Info ' + (itemIdx + 1) + '/' + totalItems;
 
-        if (animateText) {{
-          eventTextEl.style.opacity = '0.2';
-          setTimeout(() => {{
-            eventTextEl.textContent = curDay.itens[itemIdx];
-            eventTextEl.style.opacity = '1';
-          }}, 150);
-        }} else {{
-          eventTextEl.textContent = curDay.itens[itemIdx];
-        }}
+        renderTextsReveal(curDay.itens[itemIdx]);
         restartProgress();
       }}
 
@@ -6800,7 +7970,12 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
           const rowsHtml = monthDays.map(d => {{
             const isToday = d.data === todayIso || (d.data_fim && d.data <= todayIso && todayIso <= d.data_fim);
             const isPast = !isToday && (d.data_fim ? d.data_fim < todayIso : d.data < todayIso);
-            const trCls = isToday ? 'cal-row-today' : (isPast ? 'cal-row-past' : '');
+            const isHoliday = (d.itens || []).some(it => /\\b(feriado|recesso)\\b/i.test(String(it || '')));
+            const clsList = [];
+            if (isToday) clsList.push('cal-row-today');
+            else if (isPast) clsList.push('cal-row-past');
+            if (isHoliday) clsList.push('cal-row-holiday');
+            const trCls = clsList.join(' ');
             const todayBadge = isToday ? '<span class="cal-today-pill">HOJE</span>' : '';
             const evHtml = d.itens.length === 1
               ? escapeHtml(d.itens[0])
@@ -7397,6 +8572,76 @@ def generate_html_dashboard(out_dir: Path, data: dict[str, Any]) -> None:
       if (calBtn) calBtn.addEventListener('click', () => {{ if (activeErrorSector) closeErrorsView(); }}, true);
       if (searchBtn) searchBtn.addEventListener('click', () => {{ if (activeErrorSector) closeErrorsView(); }}, true);
       if (searchInput) searchInput.addEventListener('keydown', (e) => {{ if (e.key === 'Enter' && activeErrorSector) closeErrorsView(); }}, true);
+    }})();
+
+    // === TESTE V2: Controle Card Nav das chamadas nos cards + Botao Voltar ao inicio ===
+    (function initTesteV2Controls() {{
+      document.querySelectorAll('.chamada-card').forEach(card => {{
+        const navBox = card.querySelector('.card-nav-proc');
+        const btn = card.querySelector('.proc-cascade-btn');
+        const chamPills = card.querySelectorAll('.cham-cascade-pill');
+        if (navBox && btn) {{
+          btn.addEventListener('click', (ev) => {{
+            ev.stopImmediatePropagation();
+            const isOpen = navBox.classList.toggle('is-open');
+            navBox.dataset.open = isOpen ? 'true' : 'false';
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          }}, true);
+        }}
+        chamPills.forEach(cp => {{
+          cp.addEventListener('click', () => {{
+            const targetIdx = cp.dataset.chamIdx || 'all';
+            card.dataset.activeCham = targetIdx;
+            chamPills.forEach(x => x.classList.toggle('is-active', x === cp));
+            if (typeof activeStatus !== 'undefined' && activeStatus !== 'all') {{
+              activeStatus = 'all';
+              statusTabs.forEach(t => t.classList.toggle('active', t.dataset.status === 'all'));
+            }}
+            applyFilters(false);
+            const firstSub = card.querySelector('.chamada-subcard:not([style*="display: none"])');
+            if (firstSub) {{
+              const y = firstSub.getBoundingClientRect().top + window.scrollY - 90;
+              window.scrollTo({{ top: Math.max(0, y), behavior: 'smooth' }});
+            }}
+          }});
+        }});
+      }});
+
+      // Ao clicar em LIMPAR, fecha drawers de chamadas abertos e restaura chamada padrao (vigente)
+      const limparBtn = document.querySelector('.cat-tab-limpar');
+      if (limparBtn) {{
+        limparBtn.addEventListener('click', () => {{
+          document.querySelectorAll('.chamada-card').forEach(card => {{
+            const defIdx = card.dataset.defaultCham || 'all';
+            card.dataset.activeCham = defIdx;
+            const navBox = card.querySelector('.card-nav-proc');
+            const btn = card.querySelector('.proc-cascade-btn');
+            if (navBox && btn) {{
+              navBox.classList.remove('is-open');
+              navBox.dataset.open = 'false';
+              btn.setAttribute('aria-expanded', 'false');
+            }}
+            card.querySelectorAll('.cham-cascade-pill').forEach(cp => {{
+              cp.classList.toggle('is-active', (cp.dataset.chamIdx || 'all') === defIdx);
+            }});
+          }});
+        }}, true);
+      }}
+
+      // Botao flutuante Voltar ao inicio que segue a rolagem
+      const backBtn = document.getElementById('backToTopBtn');
+      if (backBtn) {{
+        const toggleBackBtn = () => {{
+          backBtn.classList.toggle('is-visible', window.scrollY > 220);
+        }};
+        window.addEventListener('scroll', toggleBackBtn, {{ passive: true }});
+        toggleBackBtn();
+        backBtn.addEventListener('click', () => {{
+          const target = document.querySelector('.sticky-search-wrap') || document.body;
+          const y = target === document.body ? 0 : Math.max(0, target.getBoundingClientRect().top + window.scrollY - 12);
+          window.scrollTo({{ top: y, behavior: 'smooth' }});
+        }});
+      }}
     }})();
   </script>
 </body>
