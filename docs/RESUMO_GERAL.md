@@ -1,6 +1,6 @@
 # Relatório Geral — Processos Seletivos DRCA / UFMG
 
-- **Última atualização:** 2026-12-22 20:01:07
+- **Última atualização:** 2026-12-22 22:01:02
 - **Painel Visual Interativo:** [painel_ebap.html](./painel_ebap.html)
 - **Resumos separados:** [RESUMO_EBAP.md](./RESUMO_EBAP.md) | [RESUMO_GRADUACAO.md](./RESUMO_GRADUACAO.md)
 
