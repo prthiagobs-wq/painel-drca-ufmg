@@ -2,7 +2,7 @@
 
 - **Categoria:** Educação Básica (EBAP)
 - **Página do processo:** https://www.ufmg.br/drca/chamadas-14/
-- **Última atualização:** 2026-12-23 14:53:33
+- **Última atualização:** 2026-12-23 16:01:03
 - **Total de chamadas/etapas encontradas:** 2
 
 ---
@@ -219,12 +219,6 @@ seletivo.
 
 ### 4. Previsão da Próxima Chamada
 - A eventual convocação em 3ª chamada será publicada no endereço www.ufmg.br/drca, a partir do dia 21 de janeiro de 2027.
-
-### 5. Previsões de Publicação na Página
-
-| Tópico | Previsão de publicação | Link |
-| :--- | :--- | :--- |
-| Registro online (Clique aqui | A PARTIR DO DIA 05/01/2027 | [Acessar](https://sistemas.ufmg.br/registroebap/) |
 
 <details>
 <summary>Ver texto integral do PDF</summary>
