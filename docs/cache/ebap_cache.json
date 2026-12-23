@@ -12,7 +12,7 @@
       "url": "https://www.ufmg.br/drca/graduacao/"
     }
   ],
-  "atualizado_em": "2026-12-23 12:01:06",
+  "atualizado_em": "2026-12-23 14:01:07",
   "processos": [
     {
       "categoria_id": "ebap",
@@ -702,15 +702,165 @@
           "nome": "1ª Chamada",
           "slug": "1a-chamada",
           "url": "https://www.ufmg.br/drca/1a-chamada-17/",
-          "status": "instrucao_nao_disponivel",
-          "instrucoes": [],
-          "previsoes_publicacao": [
+          "status": "disponivel",
+          "instrucoes": [
             {
-              "nome": "Instrução para Registro",
-              "previsao": "A PARTIR DO DIA 08/01/2027",
-              "texto_completo": "Instrução para Registro – A PARTIR DO DIA 08/01/2027",
-              "url": null
-            },
+              "titulo_link": "Instrução para Registro",
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-2027-1aCHAMADA-SEI-2.pdf",
+              "arquivo_local": "docs/cache/pdfs/ebap-colegio-tecnico-coltec-subsequente__1a-chamada__instrucao-para-registro_dd1a7ffda64c.pdf",
+              "sha256": "dd1a7ffda64c",
+              "num_paginas": 9,
+              "estruturado": {
+                "registro_online": {
+                  "resumo": "do dia 14 de janeiro de 2027 até às 23 horas e 59 minutos (horário oficial de Brasília) do dia 19 de janeiro de 2027",
+                  "inicio": "14 de janeiro de 2027",
+                  "fim": "19 de janeiro de 2027",
+                  "horario_limite": "23 horas e 59 minutos"
+                },
+                "agenda": [
+                  {
+                    "mes": "",
+                    "datas": "14/01/2027 a 19/01/2027",
+                    "atividade": "Registro Acadêmico, via internet, pelas pessoas candidatas na 1ª chamada do COLTEC/UFMG 2027 - CURSO SUBSEQUENTE."
+                  },
+                  {
+                    "mes": "",
+                    "datas": "14/01/2027 a 17/01/2027",
+                    "atividade": "Cadastro de Usuários(as) externo do SEI."
+                  },
+                  {
+                    "mes": "",
+                    "datas": "14/01/2027 a 19/01/2027",
+                    "atividade": "Encaminhamento da documentação para Análise Socioeconômica no SEI."
+                  },
+                  {
+                    "mes": "",
+                    "datas": "17/01/2027 a 20/01/2027",
+                    "atividade": "Procedimento de Matrícula das pessoas candidatas de ampla concorrência."
+                  },
+                  {
+                    "mes": "",
+                    "datas": "15/01/2027",
+                    "atividade": "Divulgação da escala de atendimento do procedimento de heteroidentificação e PCD."
+                  },
+                  {
+                    "mes": "",
+                    "datas": "22/01/2027",
+                    "atividade": "Procedimento presencial de Heteroidentificação e PCD de acordo com a escala de atendimento."
+                  },
+                  {
+                    "mes": "",
+                    "datas": "25/01/2027",
+                    "atividade": "Divulgação da relação de Registros e Matrículas confirmados na modalidade de vagas da ampla e da reservas de vagas das pessoas candidatas da 1ª chamada do COLTEC/UFMG 2027 - CURSO SUBSEQUENTE."
+                  },
+                  {
+                    "mes": "",
+                    "datas": "25/01/2026",
+                    "atividade": "Entrega do comprovante de registro para as pessoas candidatas de modalidade vaga reservada que tiveram o seu registro acadêmico confirmado."
+                  },
+                  {
+                    "mes": "",
+                    "datas": "26/01/2027 e 27/01/2027",
+                    "atividade": "Procedimento de Matrícula das pessoas candidatas das modalidades de vagas reservadas."
+                  }
+                ],
+                "documentos_obrigatorios": [
+                  {
+                    "grupo": "Documentação para todas as pessoas candidatas selecionadas",
+                    "itens": [
+                      "Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG",
+                      "Uma fotografia (3 x 4) recente do(a) candidato(a);",
+                      "O original digitalizado integralmente, legível e sem rasuras dos seguintes documentos:",
+                      "Certificado de Conclusão do Ensino Fundamental;",
+                      "Histórico Escolar do Ensino Médiocom a observação de que a pessoa candidata que for selecionado(a) na modalidade de vaga reservada deverá apresentar a comprovação, geralmente verificada no próprio histórico no campo do nome da instituição em que estudou, de ter cursado todo o Ensino Médioem escola pública brasileira.",
+                      "ATENÇÃO: No caso de ausência do certificado e histórico escolar, será aceita, provisoriamente, declaração de conclusão do Ensino Fundamental. Para as pessoas candidatas que se inscreveram para concorrer em alguma das modalidades de reserva de vaga, deverá constar na declaração a informação que a pessoa candidata concluiu todo o Ensino Médioem escolas públicas brasileiras.",
+                      "Documento de Identidade com a observação de que no caso de pessoa candidata estrangeira, cédula de identidade expedida pela Polícia Federal, ou passaporte, com Visto Temporário de Estudante válido);",
+                      "CPF;",
+                      "Documento de Identidade de um dos pais da pessoa candidata ou do seu (sua) responsável legal, quando se tratar de menor de idade;",
+                      "Documento que comprove a quitação com as obrigações eleitorais (para pessoa candidata maior de 18 anos de idade);",
+                      "Documento que comprove a quitação com as obrigações do serviço militar (para a pessoa candidata do sexo masculino maior de 18 anos. A partir de 46 anos a pessoa candidata está dispensado da apresentação desse documento).",
+                      "ATENÇÃO: As pessoas candidatas classificadas para as vagas de ampla concorrência que tiverem concluído o Ensino Médiono exterior deverão apresentar, em substituição ao Certificado de Conclusão do Ensino Médioe ao Histórico Escolar, o parecer de equivalência de estudos, emitido por Secretaria de Estado de Educação."
+                    ]
+                  },
+                  {
+                    "grupo": "Documentação específica para as pessoas candidatas selecionadas na Modalidade de Reserva de Vagas",
+                    "itens": [
+                      "Para todas as modalidades de reserva de vagas: Declaração que não cursou, em nenhum momento, parte do Ensino Médioem escola privada preenchida e assinada (somente para candidatos(as) classificados(as) na modalidade de vaga reservada que tenham obtido certificado de conclusão com base no resultado do ENCCEJA, ou de exames de certificação de competência, ou de avaliação de jovens e adultos, realizados pelos sistemas estaduais de ensino) (clique aqui para acessar o formulário)."
+                    ]
+                  },
+                  {
+                    "grupo": "Modalidade LB_PPI - Candidatos autodeclarados negros (pretos ou pardos) ou indígenas, com renda familiar bruta mensal igual ou inferior a 1 (um) salário-mínimo per capita e que tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público.",
+                    "itens": [
+                      "Documentação específica para os/as candidatos/as que optarem pela comprovação de renda através do cadastro único de programas sociais (CADÚNICO) https://www.ufmg.br/drca/wp-content/uploads/2026/04/Cadastro-Unico.pdf OU",
+                      "Documentação específica para as pessoas candidatasque optarem pela comprovação de renda através da documentação detalhada do GRUPO FAMILIAR. https://www.ufmg.br/drca/wp-content/uploads/2026/04/Documentacao-Detalhada.pdf",
+                      "Carta consubstanciada para aquele candidato que se autodeclara negro (preto ou pardo) https://www.ufmg.br/drca/wp-content/uploads/2026/09/COLTEC-Autodeclaracao-Etnico-Racial- 2026-NEGRO-2026-AA.pdf",
+                      "Carta consubstanciada para aquele candidato que se autodeclara indígena https://www.ufmg.br/drca/wp-content/uploads/2026/09/Autodeclaracao-Etnico-Racial-INDIGENA-2026-BB.pdf",
+                      "Declaração de sua respectiva comunidade indígena sobre sua condição de pertencimento étnico, assinada por pelo menos 3 (três) lideranças reconhecidas (somente para aquele autodeclarado indígena). (https://www.ufmg.br/drca/wp-content/uploads/2026/04/DECLARACAOP-INDIGENA.pdf"
+                    ]
+                  },
+                  {
+                    "grupo": "Modalidade LB_EP - Candidatos com renda familiar bruta mensal igual ou inferior a 1 (um) salário- mínimo per capita, que tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público.",
+                    "itens": [
+                      "Documentação específica para os/as candidatos/as que optarem pela comprovação de renda através do cadastro único de programas sociais (CADÚNICO) https://www.ufmg.br/drca/wp-content/uploads/2026/04/Cadastro-Unico.pdf). OU",
+                      "Documentação específica para as pessoas candidatas que optarem pela comprovação de renda através da documentação detalhada do GRUPO FAMILIAR https://www.ufmg.br/drca/wp-content/uploads/2026/04/Documentacao-Detalhada.pdf"
+                    ]
+                  },
+                  {
+                    "grupo": "Modalidade LB_Q - Candidatos autodeclarados quilombolas, com renda familiar bruta mensal igual ou inferior a 1 (um) salário-mínimo per capita, que tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público.",
+                    "itens": [
+                      "Documentação específica para os/as candidatos/as que optarem pela comprovação de renda através do cadastro único de programas sociais (CADÚNICO) https://www.ufmg.br/drca/wp-content/uploads/2026/04/Cadastro-Unico.pdf). OU",
+                      "Documentação específica para as pessoas candidatas que optarem pela comprovação de renda através da documentação detalhada do GRUPO FAMILIAR. https://www.ufmg.br/drca/wp-content/uploads/2026/04/Documentacao-Detalhada.pdf",
+                      "Carta consubstanciada para aquele candidato que se autodeclara quilombola https://www.ufmg.br/drca/wp-content/uploads/2026/09/Carta-Cosubstanciada-QUILOMBOLA-DD.pdf",
+                      "Declaração de sua respectiva comunidade quilombola sobre sua condição de pertencimento étnico, assinada por pelo menos 3(três) lideranças reconhecidas (https://www.ufmg.br/drca/wp-content/uploads/2026/04/Declaracao-de-Pertencimento-Etnico-Quilombola.pdf)."
+                    ]
+                  },
+                  {
+                    "grupo": "Modalidade LB_PCD - Candidatos com deficiência, com renda familiar bruta mensal igual ou inferior a 1 (um) salário-mínimo per capita, que tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público.",
+                    "itens": [
+                      "Documentação específica para os/as candidatos/as que optarem pela comprovação de renda através do cadastro único de programas sociais (CADÚNICO) https://www.ufmg.br/drca/wp-content/uploads/2026/04/Cadastro-Unico.pdf). OU",
+                      "Documentação específica para as pessoas candidatas que optarem pela comprovação de renda através da documentação detalhada do (GRUPO FAMILIAR). https://www.ufmg.br/drca/wp-content/uploads/2026/04/Documentacao-Detalhada.pdf",
+                      "Relatório médico acompanhado dos exames para comprovação da deficiência (https://www.ufmg.br/drca/wp-content/uploads/2026/04/RELATORIO-DO-MEDICO-ASSISTENTE-DO-CANDIDATO-6.pdf)",
+                      "Autodeclaração de pessoa com deficiência (formulário online que deve ser preenchido no momento do registro acadêmico, via internet)."
+                    ]
+                  },
+                  {
+                    "grupo": "Modalidade LI_PPI - Candidatos autodeclarados negros (pretos ou pardos) ou indígenas que, independentemente da renda familiar, tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público.",
+                    "itens": [
+                      "Carta consubstanciada para aquele candidato que se autodeclara negro (preto ou pardo) https://www.ufmg.br/drca/wp-content/uploads/2026/09/COLTEC-Autodeclaracao-Etnico-Racial-2026-NEGRO-2026-AA.pdf",
+                      "Carta consubstanciada para aquele candidato que se autodeclara indígena https://www.ufmg.br/drca/wp-content/uploads/2026/09/Autodeclaracao-Etnico-Racial-INDIGENA-2026-BB.pdf",
+                      "Declaração de sua respectiva comunidade indígena sobre sua condição de pertencimento étnico, assinada por pelo menos 3 (três) lideranças reconhecidas (https://www.ufmg.br/drca/wp-content/uploads/2026/04/DECLARACAOP-INDIGENA.pdf"
+                    ]
+                  },
+                  {
+                    "grupo": "Modalidade LI_Q - Candidatos autodeclarados quilombolas que, independentemente da renda familiar, tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público.",
+                    "itens": [
+                      "Carta consubstanciada para aquele candidato que se autodeclara quilombola https://www.ufmg.br/drca/wp-content/uploads/2026/09/Carta-Cosubstanciada-QUILOMBOLA-DD.pdf",
+                      "Declaração de sua respectiva comunidade quilombola sobre sua condição de pertencimento étnico, assinada por pelo enos 3(três) lideranças reconhecidas (https://www.ufmg.br/drca/wp-content/uploads/2026/04/Declaracao-de-Pertencimento-Etnico-Quilombola.pdf)."
+                    ]
+                  },
+                  {
+                    "grupo": "Modalidade LI_PCD - Candidatos com deficiência, que independentemente, da renda familiar, tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público.",
+                    "itens": [
+                      "Relatório médico acompanhado dos exames para comprovação da deficiência (https://www.ufmg.br/drca/wp-content/uploads/2026/04/RELATORIO-DO-MEDICO-ASSISTENTE-DO-CANDIDATO-6.pdf).",
+                      "Autodeclaração de pessoa com deficiência (formulário online que deve ser preenchido no momento do registro acadêmico, via internet)."
+                    ]
+                  },
+                  {
+                    "grupo": "Modalidade LI_EP - Candidatos que, independentemente da renda familiar, tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público.",
+                    "itens": [
+                      "Ver toda documentação listada no item 1.1.1 - Documentação para todos os candidatos selecionados"
+                    ]
+                  }
+                ],
+                "proxima_chamada": "convocação em 2ª Chamada de pessoas candidatas excedentes no Processo Seletivo de 2027, a ser publicada também na página www.ufmg.br/drca a partir de 22 de janeiro de 2027; observando-se a ordem de classificação por modalidade.",
+                "emails": [
+                  "duvidaregistro@drca.ufmg.br"
+                ]
+              },
+              "texto": "<!-- Pagina 1 -->\nINSTRUÇÕES PARA AS PESSOAS CANDIDATAS CLASSIFICADAS NO PROCESSO SELETIVO 2027 PARA \nCURSOS TÉCNICOS SUBSEQUENTE DO COLÉGIO TÉCNICO DA UNIVERSIDADE FEDERAL DE MINAS \nGERAIS. \n \nConforme previsto no Edital do Processo Seletivo 2027 do Colégio Técnico da Universidade Federal de \nMinas Gerais, as pessoas candidatas classificadas para a 1ª CHAMADA nos Cursos TÉCNICOS \nSUBSEQUENTE deverão efetuar obrigatoriamente as etapas 1 e 2. As etapas 3, 4 e 5 são apenas para as \npessoas candidatas que serão submetidas à análise e entrevista obrigatória feita pela Banca de \nVerificação e Validação para comprovação da condição de deficiência ou ao procedimento de \nheteroidentificação; os quais são realizados por Comissão designada pela Reitoria da UFMG; ou que \ndeverão comprovar a condição de quilombola. \nEtapa 1: Registro Acadêmico, via internet e encaminhamento da documentação por email \n Efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página \nwww.ufmg.br/drca do dia 14 de janeiro de 2027 até às 23 horas e 59 minutos (horário oficial de \nBrasília) do dia 19 de janeiro de 2027. Lembrando que após a efetivação do registro online a pessoa \ncandidata deverá gerar o comprovante em PDF. \n Como complemento ao Registro Acadêmico, é obrigatório o encaminhamento da documentação \nexigida, em conformidade com as orientações estabelecidas mais adiante nesta instrução. Para \nrealizar esse procedimento, a pessoa candidata deverá ter acesso ao Sistema Eletrônico de \nInformações (SEI) da UFMG. \nPara obter acesso ao Sistema Eletrônico de Informações (SEI) da UFMG, a pessoa candidata deverá \n[clicar aqui] e, no período de 14 a 17 de janeiro de 2027, solicitar seu cadastro como usuário(a) \nexterno(a) no SEI da UFMG, observando todas as orientações e os procedimentos necessários para a \nefetivação do cadastro. \nOBSERVAÇÃO: A pessoa candidata que já possuir o cadastro como usuário (a) externo(a) no SEI da \nUFMG não precisará realizar uma nova solicitação, podendo já adentrar no SEI e protocolizar o envio \nde suas documentações. \nATENÇÃO: Caso a pessoa candidata encontre alguma dificuldade relacionada ao processo de criação de \nusuário(a) externo(a), deverá entrar em contato com o DRCA pelo seguinte e-mail \nduvidaregistro@drca.ufmg.br \n \n \nEtapa 2: Banca de Verificação e Validação para comprovação da condição de deficiência (Somente para as \npessoas candidatas PCD) conforme escala de atendimento divulgada no site www.ufmg.br/drca. \n \n As pessoas candidatas devem consultar a escala de atendimento presencial publicada no site do \nDRCA, na página www.ufmg.br/drca, para saber a data e horário que deverão comparecer para \npassar pelo procedimento de verificação e validação da condição de PCD. \n O comparecimento é obrigatório e caso não compareça, a pessoa candidata será indeferida. \nEtapa 3: Apenas para as pessoas candidatas que se inscreveram nas vagas reservadas autodeclarados(as) \nnegros (pretos e pardos)\n\n<!-- Pagina 2 -->\n As pessoas candidatas devem consultar a escala de atendimento presencial publicada no site do \nDRCA, na página www.ufmg.br/drca, para saber a data e horário que deverão comparecer para \npassar pelo procedimento de heteroidentificação. \n O comparecimento é obrigatório e caso não compareça, a pessoa candidata será indeferida. \n \nEtapa 4: Condição de Quilombola \n Para comprovação da condição de quilombola a pessoa candidata deverá ser reconhecida como \nmembro legítimo de comunidade quilombola com a qual mantenha vínculo identitário, \nreconhecimento desse certificado por documentação expedida pela liderança da comunidade \nquilombola da qual faça parte, conforme documentação listada nas Instruções no item 1.2.2. \n \nEtapa 5: Matrícula \n Após a realização do registro acadêmico com o envio das documentações, via SEI, a pessoa candidata \ndeverá realizar o procedimento online de matrícula na seção de ensino do Coltec. As instruções e as \ndatas para realização da matrícula serão encaminhadas por e-mail junto ao comprovante de registro \nacadêmico. \n Observação: É necessário receber a resposta de confirmação da matrícula pela Seção de Ensino do \nColtec para que o procedimento de matrícula seja considerado FINALIZADO. \n \nATENÇÃO: \n \n As pessoas candidatas menores de 18 (dezoito) anos, no momento de prática de atos presenciais \ne formais, sejam eles emissão de declarações, assinaturas ou quaisquer outros correlatos, \ninclusive nas avaliações para pessoas candidatas de modalidades de reserva de vagas, devem \nnecessariamente contar com a participação e presença do representante legal em caso de menor \nde 16 (dezesseis) anos ou anuência formal do representante legal para aqueles maiores de 16 e \nmenores de 18 anos, nos termos do Código Civil. \n \n O(A) representante legal é aquele(a) a quem a lei confere poderes, como o pai, mãe ou aquele(a) \nque possui a guarda legal do menor. O(A) representante legal do(a) candidato(a) menor de 16 \nanos deverá estar presente a todos os atos do procedimento presencial obrigatório de entrega \nde documentos em matrícula. Já o(a) representante legal do(a) candidato(a) maior de 16 anos e \nmenor de 16 anos deverá preencher a declaração de anuência. (Clique aqui para ter acesso ao \ntermos de anuência) \n \nPerderá o direito à vaga no curso a pessoa candidata que incorrer em quaisquer das seguintes \nsituações:\n\n<!-- Pagina 3 -->\n Não efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página \nwww.ufmg.br/drca do dia 14 de janeiro de 2027 até às 23 horas e 59 minutos (horário oficial de \nBrasília) do dia 19 de janeiro de 2027; \n \n Não enviar toda a documentação para registro do dia do dia 14 de janeiro de 2027 até às 23 \nhoras e 59 minutos (horário oficial de Brasília) ao dia 19 de janeiro de 2027; \n \n Não realizar a matrícula do dia 14 de janeiro de 2027 até às 23 horas e 59 minutos (horário \noficial de Brasília) do dia 19 de janeiro de 2027 para as pessoas candidatas de modalidade vaga \nreservada que tiverem o seu registro acadêmico confirmado; \n \n Deixar de apresentar a documentação completa exigida, na forma estabelecida pela UFMG. \nPor isso, recomenda-se que todos os documentos sejam providenciados com antecedência; \n \n Não cumprir os requisitos para a modalidade de vaga escolhida. \n \nAGENDA \n \n \nDATA \n \nATIVIDADE \n14/01/2027 \nA \n19/01/2027 \nRegistro Acadêmico, via internet, pelas pessoas candidatas na 1ª chamada do \nCOLTEC/UFMG 2027 - CURSO SUBSEQUENTE. \n14/01/2027 \nA \n17/01/2027 \nCadastro de Usuários(as) externo do SEI. \n14/01/2027 \nA \n19/01/2027 \nEncaminhamento da documentação para Análise Socioeconômica no SEI. \n17/01/2027 \nA \n20/01/2027 \nProcedimento de Matrícula das pessoas candidatas de ampla concorrência. \n15/01/2027 Divulgação da escala de atendimento do procedimento de heteroidentificação e PCD. \n22/01/2027 \nProcedimento presencial de Heteroidentificação e PCD de acordo com a escala de \natendimento.\n\n<!-- Pagina 4 -->\nDATA \n \nATIVIDADE \n25/01/2027 \nDivulgação da relação de Registros e Matrículas confirmados na modalidade de vagas \nda ampla e da reservas de vagas das pessoas candidatas da 1ª chamada do \nCOLTEC/UFMG 2027 - CURSO SUBSEQUENTE. \n25/01/2026 \nEntrega do comprovante de registro para as pessoas candidatas de modalidade vaga \nreservada que tiveram o seu registro acadêmico confirmado. \n26/01/2027 \nE \n27/01/2027 \nProcedimento de Matrícula das pessoas candidatas das modalidades de vagas \nreservadas. \n \n \nOs procedimentos para o Registro Acadêmico e a Matrícula obedecerão às seguintes normas: \n \n1. DO ENVIO DA DOCUMENTAÇÃO \n \n1.1 Encaminhar a documentação listada abaixo do dia 14 de janeiro até as 23 horas e 59 minutos \n(horário oficial de Brasília) do dia 19 de janeiro de 2027: \nAtenção: \n[Clique aqui] para acessar o roteiro com as orientações sobre o encaminhamento da documentação \npelo SEI. Esse procedimento deverá ser realizado somente após a obtenção do acesso ao Sistema \nEletrônico de Informações (SEI) da UFMG, mediante a criação do cadastro de usuário externo, \nconforme orientações apresentadas na Etapa 1. \n \n1.1.1 Documentação para todas as pessoas candidatas selecionadas: \n \na) Recibo do registro acadêmico, realizado via Internet, no sistema da UFMG \n \nb) Uma fotografia (3 x 4) recente do(a) candidato(a); \n \nc) O original digitalizado integralmente, legível e sem rasuras dos seguintes documentos: \n \n Certificado de Conclusão do Ensino Fundamental;\n\n<!-- Pagina 5 -->\n Histórico Escolar do Ensino Médiocom a observação de que a pessoa candidata que for \nselecionado(a) na modalidade de vaga reservada deverá apresentar a comprovação, \ngeralmente verificada no próprio histórico no campo do nome da instituição em que estudou, \nde ter cursado todo o Ensino Médioem escola pública brasileira. \n \nATENÇÃO: No caso de ausência do certificado e histórico escolar, será aceita, provisoriamente, \ndeclaração de conclusão do Ensino Fundamental. Para as pessoas candidatas que se \ninscreveram para concorrer em alguma das modalidades de reserva de vaga, deverá constar na \ndeclaração a informação que a pessoa candidata concluiu todo o Ensino Médioem escolas \npúblicas brasileiras. \n \n Documento de Identidade com a observação de que no caso de pessoa candidata \nestrangeira, cédula de identidade expedida pela Polícia Federal, ou passaporte, com Visto \nTemporário de Estudante válido); \n \n CPF; \n \n Documento de Identidade de um dos pais da pessoa candidata ou do seu (sua) responsável \nlegal, quando se tratar de menor de idade; \n \n Documento que comprove a quitação com as obrigações eleitorais (para pessoa candidata \nmaior de 18 anos de idade); \n \n Documento que comprove a quitação com as obrigações do serviço militar (para a pessoa \ncandidata do sexo masculino maior de 18 anos. A partir de 46 anos a pessoa candidata está \ndispensado da apresentação desse documento). \n \nATENÇÃO: As pessoas candidatas classificadas para as vagas de ampla concorrência que \ntiverem concluído o Ensino Médiono exterior deverão apresentar, em substituição ao \nCertificado de Conclusão do Ensino Médioe ao Histórico Escolar, o parecer de equivalência de \nestudos, emitido por Secretaria de Estado de Educação. \n1.1.2 Documentação específica para as pessoas candidatas selecionadas na Modalidade de Reserva de Vagas: \n Para todas as modalidades de reserva de vagas: Declaração que não cursou, em nenhum \nmomento, parte do Ensino Médioem escola privada preenchida e assinada (somente para \ncandidatos(as) classificados(as) na modalidade de vaga reservada que tenham obtido certificado de \nconclusão com base no resultado do ENCCEJA, ou de exames de certificação de competência, ou de \navaliação de jovens e adultos, realizados pelos sistemas estaduais de ensino) (clique aqui para acessar \no formulário).\n\n<!-- Pagina 6 -->\na) LB_PPI - Candidatos autodeclarados negros (pretos ou pardos) ou indígenas, com renda familiar bruta \nmensal igual ou inferior a 1 (um) salário-mínimo per capita e que tenham cursado integralmente o \nEnsino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que \natuam no âmbito da educação do campo conveniadas com o poder público. \n Documentação específica para os/as candidatos/as que optarem pela comprovação de renda \natravés do cadastro único de programas sociais (CADÚNICO) https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Cadastro-Unico.pdf \nOU \n Documentação específica para as pessoas candidatasque optarem pela comprovação de renda \natravés da documentação detalhada do GRUPO FAMILIAR. https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Documentacao-Detalhada.pdf \n Carta consubstanciada para aquele candidato que se autodeclara negro (preto ou pardo) \nhttps://www.ufmg.br/drca/wp-content/uploads/2026/09/COLTEC-Autodeclaracao-Etnico-Racial-\n2026-NEGRO-2026-AA.pdf \n \n Carta consubstanciada para aquele candidato que se autodeclara \nindígena https://www.ufmg.br/drca/wp-content/uploads/2026/09/Autodeclaracao-Etnico-Racial-\nINDIGENA-2026-BB.pdf \n \n Declaração de sua respectiva comunidade indígena sobre sua condição de pertencimento étnico, \nassinada por pelo menos 3 (três) lideranças reconhecidas (somente para aquele autodeclarado \nindígena). (https://www.ufmg.br/drca/wp-content/uploads/2026/04/DECLARACAOP-INDIGENA.pdf \n \nb) LB_EP - Candidatos com renda familiar bruta mensal igual ou inferior a 1 (um) salário- mínimo per \ncapita, que tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos \nregulares, ou em escolas comunitárias que atuam no âmbito da educação do campo conveniadas com \no poder público. \n \n Documentação específica para os/as candidatos/as que optarem pela comprovação de renda \natravés do cadastro único de programas sociais (CADÚNICO) https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Cadastro-Unico.pdf). \nOU \nc) Documentação específica para as pessoas candidatas que optarem pela comprovação de renda \natravés da documentação detalhada do GRUPO FAMILIAR https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Documentacao-Detalhada.pdf \n \nd) LB_Q - Candidatos autodeclarados quilombolas, com renda familiar bruta mensal igual ou inferior a \n1 (um) salário-mínimo per capita, que tenham cursado integralmente o Ensino Médio em escolas \npúblicas brasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da \neducação do campo conveniadas com o poder público. \n \n Documentação específica para os/as candidatos/as que optarem pela comprovação de renda \natravés do cadastro único de programas sociais (CADÚNICO) https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Cadastro-Unico.pdf).\n\n<!-- Pagina 7 -->\nOU \n Documentação específica para as pessoas candidatas que optarem pela comprovação de renda \natravés da documentação detalhada do GRUPO FAMILIAR. https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Documentacao-Detalhada.pdf \n Carta consubstanciada para aquele candidato que se autodeclara quilombola \nhttps://www.ufmg.br/drca/wp-content/uploads/2026/09/Carta-Cosubstanciada-QUILOMBOLA-\nDD.pdf \n Declaração de sua respectiva comunidade quilombola sobre sua condição de pertencimento étnico, \nassinada por pelo menos 3(três) lideranças reconhecidas (https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Declaracao-de-Pertencimento-Etnico-Quilombola.pdf). \n \ne) LB_PCD - Candidatos com deficiência, com renda familiar bruta mensal igual ou inferior a 1 (um) \nsalário-mínimo per capita, que tenham cursado integralmente o Ensino Médio em escolas públicas \nbrasileiras em cursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do \ncampo conveniadas com o poder público. \n \n Documentação específica para os/as candidatos/as que optarem pela comprovação de renda \natravés do cadastro único de programas sociais (CADÚNICO) https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Cadastro-Unico.pdf). \nOU \n Documentação específica para as pessoas candidatas que optarem pela comprovação de renda \natravés da documentação detalhada do (GRUPO FAMILIAR). https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Documentacao-Detalhada.pdf \n Relatório médico acompanhado dos exames para comprovação da \ndeficiência (https://www.ufmg.br/drca/wp-content/uploads/2026/04/RELATORIO-DO-MEDICO-\nASSISTENTE-DO-CANDIDATO-6.pdf) \n Autodeclaração de pessoa com deficiência (formulário online que deve ser preenchido no momento \ndo registro acadêmico, via internet). \n \nf) LI_PPI - Candidatos autodeclarados negros (pretos ou pardos) ou indígenas que, independentemente \nda renda familiar, tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras em \ncursos regulares, ou em escolas comunitárias que atuam no âmbito da educação do campo \nconveniadas com o poder público. \n \n Carta consubstanciada para aquele candidato que se autodeclara negro (preto ou \npardo) https://www.ufmg.br/drca/wp-content/uploads/2026/09/COLTEC-Autodeclaracao-Etnico-\nRacial-2026-NEGRO-2026-AA.pdf \n \n Carta consubstanciada para aquele candidato que se autodeclara \nindígena https://www.ufmg.br/drca/wp-content/uploads/2026/09/Autodeclaracao-Etnico-Racial-\nINDIGENA-2026-BB.pdf \n \n Declaração de sua respectiva comunidade indígena sobre sua condição de pertencimento étnico, \nassinada por pelo menos 3 (três) lideranças reconhecidas (https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/DECLARACAOP-INDIGENA.pdf\n\n<!-- Pagina 8 -->\ng) LI_Q - Candidatos autodeclarados quilombolas que, independentemente da renda familiar, tenham \ncursado integralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em \nescolas comunitárias que atuam no âmbito da educação do campo conveniadas com o poder público. \n \n Carta consubstanciada para aquele candidato que se autodeclara \nquilombola https://www.ufmg.br/drca/wp-content/uploads/2026/09/Carta-Cosubstanciada-\nQUILOMBOLA-DD.pdf \n Declaração de sua respectiva comunidade quilombola sobre sua condição de pertencimento \nétnico, assinada por pelo enos 3(três) lideranças reconhecidas (https://www.ufmg.br/drca/wp-\ncontent/uploads/2026/04/Declaracao-de-Pertencimento-Etnico-Quilombola.pdf). \n \nh) LI_PCD - Candidatos com deficiência, que independentemente, da renda familiar, tenham cursado \nintegralmente o Ensino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas \ncomunitárias que atuam no âmbito da educação do campo conveniadas com o poder público. \n \n Relatório médico acompanhado dos exames para comprovação da \ndeficiência (https://www.ufmg.br/drca/wp-content/uploads/2026/04/RELATORIO-DO-MEDICO-\nASSISTENTE-DO-CANDIDATO-6.pdf). \n Autodeclaração de pessoa com deficiência (formulário online que deve ser preenchido no momento \ndo registro acadêmico, via internet). \n \n \ni) LI_EP - Candidatos que, independentemente da renda familiar, tenham cursado integralmente o \nEnsino Médio em escolas públicas brasileiras em cursos regulares, ou em escolas comunitárias que \natuam no âmbito da educação do campo conveniadas com o poder público. \n \n \n Ver toda documentação listada no item 1.1.1 - Documentação para todos os candidatos \nselecionados \n \n2 DA CONFIRMAÇÃO DO REGISTRO \n \nAs pessoas candidatas de Modalidades de Reserva de Vagas, classificadas no COLTEC – SUBSEQUENTE \nda Universidade Federal de Minas Gerais (UFMG), deverão acompanhar a relação dos registros \nconfirmados que será divulgada no dia 25 de janeiro de 2027 na página www.ufmg.br/drca. \n \n3 MATRÍCULA EM ATIVIDADES ACADÊMICAS \n \n3.1. A efetivação da matrícula é o segundo ato acadêmico obrigatório a ser realizado pelas pessoas \ncandidatas classificadas para a ocupação definitiva da vaga.\n\n<!-- Pagina 9 -->\n3.2. A Matrícula será realizada do dia 17 a 20 de janeiro de 2027 para as pessoas candidatas de \nampla concorrência e nos dias 26 e 27 de janeiro de 2027 para as pessoas candidatas de \nmodalidade vaga reservada que tiverem o seu registro acadêmico confirmado. As instruções \npara realização da matrícula serão encaminhadas por e-mail junto ao comprovante de registro \nacadêmico. \n \n4 DA LISTA DE ESPERA \n \n O preenchimento das vagas não ocupadas será feito mediante convocação em 2ª Chamada de pessoas \ncandidatas excedentes no Processo Seletivo de 2027, a ser publicada também na página \nwww.ufmg.br/drca a partir de 22 de janeiro de 2027; observando-se a ordem de classificação por \nmodalidade. \n \n5 DAS DISPOSIÇÕES GERAIS \nAs pessoas candidatas classificadas ou seu (sua) representante legal, caso seja menor de 18 anos, \nsão responsáveis pela atualização de seus dados pessoais no DRCA. O contato poderá ser feito \npelo endereço eletrônico duvidaregistro@drca.ufmg.br; \n \nPara todos os efeitos, ficam as presentes instruções incorporadas ao Edital do Processo Seletivo."
+            }
+          ],
+          "previsoes_publicacao": [
             {
               "nome": "Relação dos(a) Convocados/Classificados(as",
               "previsao": "A PARTIR DO DIA 08/01/2027",
@@ -738,10 +888,10 @@
           ],
           "topicos_pagina": [
             {
-              "nome": "Instrução para Registro",
-              "texto_completo": "Instrução para Registro – A PARTIR DO DIA 08/01/2027",
-              "previsao": "A PARTIR DO DIA 08/01/2027",
-              "url": null
+              "nome": "Instrução para Registro – DISPONÍVEL",
+              "texto_completo": "Instrução para Registro – DISPONÍVEL",
+              "previsao": null,
+              "url": "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-2027-1aCHAMADA-SEI-2.pdf"
             },
             {
               "nome": "Relação dos(a) Convocados/Classificados(as",
@@ -768,7 +918,7 @@
               "url": "https://sistemas.ufmg.br/registroebap/"
             }
           ],
-          "aviso_pagina": "A PARTIR DO DIA 08/01/2027",
+          "aviso_pagina": null,
           "erro": null
         }
       ],

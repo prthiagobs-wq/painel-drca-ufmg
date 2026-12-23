@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-21 17:29:32",
+  "atualizado_em": "2026-12-23 14:01:32",
   "modelo": "gemini-3.5-flash-lite",
   "erros_pagina": {
     "ebap": [
@@ -1847,6 +1847,10 @@
       "pdf_corrigido": "pdfs_corrigidos/INSTRUCOES-2027-1aCHAMADA-SEI__1a-chamada_2d9876_corrigido.pdf",
       "corrigido_hash": "cc5afcd289aa6007",
       "corrigido_substituicoes": 8
+    },
+    "https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-2027-1aCHAMADA-SEI-2.pdf": {
+      "hash": "36cabc00dfcbcb15",
+      "erros": []
     }
   },
   "zips_corrigidos": {
