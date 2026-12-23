@@ -2,7 +2,7 @@
 
 - **Categoria:** Educação Básica (EBAP)
 - **Página do processo:** https://www.ufmg.br/drca/chamadas-18/
-- **Última atualização:** 2026-12-23 14:01:07
+- **Última atualização:** 2026-12-23 14:53:33
 - **Total de chamadas/etapas encontradas:** 1
 
 ---
