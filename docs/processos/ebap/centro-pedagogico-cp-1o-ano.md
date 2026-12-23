@@ -2,7 +2,7 @@
 
 - **Categoria:** Educação Básica (EBAP)
 - **Página do processo:** https://www.ufmg.br/drca/chamadas-14/
-- **Última atualização:** 2026-12-23 10:01:06
+- **Última atualização:** 2026-12-23 12:01:06
 - **Total de chamadas/etapas encontradas:** 2
 
 ---
@@ -198,7 +198,7 @@ seletivo.
 ## 2ª Chamada
 
 - **Página:** https://www.ufmg.br/drca/2a-chamada-11/
-- **PDF (Instrução para Registro (Disponível)):** [Instrução para Registro (Disponível)](https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO.pdf) (4 pág.)
+- **PDF (Instrução para Registro (Disponível)):** [Instrução para Registro (Disponível)](https://www.ufmg.br/drca/wp-content/uploads/2026/12/INSTRUCOES-SORTEADOS-CP-2027-1o-ANO-1.pdf) (4 pág.)
 
 ### 1. Prazos do Registro Acadêmico Online
 - **Período:** do dia 05 de janeiro de 2027 até às 23 horas e 59 minutos (horário oficial de Brasília) do dia 07 de janeiro de 2027
@@ -235,9 +235,9 @@ DO ENSINO FUNDAMENTAL DO CENTRO PEDAGÓGICO EM 2027
  
 Conforme previsto no Edital do Processo Seletivo 2027 do Centro Pedagógico da Universidade 
 Federal de Minas Gerais, TODOS(AS) os(as) candidatos(as) classificados(a) para a 2ª Chamada 
-para ingressar na quarta e sétima série do Ensino Fundamental deverão efetuar obrigatoriamente 
-as etapas 1 e 2. A etapa 3 são para os candidatos(as) que irão submeter Banca de Verificação e 
-Validação para comprovação da condição de deficiência. 
+para ingressar no 1º ano do Ensino Fundamental deverão efetuar obrigatoriamente as etapas 1 e 2. 
+A etapa 3 são para os candidatos(as) que irão submeter Banca de Verificação e Validação para 
+comprovação da condição de deficiência. 
 Etapa 1: Registro Acadêmico, via internet e encaminhamento da documentação por email 
  Efetuar o Registro Acadêmico, via internet, disponível no sistema da UFMG na página 
 www.ufmg.br/drca do dia 05 de janeiro de 2027 até às 23 horas e 59 minutos (horário 
