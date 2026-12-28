@@ -1,7 +1,7 @@
 # Processos Seletivos — Graduação (DRCA / UFMG)
 
 - **Fonte:** https://www.ufmg.br/drca/graduacao/
-- **Última atualização:** 2026-12-28 08:01:26
+- **Última atualização:** 2026-12-28 10:00:58
 - **Painel Visual Interativo:** [painel_ebap.html](./painel_ebap.html)
 
 | Processo Seletivo | Chamada / Etapa | Status | Registro Online / Previsões | Próxima Chamada | Relatório |
