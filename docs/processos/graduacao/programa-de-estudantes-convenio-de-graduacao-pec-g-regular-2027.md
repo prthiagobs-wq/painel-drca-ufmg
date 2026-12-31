@@ -2,7 +2,7 @@
 
 - **Categoria:** Graduação
 - **Página do processo:** https://www.ufmg.br/drca/regulamentos-2/
-- **Última atualização:** 2026-12-30 22:01:16
+- **Última atualização:** 2026-12-31 00:01:05
 - **Total de chamadas/etapas encontradas:** 1
 
 ---
