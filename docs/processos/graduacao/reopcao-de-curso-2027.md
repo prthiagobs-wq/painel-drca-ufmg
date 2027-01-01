@@ -2,7 +2,7 @@
 
 - **Categoria:** Graduação
 - **Página do processo:** Ainda não publicada (link em cinza)
-- **Última atualização:** 2027-01-01 00:01:05
+- **Última atualização:** 2027-01-01 02:00:59
 - **Total de chamadas/etapas encontradas:** 1
 
 ---
